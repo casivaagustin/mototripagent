@@ -1,0 +1,37 @@
+services:
+  db:
+    build: ./db
+    environment:
+      POSTGRES_USER: moto
+      POSTGRES_PASSWORD: moto
+      POSTGRES_DB: moto
+    ports: ["5442:5432"]
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U moto"]
+      interval: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports: ["8026:8025"]
+
+  api:
+    build: ./api
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://moto:moto@db:5432/moto
+      CACHE_DIR: /cache
+    volumes: ["./evals/cache:/cache"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  web:
+    build: ./web
+    ports: ["8090:80"]
+    depends_on: [api]
+
+volumes:
+  dbdata:

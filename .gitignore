@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+node_modules/
+dist/
+
+# respuestas de APIs de desarrollo; la caché de la evaluación se versiona aparte (ADR-0009)
+evals/cache/
