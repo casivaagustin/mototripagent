@@ -1,0 +1,130 @@
+export class ApiError extends Error {
+  status: number
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
+}
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const r = await fetch(`/api${path}`, {
+    method,
+    credentials: 'same-origin',
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  })
+  if (!r.ok) {
+    const data = await r.json().catch(() => ({}))
+    const detail = typeof data.detail === 'string' ? data.detail : 'Revisá los datos ingresados'
+    throw new ApiError(r.status, detail)
+  }
+  return r.status === 204 ? (undefined as T) : r.json()
+}
+
+export const api = {
+  get: <T>(p: string) => request<T>('GET', p),
+  post: <T>(p: string, b?: unknown) => request<T>('POST', p, b),
+  put: <T>(p: string, b?: unknown) => request<T>('PUT', p, b),
+  del: (p: string) => request<void>('DELETE', p),
+}
+
+/** POST que devuelve SSE: llama a onEvent por cada evento hasta que termina el stream. */
+export async function streamPost(path: string, body: unknown, onEvent: (event: string, data: any) => void) {
+  const r = await fetch(`/api${path}`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  if (!r.ok || !r.body) {
+    const data = await r.json().catch(() => ({}))
+    throw new ApiError(r.status, data.detail ?? 'Error')
+  }
+  const reader = r.body.pipeThrough(new TextDecoderStream()).getReader()
+  let buf = ''
+  for (;;) {
+    const { value, done } = await reader.read()
+    if (done) break
+    buf += value
+    const parts = buf.split('\n\n')
+    buf = parts.pop() ?? ''
+    for (const part of parts) {
+      const ev = part.match(/^event: (.*)$/m)?.[1]
+      const data = part.match(/^data: (.*)$/m)?.[1]
+      if (ev && data) onEvent(ev, JSON.parse(data))
+    }
+  }
+}
+
+// ------------------------------------------------------------ tipos
+
+export type Profile = {
+  max_km_day: number
+  max_hours_day: number
+  gravel_tolerance: 'ninguna' | 'tramos_cortos' | 'sin_problema'
+  night_riding: boolean
+  lodging_pref: 'camping' | 'hostel' | 'hotel'
+  daily_budget: number | null
+}
+export type Bike = {
+  id: number
+  model: string
+  tank_l: number
+  declared_kml: number
+  real_kml: number | null
+  fuel_logs: number
+  gravel_ok: boolean
+  is_primary: boolean
+}
+export type Me = { id: number; email: string; alias: string; profile: Profile | null; bikes: Bike[] }
+
+export type Alert = {
+  type: string
+  severity: 'info' | 'warning' | 'critical'
+  stage_index: number | null
+  explanation: string
+  evidence: string
+  options: string[]
+}
+export type Stage = {
+  index: number
+  from_name: string
+  to_name: string
+  km: number
+  hours: number
+  date: string | null
+  departure: string | null
+  sunset: string | null
+  gravel_km: number
+  fuel_stops_km: number[]
+  weather: Record<string, number | string | boolean> | null
+}
+export type Draft = {
+  plan: { origin: string; destination: string; start_date: string | null; total_km: number; stages: Stage[]; alerts: Alert[]; jerrycan_l: number }
+  costs: { total: number; fuel_l: number; stages: { stage_index: number; total: number }[] }
+  violations: { rule: string; stage_index: number | null; detail: string }[]
+  geometry?: [number, number][]
+}
+export type ChatMsg = { role: 'user' | 'assistant' | 'tool'; text?: string; name?: string }
+export type Trip = {
+  id: number
+  title: string
+  status: string
+  origin: string | null
+  destination: string | null
+  start_date: string | null
+  days: number | null
+  current_plan_version: number | null
+  plan: Draft | null
+  messages?: ChatMsg[]
+  pending_decision?: { kind: string; draft: Draft } | null
+}
+
+export const STATUS_LABEL: Record<string, string> = {
+  borrador: 'Borrador',
+  planificando: 'Planificando',
+  esperando_aprobacion: 'Esperando aprobación',
+  aprobado: 'Aprobado',
+  en_curso: 'En curso',
+  realizado: 'Realizado',
+}
