@@ -33,6 +33,8 @@ export const LABEL: Record<string, string> = Object.fromEntries([
 export const STATE_LABEL: Record<string, string> = {
   sin_nafta: 'Sin nafta',
   solo_super: 'Solo súper',
+  sin_super: 'Sin súper',
+  solo_diesel: 'Solo diésel',
   cerrado: 'Cerrado',
   cerrado_noche: 'Cerrado de noche',
   abierto: 'Abierto',

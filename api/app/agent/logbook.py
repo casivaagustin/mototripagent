@@ -35,7 +35,9 @@ def get_trip(state: State, call_id: CallId) -> Command:
     return _reply(call_id, {
         "estado": t["status"],
         "etapas": [{"indice": s["index"], "fecha": s["date"], "desde": s["from_name"], "hasta": s["to_name"],
-                    "desde_km": s["from_km"], "hasta_km": s["to_km"], "cargas_km": s["fuel_stops_km"]} for s in plan["stages"]],
+                    "desde_km": s["from_km"], "hasta_km": s["to_km"],
+                    "cargas": [{"km": k, "donde": n} for k, n in zip(s["fuel_stops_km"], s.get("fuel_stop_names") or [None] * len(s["fuel_stops_km"]))]}
+                   for s in plan["stages"]],
         "cargas_en_viaje": t.get("captures", []),
         "etapa_de_esta_entrada": t.get("stage_index"),
     })
@@ -50,10 +52,12 @@ Category = Literal[
 @tool
 @safe
 def draft_observation(category: Category, km: float, state: State, call_id: CallId, name: str | None = None,
-                      estado: Literal["sin_nafta", "solo_super", "cerrado", "cerrado_noche", "abierto"] | None = None,
+                      estado: Literal["sin_nafta", "solo_super", "sin_super", "solo_diesel", "cerrado", "cerrado_noche", "abierto"] | None = None,
                       max_speed: int | None = None, place_id: int | None = None, stage_index: int | None = None) -> Command:
     """Propone UN hecho del relato como dato estructurado (sin guardar). `km` es la posición sobre la
-    ruta del plan. `place_id` si confirma o actualiza un lugar existente de la comunidad."""
+    ruta del plan: sacala de get_trip (cargas con su pueblo) o de get_community_knowledge, nunca la estimes.
+    `place_id` si confirma o actualiza un lugar existente de la comunidad. Estados: sin_nafta, solo_super,
+    sin_super (hay nafta pero no súper), solo_diesel, cerrado, cerrado_noche, abierto."""
     r = _route(state)
     if not 0 <= km <= r["total_km"] + 1:
         raise ToolError("km_fuera_de_ruta", f"km tiene que estar entre 0 y {round(r['total_km'])}")

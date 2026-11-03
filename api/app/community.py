@@ -25,8 +25,9 @@ PLACES = {
 }
 HAZARDS = {"bache": 30 * D, "radar_movil": 6 * H, "control": 6 * H, "peligro": 2 * D}
 SEGMENTS = {"ripio": 60 * D, "obra": 30 * D, "peligroso": YEAR}
-STATES = {"sin_nafta": 3 * D, "solo_super": 7 * D, "cerrado": 14 * D, "cerrado_noche": 14 * D, "abierto": 14 * D}
-NEGATIVE_FUEL = {"sin_nafta", "cerrado"}
+STATES = {"sin_nafta": 3 * D, "solo_super": 7 * D, "sin_super": 7 * D, "solo_diesel": 3 * D,
+          "cerrado": 14 * D, "cerrado_noche": 14 * D, "abierto": 14 * D}
+NEGATIVE_FUEL = {"sin_nafta", "cerrado", "solo_diesel"}  # "solo diésel" = sin nafta para una moto
 NEEDS_SPEED = {"radar_fijo", "radar_movil"}
 CATEGORIES = set(PLACES) | set(HAZARDS) | set(SEGMENTS) | {"nota"}
 

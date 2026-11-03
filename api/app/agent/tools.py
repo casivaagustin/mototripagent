@@ -355,12 +355,14 @@ def build_plan(start_date: str, stages: list[StageInput], state: State, call_id:
     speed = r["total_km"] / r["total_hours"]
     auto_stops = not any(s.fuel_stops_km for s in stages)
     cache = state.get("pois") or {}
+    fuel_gaps: list = []
     if auto_stops:  # ADR-0004: las paradas de carga también las calcula el código
         stations, cache = _pois(state, "nafta", 3)
         kms = [p["km"] for p in stations]
         stops = calc.plan_fuel_stops(r["total_km"], kms, bike.range_with(jerrycan_l))
         gaps = calc.check_fuel_gaps(r["total_km"], stops, bike.range_with(jerrycan_l))
         if gaps and not jerrycan_l:  # mínimo bidón que cierra los huecos; el LLM ofrece alternativas en la alerta
+            fuel_gaps = gaps
             jerrycan_l = math.ceil(max(g.excess_km for g in gaps) / bike.kml / 0.8)
             stops = calc.plan_fuel_stops(r["total_km"], kms, bike.range_with(jerrycan_l))
         cuts = [r["total_km"] if i == len(stages) - 1 else min(s.to_km, r["total_km"]) for i, s in enumerate(stages)]
@@ -409,7 +411,18 @@ def build_plan(start_date: str, stages: list[StageInput], state: State, call_id:
     )
     fuel_price = energia.median_super_price(cache.get("nafta:3") or []) or config.FUEL_PRICE_ARS
     costs = calc.estimate_costs(built, bike.kml, fuel_price, config.LODGING_ARS[profile.lodging_pref])
+    by_km = {round(p["km"], 1): p.get("town") or p["name"] for p in cache.get("nafta:3") or []}
+    for s in built[len(built) - len(stages):]:  # las etapas nuevas (las conservadas ya traen sus nombres)
+        s.fuel_stop_names = [by_km.get(round(k - offset, 1), "?") for k in s.fuel_stops_km]
     violations = calc.validate_plan(plan, profile, bike)
+    # Un hueco de nafta que solo cierra con bidón es un hecho del cálculo: si el LLM no lo avisó, lo avisa el código.
+    if fuel_gaps and not any(a.type == "nafta" for a in plan.alerts):
+        g = max(fuel_gaps, key=lambda g: g.km)
+        where = next((s.index for s in built if s.from_km - 0.1 <= g.from_km + offset < s.to_km), None)
+        plan.alerts.append(Alert(
+            type="nafta", severity="critical", stage_index=where, evidence="check_fuel_gaps",
+            explanation=f"{g.km:.0f} km sin estaciones (km {g.from_km + offset:.0f} a {g.to_km + offset:.0f}); la autonomía útil es {bike.useful_range_km:.0f} km.",
+            options=[f"Llevar un bidón de {jerrycan_l:g} L", "Desviarse a otra estación", "Cortar la etapa antes del tramo"]))
     # El ripio fuera de tolerancia no lo arregla el LLM: lo acepta (o no) el motero. Si el LLM no puso
     # la alerta de esa etapa, la pone el código, con evidencia y opciones, así el plan puede proponerse.
     flagged = {a.stage_index for a in plan.alerts if a.type == "ripio"}

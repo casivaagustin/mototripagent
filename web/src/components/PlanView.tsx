@@ -61,7 +61,7 @@ export default function PlanView({ draft, onOption }: { draft: Draft; onOption?:
                 {s.departure && ` · sale ${s.departure.slice(0, 5)}`}
                 {s.sunset && ` · atardece ${s.sunset.slice(0, 5)}`}
                 {s.gravel_km > 0 && ` · ${Math.round(s.gravel_km)} km de ripio`}
-                {s.fuel_stops_km.length > 0 && ` · cargas en km ${s.fuel_stops_km.map(Math.round).join(', ')}`}
+                {s.fuel_stops_km.length > 0 && ` · cargas en ${s.fuel_stops_km.map((k, i) => s.fuel_stop_names?.[i] && s.fuel_stop_names[i] !== '?' ? `${s.fuel_stop_names[i]} (km ${Math.round(k)})` : `km ${Math.round(k)}`).join(', ')}`}
               </p>
               {w && (w.sin_pronostico ? <p className="text-muted-foreground">Clima: sin pronóstico aún</p> : (
                 <p className="text-muted-foreground">

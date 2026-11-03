@@ -97,6 +97,7 @@ export type Stage = {
   sunset: string | null
   gravel_km: number
   fuel_stops_km: number[]
+  fuel_stop_names?: string[]
   weather: Record<string, number | string | boolean> | null
 }
 export type Draft = {

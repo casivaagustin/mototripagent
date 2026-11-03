@@ -197,5 +197,15 @@ def test_gravel_alert_is_added_by_code_so_plan_can_be_proposed(monkeypatch):
     g, cfg = run([call("get_route", {"places": ["A", "B"]}), call("build_plan", {"start_date": "2026-12-01", "stages": stages}),
                   AIMessage("¿Querés que te lo proponga?")])
     out = g.invoke({"messages": [HumanMessage("x")], "profile": {**PROFILE, "gravel_tolerance": "ninguna"}, "bike": TENERE}, cfg)
-    alert = out["__interrupt__"][0].value["draft"]["plan"]["alerts"][0]
-    assert alert["type"] == "ripio" and alert["stage_index"] == 1 and len(alert["options"]) == 2
+    alert = next(a for a in out["__interrupt__"][0].value["draft"]["plan"]["alerts"] if a["type"] == "ripio")
+    assert alert["stage_index"] == 1 and len(alert["options"]) == 2
+
+
+def test_fuel_gap_alert_is_added_by_code_with_options():
+    stages = [{"to_km": 500, "to_name": "A"}, {"to_km": 1000, "to_name": "B"}]  # estaciones en 200, 450, 800: hueco 450 → 800
+    g, cfg = run([call("get_route", {"places": ["A", "B"]}), call("build_plan", {"start_date": "2026-12-01", "stages": stages}), AIMessage("ok")])
+    out = g.invoke({"messages": [HumanMessage("x")], "profile": PROFILE, "bike": TENERE}, cfg)
+    plan = out["__interrupt__"][0].value["draft"]["plan"]
+    alert = next(a for a in plan["alerts"] if a["type"] == "nafta")
+    assert plan["jerrycan_l"] == 4 and alert["stage_index"] == 0 and len(alert["options"]) == 3 and "4 L" in alert["options"][0]
+    assert plan["stages"][0]["fuel_stop_names"] == ["YPF km 200", "YPF km 450"]  # el pueblo/estación de cada carga
