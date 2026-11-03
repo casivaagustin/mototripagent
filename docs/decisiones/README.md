@@ -22,3 +22,6 @@ Registro histórico de decisiones. Una decisión nunca se borra: si cambia, se e
 | [0016](0016-cargas-sin-senal.md) | Cargas en viaje sin señal: cola local + sincronización | 2026-10-12 | Aceptada |
 | [0017](0017-envio-de-emails.md) | Envío de emails: SMTP + Mailpit | 2026-10-12 | Reemplazada por 0018 |
 | [0018](0018-resend-para-emails.md) | Resend (vía SMTP) para enviar los emails; Mailpit en local | 2026-10-12 | Aceptada |
+| [0019](0019-build-plan-y-estado-del-grafo.md) | `build_plan` y datos de trabajo en el estado del grafo | 2026-11-02 | Aceptada |
+| [0020](0020-ruteo-sin-openrouteservice.md) | Ruteo sin OpenRouteService: OSRM + Valhalla + Nominatim | 2026-11-02 | Aceptada |
+| [0021](0021-estaciones-dataset-energia.md) | Estaciones: dataset de Energía como base, OSM como complemento | 2026-11-02 | Aceptada |

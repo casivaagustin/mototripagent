@@ -80,15 +80,15 @@ Entrega final: **domingo 8/11/2026, 23:59**. Parcial 1 sugerido después de la c
 | Specs de funcionalidades | 📝 Borrador, en revisión |
 | Casos de uso | 📝 Borrador, en revisión |
 | Plan de evaluación | 📝 Borrador, en revisión |
-| Código | ⏳ No empezado |
+| Código | 🚧 F-01, F-02, F-03, F-04, F-07 (lista) y F-13 implementados; falta probar el agente con LLM y ORS reales |
 
 ## Riesgos
 
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
-| Faltan estaciones de servicio en OpenStreetMap en Patagonia | El cálculo de autonomía da falsos negativos | Validarlo la semana 1, antes de comprometer el diseño. Fallback: dataset de estaciones de la Secretaría de Energía |
+| Faltan estaciones de servicio en OpenStreetMap en Patagonia | El cálculo de autonomía da falsos negativos | ✅ Mitigado: el dataset de Energía es la fuente base y OSM complementa ([ADR-0021](decisiones/0021-estaciones-dataset-energia.md)) |
 | El pronóstico de Open-Meteo llega a ~16 días | Viajes más lejanos no tienen clima | El agente lo dice explícitamente ("sin pronóstico aún") y el plan guarda qué falta re-chequear |
-| Cuota de OpenRouteService (plan gratis) | La evaluación o la demo se cortan | Caché de respuestas desde el día 1 |
+| Servicios públicos de ruteo y OSM (ORS caído, Overpass inestable) | La evaluación o la demo se cortan | Ruteo sin key ([ADR-0020](decisiones/0020-ruteo-sin-openrouteservice.md)), dataset de Energía ([ADR-0021](decisiones/0021-estaciones-dataset-energia.md)), caché precalentada para la demo |
 | Alcance de la web app (React + auth) | Se come tiempo del agente | Librería de componentes, cliente TS generado desde OpenAPI, agente primero por script |
 | **Alcance v1 ampliado** (13 funcionalidades en 4 semanas, trabajando solo) | La semana 4 queda muy cargada; evaluación y documentación (30% de la nota) compiten con viajes en grupo | Modelo de datos completo desde la semana 1. Si al cierre de la semana 3 hay atraso, revisar el alcance de F-12 antes de tocar evaluación o documentación |
 

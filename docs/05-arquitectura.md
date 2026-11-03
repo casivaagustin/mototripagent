@@ -28,7 +28,8 @@ _Estado: 📝 Borrador · Decisiones en [decisiones/](decisiones/README.md)_
 └───────┬────────┘  └────────────────────┘  └─────────┬───────┘
         │                                             │
 ┌───────▼──────────────────────┐        ┌─────────────▼─────────┐
-│ OpenRouteService · Overpass  │        │ PostgreSQL + PostGIS  │
+│ OSRM · Valhalla · Nominatim  │
+│ Overpass                     │        │ PostgreSQL + PostGIS  │
 │ Open-Meteo · datos.gob.ar    │        │ + pgvector            │
 │                              │        └───────────────────────┘
 └──────────────────────────────┘
@@ -47,7 +48,7 @@ _Estado: 📝 Borrador · Decisiones en [decisiones/](decisiones/README.md)_
 | Auth | Interna: argon2 (`pwdlib`) + JWT en cookie `httpOnly` (`PyJWT`) | [0008](decisiones/0008-auth-interna.md) |
 | LLM | OpenRouter (SDK de `openai` con otra `base_url`), modelo por variable de entorno | [0003](decisiones/0003-llm-via-openrouter.md) |
 | Agente | **LangGraph**: grafo del agente, `interrupt` para el HITL, checkpointer de Postgres (`langgraph-checkpoint-postgres`) | [0014](decisiones/0014-langgraph.md) |
-| Datos externos | OpenRouteService, Overpass/OSM, Open-Meteo, datos.gob.ar | [0010](decisiones/0010-fuentes-de-datos-externas.md) |
+| Datos externos | OSRM, Valhalla, Nominatim, Overpass/OSM, Open-Meteo, datos.gob.ar ([0020](decisiones/0020-ruteo-sin-openrouteservice.md)) | [0010](decisiones/0010-fuentes-de-datos-externas.md) |
 | Email | **Resend** vía SMTP; Mailpit en local (configuración por defecto del `.env.example`) | [0018](decisiones/0018-resend-para-emails.md) |
 
 ## Agente
@@ -77,17 +78,16 @@ Archivos Markdown en `app/skills/`, cargados en el prompt de sistema según el m
 | Tool | Familia | Entrada → salida | Fuente |
 |---|---|---|---|
 | `get_rider_profile` | conocimiento | — → preferencias, motos, autonomía útil. En grupo: de todos los miembros y la restricción efectiva | DB |
-| `geocode` | externa | texto → lugar con coordenadas | ORS / Nominatim |
-| `get_route` | externa | puntos, preferencias → geometría, km, tiempo, **superficie por tramo** | ORS |
+| `geocode` | externa | texto → lugar con coordenadas | Nominatim |
+| `get_route` | externa | puntos, preferencias → geometría, km, tiempo, **superficie por tramo** | OSRM + Valhalla ([ADR-0020](decisiones/0020-ruteo-sin-openrouteservice.md)) |
 | `split_stages` | cálculo | ruta, km/h máximas, fecha → etapas candidatas | — |
-| `find_along_route` | externa | ruta, tipo (nafta / alojamiento), radio → POIs | Overpass |
+| `find_along_route` | externa | ruta, tipo (nafta / alojamiento), radio → POIs | Nafta: dataset de Energía + Overpass ([ADR-0021](decisiones/0021-estaciones-dataset-energia.md)); alojamiento: Overpass |
 | `check_fuel_gaps` | cálculo | ruta, estaciones, autonomía útil → tramos problemáticos | — |
 | `get_community_knowledge` | conocimiento | ruta o punto → lugares, estados y tramos vigentes con confianza y fuente | DB (PostGIS) |
 | `search_tips` | conocimiento | consulta, ruta? → tips relevantes | DB (pgvector + PostGIS) |
 | `get_weather` | externa | punto, fecha y hora → viento, ráfagas, lluvia, temperatura, amanecer/atardecer | Open-Meteo |
-| `estimate_costs` | cálculo | etapas, moto → nafta, alojamiento, total | datos.gob.ar + tabla |
-| `validate_plan` | cálculo | plan, perfil → lista de violaciones | — |
-| `propose_plan` | HITL | plan → **`interrupt`**, espera decisión | — |
+| `build_plan` | cálculo | cortes elegidos, salida, paradas, alertas, bidón → plan con km, horas, ripio, clima, costos (`estimate_costs`) y violaciones (`validate_plan`) ([ADR-0019](decisiones/0019-build-plan-y-estado-del-grafo.md)) | — |
+| `propose_plan` | HITL | — (último borrador) → **`interrupt`**, espera decisión. Se niega si hay violaciones y quedan intentos | — |
 | `get_trip` | conocimiento | — → plan vigente del viaje actual | DB |
 | `get_trip_progress` | conocimiento | posición actual? → etapa estimada, etapas hechas y pendientes, señales usadas (indicación / ubicación / fecha) y si se contradicen | DB |
 | `draft_observation` | conocimiento | relato → observación estructurada (sin guardar) | — |
@@ -107,10 +107,12 @@ Todas las tools reciben y devuelven modelos Pydantic y devuelven errores tipados
 
 | Servicio | Uso | Key | Límite / riesgo |
 |---|---|---|---|
-| OpenRouteService | Rutas, superficie, geocoding | Sí (gratis) | Cuota diaria del plan gratis → caché |
+| OSRM (público) | Rutas | No | Uso liviano, ~1 pedido/s → caché |
+| Valhalla FOSSGIS | Superficie (`trace_attributes`) | No | ~1 pedido/s, tramos de 300 km |
+| Nominatim | Geocoding | No | 1 pedido/s |
 | Overpass (OSM) | Estaciones, alojamiento | No | Cobertura en zonas remotas ❓ validar semana 1 |
 | Open-Meteo | Pronóstico por hora, amanecer/atardecer | No | Pronóstico hasta ~16 días |
-| datos.gob.ar | Precios de combustible por estación | No | Frecuencia de actualización ❓ |
+| datos.gob.ar (Energía) | Estaciones y precios de combustible | No | CSV nacional, actualización diaria ([ADR-0021](decisiones/0021-estaciones-dataset-energia.md)) |
 | OpenRouter | LLM | Sí | Costo por token → se mide |
 
 **Caché** ([ADR-0009](decisiones/0009-cache-de-apis-externas.md)): cada cliente externo guarda respuestas en disco por hash de la request. Modos: `live` (consulta y guarda), `cached` (usa la caché y consulta solo si falta), `offline` (solo caché; si falta, error). Los tests y la evaluación corren en `offline`.
@@ -195,7 +197,7 @@ mototripagent/
 │       ├── agent/             # grafo LangGraph, prompts, nodos de HITL
 │       ├── skills/            # planificacion_moto.md, bitacora.md
 │       ├── tools/             # external.py, calc.py, knowledge.py
-│       ├── clients/           # ors, overpass, openmeteo, datosgob (con caché)
+│       ├── clients/           # routing (OSRM/Valhalla/Nominatim), overpass, openmeteo (con caché)
 │       ├── embeddings.py      # modelo de embeddings para tips
 │       ├── email/             # envío SMTP + plantillas de correo
 │       ├── models.py          # Pydantic

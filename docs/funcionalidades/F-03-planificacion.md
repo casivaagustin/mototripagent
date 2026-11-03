@@ -55,6 +55,7 @@ Lo que hace que esto sea un agente y no un pipeline fijo:
 | Luz | Ninguna etapa termina después del atardecer (si el perfil no permite rodar de noche) |
 | Ripio | Respeta la tolerancia del perfil, o hay una alerta explícita aceptada |
 | Consistencia | Las etapas son contiguas y suman el recorrido total |
+| Días | No hay más etapas que los días pedidos |
 
 El mismo validador es la métrica principal de la evaluación.
 
