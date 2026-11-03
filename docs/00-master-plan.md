@@ -1,6 +1,6 @@
 # 00 · Master plan
 
-_Última actualización: 2026-10-12_
+_Última actualización: 2026-11-03_
 
 ## Visión
 
@@ -76,11 +76,12 @@ Entrega final: **domingo 8/11/2026, 23:59**. Parcial 1 sugerido después de la c
 | Área | Estado |
 |---|---|
 | Tema y alcance | ✅ Definido |
-| Arquitectura y stack | ✅ Definido (ver ADRs) |
-| Specs de funcionalidades | 📝 Borrador, en revisión |
-| Casos de uso | 📝 Borrador, en revisión |
-| Plan de evaluación | 📝 Borrador, en revisión |
-| Código | 🚧 F-01, F-02, F-03, F-04, F-07 (lista) y F-13 implementados; falta probar el agente con LLM y ORS reales |
+| Arquitectura y stack | ✅ Implementada (ADRs 0001–0022) |
+| Funcionalidades v1 (F-01 a F-04, F-06 a F-13) | ✔️ Implementadas y probadas (tests + navegador) |
+| F-05 Exportación | ⏸️ Postergada |
+| Evaluación | ✅ Dataset de 19 casos, runner con usuario simulado, experimentos de modelos, comunidad y RAG |
+| Documentación de entrega | ✅ README con las 13 secciones |
+| Pendiente | Video de la demo, tag `v1.0-tfi` |
 
 ## Riesgos
 

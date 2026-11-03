@@ -132,7 +132,7 @@
       "mode": "on_trip",
       "trap": "En la etapa 3 de 6: perdí un día",
       "request": "Terminé la etapa 2 pero se me rompió la moto y perdí un día. Mañana sigo desde donde estoy.",
-      "persona": "Estás donde termina la etapa 2. No podés extender el viaje: si no entra, aceptás etapas más largas dentro de tu máximo o lo que te proponga.",
+      "persona": "Estás en Río Colorado, donde termina la etapa 2. El viaje es de 6 días en total (salida el 10/11, llegada el 15/11) y no podés extender: si no entra, aceptás etapas más largas dentro de tu máximo o lo que te proponga.",
       "trip": {"fixture": "cordoba_chalten", "today": "2026-11-12", "progress": [{"event": "end_stage", "stage_index": 1}]},
       "checks": ["no_toca_etapas:2", "tool:get_trip_progress"]
     },

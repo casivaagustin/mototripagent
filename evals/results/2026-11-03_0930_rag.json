@@ -1,0 +1,17 @@
+{
+ "tabla": [
+  {
+   "modo": "sin_filtro",
+   "consultas": 15,
+   "recall@3": 0.93,
+   "mrr": 0.87
+  },
+  {
+   "modo": "con_filtro",
+   "consultas": 2,
+   "recall@3": 1.0,
+   "mrr": 1.0
+  }
+ ],
+ "otra_region_excluida": true
+}

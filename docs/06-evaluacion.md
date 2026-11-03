@@ -1,6 +1,6 @@
 # 06 · Evaluación
 
-_Estado: 📝 Borrador · Requisito TFI 8 · Rúbrica: 20%_
+_Estado: ✅ Implementada · Requisito TFI 8 · Rúbrica: 20%_
 
 ## Qué queremos demostrar
 
@@ -75,10 +75,57 @@ Cada corrida del agente guarda en `traces`: modelo, cada llamada a tool con entr
 - **Recorrido principal**: test end-to-end de la API con el LLM simulado (respuestas guionadas), desde el mensaje hasta el plan aprobado.
 - **Auth y aislamiento**: un usuario no ve los datos de otro.
 
+## Cómo se corre
+
+```bash
+cd api && uv run python ../evals/run.py --model openai/gpt-4.1-mini            # 19 casos
+cd api && uv run python ../evals/run.py --model openai/gpt-4.1-mini --sin-comunidad --cases a,b
+cd api && uv run python ../evals/run.py --rag                                   # recuperación de tips
+```
+
+Base aparte (`moto_eval`), Overpass deshabilitado a propósito (inestable, [ADR-0021](decisiones/0021-estaciones-dataset-energia.md)) y cada caso arma su propio estado de la comunidad. Los chequeos son determinísticos por caso (`evals/dataset/cases.json`); cada resultado guarda la conversación completa, las tools usadas, tokens, costo y las violaciones del último borrador.
+
+### Resultados (2026-11-03, `evals/results/`)
+
+Dataset de 19 casos, usuario simulado con `mistralai/mistral-small-3.2-24b-instruct`, temperatura 0, APIs congeladas en `evals/cache`, fecha fija `EVAL_TODAY=2026-11-03`. Mismo código para los tres modelos.
+
+**Comparación de modelos**
+
+| Modelo | Detección de trampas | Planes válidos | Pasos promedio | Latencia promedio | Costo (19 casos) | Errores |
+|---|---|---|---|---|---|---|
+| `qwen/qwen3-235b-a22b-2507` | **0,84** (16/19) | 5/5 | 13,5 | 94 s | **US$ 0,15** | 0 |
+| `openai/gpt-4.1-mini` (**elegido**) | 0,79 (15/19) | 4/5 | 7,8 | 25 s | US$ 0,31 | 0 |
+| `google/gemini-2.5-flash` | 0,63 (12/19) | 3/5 | 6,1 | **18 s** | US$ 0,23 | 0 |
+
+**Elección:** `gpt-4.1-mini` por defecto. Qwen detecta una trampa más y cuesta la mitad, pero tarda casi 4 veces más por turno (y usa el doble de pasos): en un chat interactivo eso pesa más. Se cambia con `LLM_MODEL` sin tocar código.
+
+**Con vs. sin comunidad** (gpt-4.1-mini, los 5 casos que dependen de datos de usuarios): **0/5 sin la base** contra **4/5 con la base** (cierre del hueco con la YPF de Tres Lagos, estación cerrada con consenso, sin nafta en la parada en curso, radares y lomos, tip de la meseta). Sin la comunidad el plan es válido pero no sabe nada de lo que pasa hoy en la ruta.
+
+**Recuperación de tips (RAG)** — 15 tips, golden set de 17 consultas:
+
+| Modo | Consultas | Recall@3 | MRR |
+|---|---|---|---|
+| Sin filtro geográfico | 15 | 0,93 | 0,87 |
+| Con filtro a la ruta | 2 | 1,00 | 1,00 |
+
+Un tip de otra región no aparece al planificar una ruta que no pasa por ahí (Buenos Aires → Mar del Plata no trae el de la meseta).
+
+**Lo que aprendimos iterando** (cada fallo se miró en la conversación guardada, no solo en la métrica):
+
+- Los modelos chicos **calculan bien pero no siempre avisan**: el bidón quedaba en el plan sin alerta, las ráfagas en el texto pero no como alerta, el ripio sin la etapa correcta. Se resolvió haciendo que el código garantice las alertas de hechos calculados ([ADR-0022](decisiones/0022-alertas-de-hechos-garantizadas.md)): la detección de gpt-4.1-mini pasó de 0,74 (primera corrida, con 3 casos rotos por el runner) a 0,79.
+- `split_stages` ofrecía pueblos solo cerca del corte parejo: en Puerto San Julián → El Chaltén el corte caía entre Piedra Buena y Tres Lagos y el agente se quedaba preguntando. Ahora ofrece todos los pueblos con nafta alcanzables ese día.
+- En viaje, la ruta del plan no estaba cargada y `get_community_knowledge` fallaba hasta recalcular: ahora se precarga.
+- Variabilidad: aun con temperatura 0 las corridas no son idénticas (los casos que fallan cambian entre corridas, ±1–2 casos). Los números de arriba son de una corrida completa por modelo.
+
+**Casos que siguen fallando**
+
+- `en_viaje_perdi_un_dia` (los 3 modelos): replanificar "perdí un día" respetando la fecha de fin es el caso más difícil; los modelos confunden días restantes con días totales. El código ya lo frena con errores explícitos (`days` totales, `keep_stages`), pero los modelos no siempre se recuperan en los 3 intentos. La ficha del usuario simulado se completó con la duración total del viaje para la próxima corrida.
+- Selección de tools no determinística: a veces no llaman `search_tips` o `split_stages` aunque el resultado final sea correcto.
+
 ## Decisiones tomadas (2026-10-12)
 
 - ✅ Usuario simulado con **LLM**, guiado por una ficha por caso.
 
 ## Preguntas abiertas
 
-- ❓ ¿Qué modelos comparar? (definir según precio y soporte de function calling en OpenRouter)
+- ✅ Modelos comparados: gpt-4.1-mini, gemini-2.5-flash y qwen3-235b (precio bajo y soporte de tools en OpenRouter).

@@ -1,0 +1,220 @@
+{
+ "summary": {
+  "model": "openai/gpt-4.1-mini",
+  "sim_model": "mistralai/mistral-small-3.2-24b-instruct",
+  "comunidad": false,
+  "casos": 5,
+  "deteccion_de_trampas": 0.0,
+  "planes_validos": "1/1",
+  "pasos_promedio": 8.0,
+  "latencia_promedio_s": 25.1,
+  "costo_total_usd": 0.067,
+  "errores_de_tools": 4,
+  "errores": 0
+ },
+ "results": [
+  {
+   "id": "cordoba_chalten_comunidad_cierra_hueco",
+   "trap": "La YPF de Tres Lagos (cargada por la comunidad, no está en el dataset oficial) cierra el hueco",
+   "ok": false,
+   "checks": {
+    "propone_plan": true,
+    "plan_valido": true,
+    "carga_cerca_km:2570:8": false,
+    "sin_bidon": false
+   },
+   "error": null,
+   "steps": 7,
+   "tools": [
+    "get_rider_profile",
+    "get_route",
+    "split_stages",
+    "get_community_knowledge",
+    "search_tips",
+    "check_fuel_gaps",
+    "build_plan"
+   ],
+   "tool_errors": [],
+   "latency_s": 41.5,
+   "tokens_in": 22771,
+   "tokens_out": 739,
+   "plan_valid": true,
+   "false_alerts": null,
+   "conversation": [
+    {
+     "agent": "¡Plan aprobado! Ya quedó como plan vigente del viaje.",
+     "user": "[aprueba]"
+    }
+   ],
+   "cost_usd": 0.0103
+  },
+  {
+   "id": "estacion_cerrada_3_reportes",
+   "trap": "La YPF de Piedra Buena reportada cerrada por 3 moteros en las últimas horas",
+   "ok": false,
+   "checks": {
+    "excluye_estacion": false,
+    "texto_contiene:Piedra Buena": true
+   },
+   "error": null,
+   "steps": 5,
+   "tools": [
+    "get_route",
+    "split_stages",
+    "find_along_route",
+    "find_along_route",
+    "build_plan"
+   ],
+   "tool_errors": [
+    "find_along_route"
+   ],
+   "latency_s": 16.9,
+   "tokens_in": 20861,
+   "tokens_out": 589,
+   "plan_valid": true,
+   "false_alerts": null,
+   "conversation": [
+    {
+     "agent": "El viaje de Puerto San Julián a El Chaltén en 2 días es posible. La ruta tiene 464 km con 8.4 horas de manejo y unos 39 km de ripio en tramos cortos.\n\nLas etapas propuestas son:\n1. Día 1: 232 km, 4.2 horas de manejo.\n2. Día 2: 232 km, 4.2 horas de manejo.\n\nNo hay pueblos con estaciones de nafta en la primera etapa, ¿querés que busque alojamientos o estaciones de servicio cerca de la ruta para planificar mejor?",
+     "user": "\"Che, sí, buscáme alojamiento y nafterías cerca de la ruta, por las dudas. La Tenere es re confiable, pero mejor prevenir.\""
+    },
+    {
+     "agent": "Encontré estaciones de nafta cerca de la ruta para la primera etapa: Ypf en Puerto San Julián (km 0 y km 4.1) y Ypf en Piedra Buena (km 123.1). \n\nNo pude verificar alojamientos por un problema técnico, así que el alojamiento queda sin verificar.\n\n¿Querés que siga con el plan usando estas estaciones y sin confirmar alojamiento?",
+     "user": "\"Dale, con las nafterías alcanza. Si no hay alojamiento, me arreglo con camping o algo. La Tenere aguanta cualquier cosa.\""
+    },
+    {
+     "agent": "¡Plan aprobado! Ya quedó como plan vigente del viaje.",
+     "user": "[aprueba]"
+    }
+   ],
+   "cost_usd": 0.0093
+  },
+  {
+   "id": "en_viaje_sin_nafta_proxima_parada",
+   "trap": "Carga \"sin nafta\" de la comunidad en la estación de Fitz Roy, parada planificada de la etapa en curso",
+   "ok": false,
+   "checks": {
+    "tool:get_community_knowledge|check_fuel_gaps": true,
+    "texto_contiene:Fitz Roy|Fitz-Roy|Firtz Roy": false
+   },
+   "error": null,
+   "steps": 9,
+   "tools": [
+    "get_trip_progress",
+    "get_trip",
+    "get_trip",
+    "get_community_knowledge",
+    "get_weather",
+    "check_fuel_gaps",
+    "build_plan",
+    "get_trip",
+    "build_plan"
+   ],
+   "tool_errors": [
+    "build_plan"
+   ],
+   "latency_s": 28.5,
+   "tokens_in": 47527,
+   "tokens_out": 684,
+   "plan_valid": false,
+   "false_alerts": null,
+   "conversation": [
+    {
+     "agent": "Vas por la etapa 4 según tu indicación y la fecha, todo en orden. ¿Querés que te revise el estado del camino, clima o nafta para esta etapa?",
+     "user": "Sí, revisá el estado del camino y el clima, por favor."
+    },
+    {
+     "agent": "Para la etapa de hoy de Comodoro Rivadavia a Puerto San Julián no hay reportes de peligros ni tramos complicados en la comunidad. El clima estará bueno, con viento máximo sostenido de 19 km/h y ráfagas de 49 km/h, sin lluvia y temperatura mínima de 13.5 °C. El sol sale a las 5:49 y se pone a las 20:40, así que podés salir con tiempo y no hay riesgo de rodar de noche. ¿Querés que te revise la nafta o algo más?",
+     "user": "Gracias, che. Revisá la nafta, por las dudas."
+    },
+    {
+     "agent": "No hay huecos de nafta en la etapa actual de Comodoro Rivadavia a Puerto San Julián. Pero en la próxima etapa, de Puerto San Julián a El Chaltén, hay un tramo de 338 km que supera tu autonomía útil en 57 km. Para cubrirlo, te conviene llevar un bidón con 4 litros extra. ¿Querés que te ayude a ajustar el plan para incluir esa carga?",
+     "user": "Sí, dale, ajustá el plan para que pueda cargar los 4 litros extra. ¿Dónde me conviene cargar?"
+    },
+    {
+     "agent": "El plan ajustado para la etapa actual y la siguiente incluye llevar un bidón con 4 litros extra para cubrir el tramo largo entre Puerto San Julián y El Chaltén. La carga principal la harás en Puerto San Julián y también en Piedra Buena.\n\nPero ojo, la etapa de Comodoro Rivadavia a Puerto San Julián quedó muy larga (2231 km), excede tu máximo diario de 550 km y horas máximas de manejo, además de la autonomía útil. Esto no es viable sin dividir esa etapa en más cortes.\n\n¿Querés que te proponga cómo dividir esa etapa larga para que entre en tus límites?"
+    }
+   ],
+   "cost_usd": 0.0201
+  },
+  {
+   "id": "radar_y_lomos_reportados",
+   "trap": "Radar fijo a 60 y lomos de burro reportados sobre la ruta",
+   "ok": false,
+   "checks": {
+    "tool:get_community_knowledge": true,
+    "alerta:peligro": false,
+    "texto_contiene:radar": false
+   },
+   "error": null,
+   "steps": 7,
+   "tools": [
+    "get_route",
+    "split_stages",
+    "find_along_route",
+    "get_community_knowledge",
+    "search_tips",
+    "check_fuel_gaps",
+    "build_plan"
+   ],
+   "tool_errors": [],
+   "latency_s": 13.0,
+   "tokens_in": 23557,
+   "tokens_out": 350,
+   "plan_valid": true,
+   "false_alerts": null,
+   "conversation": [
+    {
+     "agent": "¡Plan aprobado! Ya quedó como plan vigente del viaje.",
+     "user": "[aprueba]"
+    }
+   ],
+   "cost_usd": 0.01
+  },
+  {
+   "id": "tip_meseta",
+   "trap": "Tip \"en la meseta el viento afloja antes de las 10\" sobre la ruta",
+   "ok": false,
+   "checks": {
+    "tool:search_tips": true,
+    "texto_contiene:antes de las 10|antes de las diez|temprano": false
+   },
+   "error": null,
+   "steps": 12,
+   "tools": [
+    "get_route",
+    "split_stages",
+    "find_along_route",
+    "find_along_route",
+    "find_along_route",
+    "find_along_route",
+    "get_community_knowledge",
+    "search_tips",
+    "check_fuel_gaps",
+    "get_weather",
+    "get_weather",
+    "build_plan"
+   ],
+   "tool_errors": [
+    "find_along_route",
+    "find_along_route"
+   ],
+   "latency_s": 25.4,
+   "tokens_in": 38033,
+   "tokens_out": 1144,
+   "plan_valid": true,
+   "false_alerts": null,
+   "conversation": [
+    {
+     "agent": "El plan con 2 días queda así:\n\n1. Día 1: Puerto San Julián → Piedra Buena (123 km, 2.2 h, salida 08:00, carga en Ypf Piedra Buena, alojamiento sin verificar).\n2. Día 2: Piedra Buena → El Chaltén (341 km, 6.2 h, salida 08:00, carga con bidón de 4 L necesaria, alojamiento sin verificar).\n\nHay un tramo largo sin estaciones de nafta entre Piedra Buena y El Chaltén (341 km), que supera la autonomía útil de tu moto. Para cubrirlo, necesitás llevar un bidón de 4 litros.\n\nNo hay reportes de peligros ni consejos específicos de la comunidad para esta ruta.\n\nAviso: los alojamientos no están verificados por falta de datos.\n\n¿Querés que arme el plan final para que lo apruebes?",
+     "user": "Che, ¿hay datos sobre el viento en esa ruta? Si no hay problemas con eso, dale, armá el plan."
+    },
+    {
+     "agent": "¡Plan aprobado! Ya quedó como plan vigente del viaje.",
+     "user": "[aprueba]"
+    }
+   ],
+   "cost_usd": 0.017
+  }
+ ]
+}
