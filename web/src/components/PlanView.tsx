@@ -13,7 +13,7 @@ export default function PlanView({ draft, onOption }: { draft: Draft; onOption?:
         <span>{Math.round(plan.total_km)} km</span>
         <span>{plan.stages.length} etapas</span>
         <span>{costs.fuel_l} L de nafta</span>
-        <span>Total estimado: {ars(costs.total)}</span>
+        <span>Total estimado: {ars(costs.total)}{costs.personas && costs.personas > 1 ? ` por persona · ${ars(costs.total * costs.personas)} el grupo (${costs.personas})` : ''}</span>
         {plan.jerrycan_l > 0 && <span>Bidón: {plan.jerrycan_l} L</span>}
       </div>
 

@@ -176,3 +176,52 @@ def trip_progress(stages: list[dict], events: list[dict], position_km: float | N
         "etapas_hechas": list(range(estimated)) if estimated is not None else [],
         "terminado": estimated == n,
     }
+
+
+GRAVEL_ORDER = ["ninguna", "tramos_cortos", "sin_problema"]
+
+
+def group_constraints(members: list[dict]) -> dict:
+    """Restricción más estricta del grupo (F-12) y quién la define.
+
+    members: [{alias, profile: {...}, bike: {model, tank_l, declared_kml, real_kml, fuel_logs, gravel_ok}, owner: bool}]
+    """
+    from app.models import Bike
+
+    def rng(m):
+        return Bike(**m["bike"]).useful_range_km
+
+    with_bike = [m for m in members if m.get("bike")]
+    by_km = min(members, key=lambda m: m["profile"]["max_km_day"])
+    by_hours = min(members, key=lambda m: m["profile"]["max_hours_day"])
+    by_gravel = min(members, key=lambda m: GRAVEL_ORDER.index(m["profile"]["gravel_tolerance"]))
+    by_range = min(with_bike, key=rng) if with_bike else None
+    owner = next((m for m in members if m.get("owner")), members[0])
+    no_night = [m["alias"] for m in members if not m["profile"]["night_riding"]]
+    unfit = [m["alias"] for m in with_bike if not m["bike"].get("gravel_ok", True)]
+    profile = {
+        **owner["profile"],
+        "max_km_day": by_km["profile"]["max_km_day"],
+        "max_hours_day": by_hours["profile"]["max_hours_day"],
+        "gravel_tolerance": "ninguna" if unfit else by_gravel["profile"]["gravel_tolerance"],
+        "night_riding": not no_night,
+    }
+    reasons = {
+        "km_por_dia": f"{by_km['profile']['max_km_day']:g} km, perfil de {by_km['alias']}",
+        "horas_por_dia": f"{by_hours['profile']['max_hours_day']:g} h, perfil de {by_hours['alias']}",
+        "ripio": f"motos no aptas para ripio: {', '.join(unfit)}" if unfit else f"tolerancia '{profile['gravel_tolerance']}' de {by_gravel['alias']}",
+        "noche": f"no se rueda de noche por {', '.join(no_night)}" if no_night else "todos aceptan rodar de noche",
+        "alojamiento": f"preferencia del organizador ({owner['alias']}): {owner['profile']['lodging_pref']}",
+    }
+    if by_range:
+        reasons["autonomia"] = f"{rng(by_range):.0f} km útiles, {by_range['bike']['model']} de {by_range['alias']}"
+    others = sorted({m["profile"]["lodging_pref"] for m in members} - {owner["profile"]["lodging_pref"]})
+    if others:
+        reasons["alojamiento"] += f" (otros prefieren: {', '.join(others)})"
+    return {
+        "profile": profile,
+        "bike": by_range["bike"] if by_range else None,
+        "reasons": reasons,
+        "members": [{"alias": m["alias"], "moto": m["bike"]["model"] if m.get("bike") else None,
+                     "autonomia_util_km": round(rng(m)) if m.get("bike") else None, "km_dia": m["profile"]["max_km_day"]} for m in members],
+    }

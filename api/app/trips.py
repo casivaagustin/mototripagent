@@ -46,11 +46,14 @@ class DecisionIn(BaseModel):
 
 
 def load_trip(db: Session, user: User, trip_id: int, owner_only=False) -> Trip:
-    """404 tanto si no existe como si no es miembro: no revela viajes ajenos."""
+    """404 tanto si no existe como si no es miembro: no revela viajes ajenos.
+    `owner_only`: los miembros ven, pero solo el organizador decide (F-12) → 403."""
     trip = db.get(Trip, trip_id)
     member = trip and next((m for m in trip.members if m.user_id == user.id), None)
-    if not member or (owner_only and member.role != "owner"):
+    if not member:
         raise HTTPException(404, "viaje no encontrado")
+    if owner_only and member.role != "owner":
+        raise HTTPException(403, "solo el organizador puede hacer esto")
     return trip
 
 
@@ -61,27 +64,50 @@ def current_plan(db: Session, trip: Trip) -> dict | None:
     return pv.plan if pv else None
 
 
+def plan_to_review(db: Session, trip: Trip) -> bool:
+    """Un miembro cambió de moto después de la última aprobación (F-12)."""
+    pv = trip.current_plan_version and db.scalar(select(PlanVersion).where(PlanVersion.trip_id == trip.id, PlanVersion.version == trip.current_plan_version))
+    if not pv or not pv.approved_at:
+        return False
+    return bool(db.scalar(select(func.count()).select_from(TripEvent).where(
+        TripEvent.trip_id == trip.id, TripEvent.type == "bike_change", TripEvent.created_at > pv.approved_at)))
+
+
 def trip_out(db: Session, trip: Trip) -> dict:
     return {
         "id": trip.id, "title": trip.title, "status": trip.status, "origin": trip.origin,
         "destination": trip.destination, "start_date": trip.start_date, "days": trip.days,
         "current_plan_version": trip.current_plan_version, "plan": current_plan(db, trip),
-        "members": [{"user_id": m.user_id, "role": m.role, "bike_id": m.bike_id} for m in trip.members],
+        "members": [{"user_id": m.user_id, "alias": db.get(User, m.user_id).alias, "role": m.role, "bike_id": m.bike_id} for m in trip.members],
+        "plan_to_review": plan_to_review(db, trip),
     }
 
 
-def agent_context(db: Session, trip: Trip, user: User) -> dict:
-    """Perfil y moto que el backend inyecta al agente (el LLM nunca elige user_id)."""
+def _member_data(db: Session, m: TripMember) -> dict:
     from app.main import bike_out
 
-    member = next(m for m in trip.members if m.user_id == user.id)
-    bike = db.get(Bike, member.bike_id) if member.bike_id else next((b for b in user.bikes if b.is_primary), None)
-    p = user.profile
+    u = db.get(User, m.user_id)
+    bike = db.get(Bike, m.bike_id) if m.bike_id else next((b for b in u.bikes if b.is_primary), None)
+    p = u.profile
     profile = None if not p else {
         "max_km_day": p.max_km_day, "max_hours_day": p.max_hours_day, "gravel_tolerance": p.gravel_tolerance,
         "night_riding": p.night_riding, "lodging_pref": p.lodging_pref, "daily_budget": p.daily_budget,
     }
-    return {"profile": profile, "bike": bike_out(bike, db) if bike else None}
+    return {"alias": u.alias, "owner": m.role == "owner", "profile": profile, "bike": bike_out(bike, db) if bike else None}
+
+
+def agent_context(db: Session, trip: Trip, user: User) -> dict:
+    """Perfil y moto que el backend inyecta al agente (el LLM nunca elige user_id).
+    En grupo (F-12): la restricción más estricta de todos los miembros y quién la define."""
+    from app.tools.calc import group_constraints
+
+    me = next(m for m in trip.members if m.user_id == user.id)
+    if len(trip.members) == 1:
+        d = _member_data(db, me)
+        return {"profile": d["profile"], "bike": d["bike"]}
+    members = [d for d in (_member_data(db, m) for m in trip.members) if d["profile"]]
+    g = group_constraints(members)
+    return {"profile": {**g["profile"], "grupo": {"miembros": g["members"], "que_restriccion_manda": g["reasons"]}}, "bike": g["bike"]}
 
 
 def thread(trip_id: int, mode: str = "planning") -> dict:
@@ -213,7 +239,7 @@ def chat_messages(state) -> list[dict]:
 
 @router.post("/trips/{trip_id}/messages")
 def post_message(trip_id: int, data: MessageIn, request: Request, user: User = Depends(auth.current_user), db: Session = Depends(get_db)):
-    trip = load_trip(db, user, trip_id)
+    trip = load_trip(db, user, trip_id, owner_only=True)
     if trip.status == "esperando_aprobacion":
         raise HTTPException(409, "hay un plan esperando tu decisión")
     ctx = agent_context(db, trip, user)
@@ -224,7 +250,7 @@ def post_message(trip_id: int, data: MessageIn, request: Request, user: User = D
 
 @router.post("/trips/{trip_id}/decision")
 def post_decision(trip_id: int, data: DecisionIn, request: Request, user: User = Depends(auth.current_user), db: Session = Depends(get_db)):
-    trip = load_trip(db, user, trip_id)
+    trip = load_trip(db, user, trip_id, owner_only=True)
     if trip.status == "en_curso":  # replanificación en viaje (F-11)
         db.add(TripEvent(trip_id=trip.id, type="decision", payload={**data.model_dump(), "user_id": user.id, "mode": "on_trip"}))
         db.commit()
@@ -342,7 +368,7 @@ def post_progress(trip_id: int, data: ProgressIn, user: User = Depends(auth.curr
 @router.post("/trips/{trip_id}/live/messages")
 def post_live(trip_id: int, data: LiveIn, request: Request, user: User = Depends(auth.current_user), db: Session = Depends(get_db)):
     """Pedido de replanificación en viaje (F-11)."""
-    trip = load_trip(db, user, trip_id)
+    trip = load_trip(db, user, trip_id, owner_only=True)
     if trip.status != "en_curso":
         raise HTTPException(409, "la replanificación es con el viaje en curso: tocá \"Arranco el viaje\"")
     ctx = trip_context(db, trip, user)

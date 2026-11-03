@@ -24,6 +24,10 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://moto:moto@db:5432/moto
       CACHE_DIR: /cache
+      # Mailpit por defecto; para Resend se definen en .env (ADR-0018)
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      APP_URL: ${APP_URL:-http://localhost:8090}
     volumes: ["./evals/cache:/cache"]
     depends_on:
       db: { condition: service_healthy }

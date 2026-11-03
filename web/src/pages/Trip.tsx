@@ -2,13 +2,14 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import Logbook from '@/components/Logbook'
+import Members from '@/components/Members'
 import PlanView from '@/components/PlanView'
 import RouteMap from '@/components/RouteMap'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
-import { api, STATUS_LABEL, streamPost, type ChatMsg, type Trip } from '@/lib/api'
+import { api, STATUS_LABEL, streamPost, type ChatMsg, type Me, type Trip } from '@/lib/api'
 
 const TOOL_LABEL: Record<string, string> = {
   get_rider_profile: 'Leyendo tu perfil',
@@ -26,6 +27,7 @@ export default function TripPage() {
   const id = Number(useParams().id)
   const qc = useQueryClient()
   const trip = useQuery({ queryKey: ['trip', id], queryFn: () => api.get<Trip>(`/trips/${id}`) })
+  const me = useQuery({ queryKey: ['me'], queryFn: () => api.get<Me>('/me') })
   const [live, setLive] = useState<ChatMsg[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -88,6 +90,7 @@ export default function TripPage() {
   if (trip.isError) return <p className="p-8">Viaje no encontrado.</p>
   const t = trip.data
   const pending = t.pending_decision?.draft ?? t.live?.pending_decision?.draft
+  const isOwner = t.members?.find((m) => m.user_id === me.data?.id)?.role !== 'member'
   const shown = pending ?? t.plan
   // chat y mapa con el mismo alto en desktop
   const panelH = 'lg:h-[calc(100svh-6rem)]'
@@ -121,7 +124,8 @@ export default function TripPage() {
             <div ref={bottom} />
           </div>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-          {!pending && (
+          {!isOwner && <p className="text-xs text-muted-foreground">Solo el organizador conversa con el agente.</p>}
+          {!pending && isOwner && (
             <form onSubmit={send} className="flex gap-2">
               <Textarea ref={input} value={text} onChange={(e) => setText(e.target.value)} placeholder="Escribí tu mensaje…" rows={2}
                 aria-label="Mensaje para el agente"
@@ -146,7 +150,7 @@ export default function TripPage() {
               <PlanView draft={pending} onOption={(o) => decide('edit', { option_id: o })} />
               <Textarea value={comment} onChange={(e) => setComment(e.target.value)} rows={2}
                 placeholder="¿Querés cambiar algo? Escribilo acá y tocá “Pedir cambios”" aria-label="Cambios al plan" />
-              <div className="flex flex-wrap gap-2">
+              <div className={`flex flex-wrap gap-2 ${isOwner ? '' : 'hidden'}`}>
                 <Button onClick={() => decide('approve')} disabled={busy}>Aprobar</Button>
                 <Button variant="outline" onClick={() => decide('edit')} disabled={busy || !comment.trim()}>Pedir cambios</Button>
                 <Button variant="destructive" onClick={() => decide('reject')} disabled={busy}>Rechazar</Button>
@@ -164,6 +168,7 @@ export default function TripPage() {
           </Card>
         )}
         {(t.status === 'en_curso' || t.status === 'realizado') && <Logbook trip={t} />}
+        {me.data && <Members trip={t} me={me.data} />}
       </div>
     </main>
   )

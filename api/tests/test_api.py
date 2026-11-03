@@ -262,3 +262,75 @@ def test_replanning_keeps_done_stages_and_creates_version(make_client):
     assert [s["to_name"] for s in new_plan["stages"]] == ["Pueblo A", "Pueblo C", "Destino"]
     assert new_plan["stages"][1]["from_km"] == old["stages"][0]["to_km"] and new_plan["total_km"] == 1500
     assert new_plan["stages"][1]["date"] == "2026-12-03"
+
+
+def test_group_invites_permissions_and_constraints(make_client, engine, monkeypatch):
+    from app import email
+
+    sent = []
+    monkeypatch.setattr(email, "send", lambda to, subject, body: sent.append((to, body)))
+    owner = make_client([call("get_rider_profile", id="gp"), AIMessage("ok")])
+    register(owner)
+    owner.post("/me/bikes", json={"model": "GS 20L", "tank_l": 20, "declared_kml": 18})
+    tid = owner.post("/trips", json={"title": "Grupo al sur"}).json()["id"]
+
+    ana = TestClient(owner.app)
+    ana_email = register(ana)
+    ana.put("/me/profile", json={"max_km_day": 400, "max_hours_day": 7, "gravel_tolerance": "tramos_cortos", "night_riding": False, "lodging_pref": "camping"})
+    ana_bike = ana.post("/me/bikes", json={"model": "XR 12L", "tank_l": 12, "declared_kml": 25}).json()["id"]
+
+    r1 = owner.post(f"/trips/{tid}/invites", json={"email": ana_email})
+    r2 = owner.post(f"/trips/{tid}/invites", json={"email": "nadie@nuevo.local"})
+    assert r1.status_code == r2.status_code == 202 and r1.json() == r2.json()  # no revela si el email existe
+    assert [to for to, _ in sent] == [ana_email, "nadie@nuevo.local"]
+    assert "/unirse/" not in sent[0][1] and "/unirse/" in sent[1][1]
+    token = sent[1][1].split("/unirse/")[1].split()[0]
+
+    # Ana: invitación pendiente hasta que acepta
+    assert ana.get(f"/trips/{tid}").status_code == 404
+    inv = ana.get("/me/invites").json()[0]
+    assert ana.post(f"/invites/{inv['id']}/accept", json={"bike_id": ana_bike}).json() == {"trip_id": tid}
+    t = ana.get(f"/trips/{tid}").json()
+    assert {m["alias"] for m in t["members"]} >= {"Moto"}
+    assert ana.post(f"/trips/{tid}/messages", json={"text": "hola"}).status_code == 403  # solo el organizador habla con el agente
+    assert ana.post(f"/trips/{tid}/captures", json={"captures": []}).status_code == 200  # pero carga sus puntos
+
+    # link para no usuarios: un solo uso
+    nuevo = TestClient(owner.app)
+    register(nuevo, "nadie@nuevo.local")
+    assert nuevo.post(f"/join/{token}").json() == {"trip_id": tid}
+    assert TestClient(owner.app).post(f"/join/{token}").status_code in (401, 404)
+    otro = TestClient(owner.app)
+    register(otro)
+    assert otro.post(f"/join/{token}").status_code == 404  # ya usado
+    assert otro.get(f"/trips/{tid}").status_code == 404
+
+    # link vencido no suma a nadie
+    owner.post(f"/trips/{tid}/invites", json={"email": "tarde@nuevo.local"})
+    late = sent[-1][1].split("/unirse/")[1].split()[0]
+    with engine.begin() as conn:
+        conn.execute(text("update trip_invites set expires_at = now() - interval '1 day' where token = :t"), {"t": late})
+    assert otro.post(f"/join/{late}").status_code == 404
+    assert "expired" in {i["status"] for i in owner.get(f"/trips/{tid}/invites").json()}
+
+    # envío fallido → se puede reenviar
+    def boom(*a):
+        raise OSError("smtp caído")
+
+    monkeypatch.setattr(email, "send", boom)
+    owner.post(f"/trips/{tid}/invites", json={"email": "falla@nuevo.local"})
+    failed = next(i for i in owner.get(f"/trips/{tid}/invites").json() if i["email"] == "falla@nuevo.local")
+    assert failed["email_status"] == "failed"
+    monkeypatch.setattr(email, "send", lambda to, subject, body: sent.append((to, body)))
+    assert owner.post(f"/trips/{tid}/invites/{failed['id']}/resend").status_code == 202
+    assert next(i for i in owner.get(f"/trips/{tid}/invites").json() if i["id"] == failed["id"])["email_status"] == "sent"
+
+    # el agente recibe la restricción más estricta y quién la define
+    events(owner.post(f"/trips/{tid}/messages", json={"text": "planifiquemos"}))
+    st = owner.app.state.graphs["planning"].get_state({"configurable": {"thread_id": f"{tid}:planning"}}).values
+    profile_msg = next(m.content for m in st["messages"] if getattr(m, "tool_call_id", None) == "gp")
+    assert '"max_km_day": 400' in profile_msg and "XR 12L" in profile_msg and "que_restriccion_manda" in profile_msg
+
+    # cambiar de moto con plan aprobado → a revisar (sin plan todavía: no)
+    assert ana.put(f"/trips/{tid}/me/bike", json={"bike_id": None}).json() == {"bike_id": None}
+    assert owner.get(f"/trips/{tid}").json()["plan_to_review"] is False

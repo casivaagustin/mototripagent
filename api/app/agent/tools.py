@@ -157,7 +157,11 @@ def _weather_window(lat, lon, day: dt.date | None, start: dt.time, hours: float)
 def get_rider_profile(state: State, call_id: CallId) -> Command:
     """Preferencias del motero y su moto, con la autonomía útil (ya con 20% de reserva)."""
     profile, bike = _profile_bike(state)
-    return _reply(call_id, {"profile": profile.model_dump(), "bike": {**bike.model_dump(), "kml_usado": bike.kml, "autonomia_util_km": round(bike.useful_range_km)}})
+    out = {"profile": profile.model_dump(), "bike": {**bike.model_dump(), "kml_usado": bike.kml, "autonomia_util_km": round(bike.useful_range_km)}}
+    if state["profile"].get("grupo"):  # F-12: restricciones del grupo y quién define cada una
+        out["grupo"] = state["profile"]["grupo"]
+        out["nota"] = "Es un viaje en grupo: el perfil y la moto son los más restrictivos. Explicá qué restricción de quién manda."
+    return _reply(call_id, out)
 
 
 @tool
@@ -409,7 +413,9 @@ def build_plan(start_date: str, stages: list[StageInput], state: State, call_id:
     attempt = (0 if prev.get("proposed") else prev.get("attempt") or 0) + 1
     draft = {
         "plan": plan.model_dump(mode="json"),
-        "costs": {**costs.model_dump(), "fuel_price_ars": fuel_price},
+        # la estimación es por persona (una moto, una cama); en grupo se muestra también el total
+        "costs": {**costs.model_dump(), "fuel_price_ars": fuel_price,
+                  "personas": len((state["profile"].get("grupo") or {}).get("miembros") or [1])},
         "violations": [v.model_dump() for v in violations],
         "attempt": attempt,
         "proposed": False,

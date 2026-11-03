@@ -115,3 +115,17 @@ def test_trip_progress_signals_and_contradiction():
     p = trip_progress(stages, [{"event": "start_day", "stage_index": 1}], None, d(2026, 12, 2))
     assert p["etapa_estimada"] == 1 and not p["contradiccion"]
     assert trip_progress(stages, [{"event": "end_stage", "stage_index": 5}], None, d(2026, 12, 6))["terminado"]
+
+
+def test_group_constraints_strictest_with_reasons():
+    from app.tools.calc import group_constraints
+
+    p = lambda km, gravel="sin_problema", night=True: {"max_km_day": km, "max_hours_day": 9, "gravel_tolerance": gravel,  # noqa: E731
+                                                       "night_riding": night, "lodging_pref": "hotel", "daily_budget": None}
+    juan = {"alias": "Juan", "owner": True, "profile": p(600), "bike": {"model": "GS", "tank_l": 20, "declared_kml": 18}}
+    ana = {"alias": "Ana", "profile": {**p(400, "tramos_cortos", False), "lodging_pref": "camping"}, "bike": {"model": "XR 12L", "tank_l": 12, "declared_kml": 25}}
+    g = group_constraints([juan, ana])
+    assert g["profile"]["max_km_day"] == 400 and g["profile"]["night_riding"] is False
+    assert g["profile"]["gravel_tolerance"] == "tramos_cortos" and g["profile"]["lodging_pref"] == "hotel"
+    assert g["bike"]["model"] == "XR 12L"  # 12 × 25 × 0,8 = 240 < 20 × 18 × 0,8 = 288
+    assert "Ana" in g["reasons"]["km_por_dia"] and "Ana" in g["reasons"]["autonomia"] and "camping" in g["reasons"]["alojamiento"]

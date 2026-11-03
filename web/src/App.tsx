@@ -3,6 +3,7 @@ import { Link, Route, Routes } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { api, type Me } from '@/lib/api'
 import Community from '@/pages/Community'
+import Join from '@/pages/Join'
 import Login from '@/pages/Login'
 import OnTrip from '@/pages/OnTrip'
 import ProfilePage from '@/pages/Profile'
@@ -47,6 +48,7 @@ function Authed() {
         <Route path="/viajes/:id" element={<TripPage />} />
         <Route path="/viajes/:id/en-viaje" element={<OnTrip />} />
         <Route path="/comunidad" element={<Community />} />
+        <Route path="/unirse/:token" element={<Join />} />
       </Routes>
     </div>
   )
