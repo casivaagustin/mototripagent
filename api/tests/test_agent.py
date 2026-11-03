@@ -243,3 +243,13 @@ def test_community_hazards_and_excluded_station_become_alerts(monkeypatch):
     peligro = next(a for a in plan["alerts"] if a["type"] == "peligro")
     assert peligro["stage_index"] == 1 and "radar fijo a 60 km/h en el km 700" in peligro["explanation"]
     assert any("YPF Cerrada" in a["explanation"] and "3 moteros" in a["explanation"] for a in plan["alerts"] if a["type"] == "nafta")
+
+
+def test_split_stages_offers_reachable_towns_even_far_from_the_cut(monkeypatch):
+    # corte parejo en km 500; los pueblos con nafta están en 120 y 540 (fuera de una ventana chica alrededor del corte)
+    monkeypatch.setattr(tools.energia, "along_route", lambda r, radius: [{**fake_station(k), "town": t, "source": "energia"} for k, t in ((120, "Pueblo Uno"), (540, "Pueblo Dos"))])
+    monkeypatch.setattr(tools.overpass, "along_route", lambda r, kind, radius: [])
+    g, cfg = run([call("get_route", {"places": ["A", "B"]}), call("split_stages", {"days": 2}, id="s"), AIMessage("ok")])
+    out = g.invoke({"messages": [HumanMessage("x")], "profile": PROFILE, "bike": TENERE}, cfg)
+    msg = next(m.content for m in out["messages"] if getattr(m, "tool_call_id", None) == "s")
+    assert "Pueblo Dos" in msg and "Pueblo Uno" in msg  # 540 ≤ 550 alcanzable el primer día

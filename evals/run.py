@@ -219,6 +219,7 @@ def run_case(case: dict, defaults: dict, model, sim, community_off: bool) -> dic
         "steps": len(calls), "tools": calls, "tool_errors": tool_errors, "latency_s": round(latency, 1),
         "tokens_in": sum(u.get("input_tokens", 0) for u in usage), "tokens_out": sum(u.get("output_tokens", 0) for u in usage),
         "plan_valid": bool(proposals) and not blocking_violations(proposals[-1]),
+        "draft_violations": (state.get("draft") or {}).get("violations"),
         "false_alerts": _false_alerts(ctx) if "sin_alertas_graves" in case["checks"] else None,
         "conversation": turns,
     }

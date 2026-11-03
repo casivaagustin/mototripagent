@@ -221,13 +221,14 @@ def split_stages(state: State, call_id: CallId, days: int | None = None, start_d
         stations, cache = [], state.get("pois") or {}
     out = []
     for s in stages[:-1]:
-        # pueblos con nafta cerca del corte (mejor antes que después: no pasarse del máximo diario)
-        near = sorted((p for p in stations if s.to_km - 100 <= p["km"] <= s.to_km + 30), key=lambda p: abs(p["km"] - s.to_km))
+        # pueblos con nafta alcanzables ese día (desde el inicio de la etapa hasta el máximo diario), los más cercanos al corte primero
+        reach = min(s.from_km + min(profile.max_km_day, profile.max_hours_day * r["total_km"] / r["total_hours"]), r["total_km"])
+        near = sorted((p for p in stations if s.from_km + 30 <= p["km"] <= reach), key=lambda p: abs(p["km"] - s.to_km))
         towns: dict[str, float] = {}
         for p in near:
             towns.setdefault(p.get("town") or p["name"], p["km"])
         out.append({**s.model_dump(mode="json", include={"index", "from_km", "to_km", "km", "hours", "date"}),
-                    "pueblos_con_nafta": [{"pueblo": t, "km": k} for t, k in list(towns.items())[:5]]})
+                    "pueblos_con_nafta": [{"pueblo": t, "km": k} for t, k in list(towns.items())[:6]]})
     out.append(stages[-1].model_dump(mode="json", include={"index", "from_km", "to_km", "km", "hours", "date"}))
     return _reply(call_id, {"etapas_minimas": len(stages) if not days or len(stages) > days else None, "entra_en_los_dias": not days or len(stages) <= days, "etapas": out}, pois=cache)
 
@@ -427,13 +428,17 @@ def build_plan(start_date: str, stages: list[StageInput], state: State, call_id:
         s.fuel_stop_names = [by_km.get(round(k - offset, 1), "?") for k in s.fuel_stops_km]
     violations = calc.validate_plan(plan, profile, bike)
     # Un hueco de nafta que solo cierra con bidón es un hecho del cálculo: si el LLM no lo avisó, lo avisa el código.
+    fuel_options = [f"Llevar un bidón de {jerrycan_l:g} L", "Desviarse a otra estación", "Cortar la etapa antes del tramo"]
+    for a in plan.alerts:  # alerta de nafta del LLM sin alternativas: se completan con las que conoce el cálculo
+        if fuel_gaps and a.type == "nafta" and len(a.options) < 2:
+            a.options += [o for o in fuel_options if o not in a.options][: 3 - len(a.options)]
     if fuel_gaps and not any(a.type == "nafta" for a in plan.alerts):
         g = max(fuel_gaps, key=lambda g: g.km)
         where = next((s.index for s in built if s.from_km - 0.1 <= g.from_km + offset < s.to_km), None)
         plan.alerts.append(Alert(
             type="nafta", severity="critical", stage_index=where, evidence="check_fuel_gaps",
             explanation=f"{g.km:.0f} km sin estaciones (km {g.from_km + offset:.0f} a {g.to_km + offset:.0f}); la autonomía útil es {bike.useful_range_km:.0f} km.",
-            options=[f"Llevar un bidón de {jerrycan_l:g} L", "Desviarse a otra estación", "Cortar la etapa antes del tramo"]))
+            options=fuel_options))
     plan.alerts += weather_alerts(built, plan.alerts)
     plan.alerts += community_alerts(built, plan.alerts, cache, offset, len(built) - len(stages))
     if state["profile"].get("grupo") and not any("grupo" in a.explanation.lower() for a in plan.alerts):
