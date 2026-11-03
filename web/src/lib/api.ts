@@ -118,6 +118,7 @@ export type Trip = {
   plan: Draft | null
   messages?: ChatMsg[]
   pending_decision?: { kind: string; draft: Draft } | null
+  live?: { messages: ChatMsg[]; pending_decision: { kind: string; draft: Draft } | null }
 }
 
 export const STATUS_LABEL: Record<string, string> = {

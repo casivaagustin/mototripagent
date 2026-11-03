@@ -34,7 +34,9 @@ export default function TripPage() {
   const bottom = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
 
-  const messages = [...(trip.data?.messages ?? []), ...live]
+  const onTrip = trip.data?.status === 'en_curso'
+  const messages = [...((onTrip ? trip.data?.live?.messages : trip.data?.messages) ?? []), ...live]
+  const [useGps, setUseGps] = useState(true)
   // Llaves: en Chrome reciente scrollIntoView devuelve una Promise y React la trataría como cleanup.
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages.length])
   // cuando el agente termina de contestar, el foco vuelve al input (deshabilitado mientras piensa)
@@ -66,11 +68,16 @@ export default function TripPage() {
     }
   }
 
-  const send = (e: React.FormEvent) => {
+  const send = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!text.trim()) return
-    run(`/trips/${id}/messages`, { text }, text)
+    const msg = text
     setText('')
+    if (!onTrip) return run(`/trips/${id}/messages`, { text: msg }, msg)
+    // en viaje: replanificación con la ubicación actual si el motero la comparte
+    const pos = useGps ? await new Promise<GeolocationCoordinates | null>((ok) =>
+      navigator.geolocation ? navigator.geolocation.getCurrentPosition((p) => ok(p.coords), () => ok(null), { timeout: 10000, maximumAge: 120000 }) : ok(null)) : null
+    run(`/trips/${id}/live/messages`, { text: msg, lat: pos?.latitude ?? null, lon: pos?.longitude ?? null }, msg)
   }
   const decide = (action: 'approve' | 'edit' | 'reject', extra: object = {}) => {
     run(`/trips/${id}/decision`, { action, comment: comment || null, ...extra })
@@ -80,7 +87,7 @@ export default function TripPage() {
   if (trip.isPending) return <p className="p-8 text-muted-foreground">Cargando…</p>
   if (trip.isError) return <p className="p-8">Viaje no encontrado.</p>
   const t = trip.data
-  const pending = t.pending_decision?.draft
+  const pending = t.pending_decision?.draft ?? t.live?.pending_decision?.draft
   const shown = pending ?? t.plan
   // chat y mapa con el mismo alto en desktop
   const panelH = 'lg:h-[calc(100svh-6rem)]'
@@ -96,7 +103,9 @@ export default function TripPage() {
           <div className="grid flex-1 content-start gap-2 overflow-y-auto" aria-live="polite">
             {messages.length === 0 && (
               <p className="text-sm text-muted-foreground">
-                Contale al agente tu viaje. Ej: “Quiero ir de Córdoba a El Chaltén, salgo el 5 de diciembre y tengo 6 días”.
+                {onTrip
+                  ? 'Viaje en curso. Si algo cambia (perdiste un día, no había nafta, llueve), contáselo al agente y replanifica lo que falta.'
+                  : 'Contale al agente tu viaje. Ej: “Quiero ir de Córdoba a El Chaltén, salgo el 5 de diciembre y tengo 6 días”.'}
               </p>
             )}
             {messages.map((m, i) =>
@@ -120,6 +129,11 @@ export default function TripPage() {
               <Button type="submit" disabled={busy || !text.trim()}>Enviar</Button>
             </form>
           )}
+          {onTrip && !pending && (
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              <input type="checkbox" checked={useGps} onChange={(e) => setUseGps(e.target.checked)} /> Mandar mi ubicación para replanificar
+            </label>
+          )}
         </CardContent>
       </Card>
 
@@ -127,7 +141,7 @@ export default function TripPage() {
         <RouteMap geometry={shown?.geometry} className={`h-72 ${panelH}`} />
         {pending && (
           <Card className="border-primary">
-            <CardHeader><CardTitle>Revisá el plan propuesto</CardTitle></CardHeader>
+            <CardHeader><CardTitle>{onTrip ? 'Revisá el plan replanificado' : 'Revisá el plan propuesto'}</CardTitle></CardHeader>
             <CardContent className="grid gap-3">
               <PlanView draft={pending} onOption={(o) => decide('edit', { option_id: o })} />
               <Textarea value={comment} onChange={(e) => setComment(e.target.value)} rows={2}
@@ -158,6 +172,13 @@ export default function TripPage() {
 function TripActions({ trip }: { trip: Trip }) {
   const qc = useQueryClient()
   const [link, setLink] = useState('')
+  const [stage, setStage] = useState(0)
+  const [note, setNote] = useState('')
+  const progress = async (event: 'start_day' | 'end_stage') => {
+    await api.post(`/trips/${trip.id}/progress`, { event, stage_index: stage })
+    setNote(event === 'start_day' ? `Arrancaste el día ${stage + 1}` : `Terminaste la etapa ${stage + 1}`)
+    if (event === 'end_stage') setStage((s) => Math.min(s + 1, (trip.plan?.plan.stages.length ?? 1) - 1))
+  }
   const act = async (path: string) => {
     await api.post(`/trips/${trip.id}/${path}`)
     qc.invalidateQueries({ queryKey: ['trip', trip.id] })
@@ -170,6 +191,16 @@ function TripActions({ trip }: { trip: Trip }) {
     <div className="ml-auto flex flex-wrap items-center gap-2">
       {trip.status === 'aprobado' && <Button size="sm" onClick={() => act('start')}>Arranco el viaje</Button>}
       {trip.status === 'en_curso' && <Button size="sm" render={<Link to={`/viajes/${trip.id}/en-viaje`} />}>📍 En viaje</Button>}
+      {trip.status === 'en_curso' && (
+        <span className="flex items-center gap-1">
+          <select value={stage} onChange={(e) => setStage(Number(e.target.value))} className="h-8 rounded border bg-transparent px-1 text-xs" aria-label="Etapa">
+            {trip.plan?.plan.stages.map((s) => <option key={s.index} value={s.index}>Día {s.index + 1}</option>)}
+          </select>
+          <Button size="sm" variant="outline" onClick={() => progress('start_day')}>Arranco el día</Button>
+          <Button size="sm" variant="outline" onClick={() => progress('end_stage')}>Terminé la etapa</Button>
+          {note && <span className="text-xs text-muted-foreground" role="status">{note}</span>}
+        </span>
+      )}
       {trip.status === 'en_curso' && <Button size="sm" variant="outline" onClick={() => act('finish')}>Terminar viaje</Button>}
       <Button size="sm" variant="outline" onClick={share}>Compartir</Button>
       {link && <input readOnly value={link} className="w-56 rounded border px-1 text-xs" aria-label="Link para compartir" onFocus={(e) => e.target.select()} />}

@@ -145,3 +145,34 @@ def estimate_costs(
         fuel_l=round(sum(s.km for s in stages) / kml, 1),
         total=sum(c.total for c in out),
     )
+
+
+def trip_progress(stages: list[dict], events: list[dict], position_km: float | None, today: date) -> dict:
+    """Etapa actual combinando señales (F-11): indicación del motero > ubicación > fecha.
+
+    stages: etapas del plan ({index, from_km, to_km, date}); events: [{event: start_day|end_stage, stage_index}]
+    en orden; position_km: posición sobre la ruta (None si no hay ubicación).
+    """
+    n = len(stages)
+    by_user = None
+    if events:
+        last = events[-1]
+        by_user = last["stage_index"] + 1 if last["event"] == "end_stage" else last["stage_index"]
+        by_user = min(by_user, n)  # n = terminó todas
+    by_location = None
+    if position_km is not None:
+        by_location = next((s["index"] for s in stages if s["from_km"] <= position_km <= s["to_km"]), n - 1)
+    by_date = None
+    dates = [s.get("date") for s in stages]
+    if all(dates):
+        first = date.fromisoformat(str(dates[0]))
+        by_date = max(0, min((today - first).days, n - 1))
+    signals = {k: v for k, v in (("motero", by_user), ("ubicacion", by_location), ("fecha", by_date)) if v is not None}
+    estimated = by_user if by_user is not None else by_location if by_location is not None else by_date
+    return {
+        "etapa_estimada": estimated,
+        "senales": signals,
+        "contradiccion": len(set(signals.values())) > 1,
+        "etapas_hechas": list(range(estimated)) if estimated is not None else [],
+        "terminado": estimated == n,
+    }

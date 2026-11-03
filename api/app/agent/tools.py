@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 from app import community, config
 from app.clients import energia, openmeteo, overpass, routing
 from app.clients.cache import ExternalAPIError
-from app.geo import point_at_km, sample
+from app.geo import haversine_km, point_at_km, sample
 from app.models import Alert, Bike, Plan, RiderProfile, Stage
 from app.tools import calc
 
@@ -334,11 +334,14 @@ class AlertInput(BaseModel):
 
 @tool
 @safe
-def build_plan(start_date: str, stages: list[StageInput], state: State, call_id: CallId, days: int | None = None, alerts: list[AlertInput] | None = None, jerrycan_l: float = 0) -> Command:
+def build_plan(start_date: str, stages: list[StageInput], state: State, call_id: CallId, days: int | None = None,
+               alerts: list[AlertInput] | None = None, jerrycan_l: float = 0, keep_stages: int = 0) -> Command:
     """Arma el plan con los cortes elegidos: calcula km, horas, ripio, clima, atardecer y
     costos de cada etapa (estimate_costs) y lo valida (validate_plan). Devuelve las violaciones.
-    `days`: días que pidió el motero (no más etapas que días).
-    `jerrycan_l`: litros de bidón que lleva el motero (usar los que sugiere check_fuel_gaps)."""
+    `days`: días totales del viaje (no más etapas que días).
+    `jerrycan_l`: litros de bidón que lleva el motero (usar los que sugiere check_fuel_gaps).
+    `keep_stages`: replanificación en viaje (F-11): conserva intactas las primeras N etapas del plan
+    vigente; `stages` y la ruta actual son solo lo que falta, y `start_date` es la fecha de la próxima etapa."""
     r = _route(state)
     profile, bike = _profile_bike(state)
     start = _date(start_date)
@@ -377,9 +380,27 @@ def build_plan(start_date: str, stages: list[StageInput], state: State, call_id:
             fuel_stops_km=s.fuel_stops_km, weather=weather,
         ))
         from_km = to_km
+    geometry = [[round(lat, 5), round(lon, 5)] for lon, lat in sample(r["coords"], r["cum_km"], 2)]
+    origin, first_date, offset = r["places"][0]["name"], start, 0.0
+    if keep_stages:  # F-11: las etapas hechas no se tocan; lo nuevo se corre a continuación
+        prev = (state.get("trip") or {}).get("plan")
+        if not prev or len(prev["plan"]["stages"]) < keep_stages:
+            raise ToolError("sin_plan_vigente", "no hay tantas etapas en el plan vigente para conservar")
+        kept = [Stage(**s) for s in prev["plan"]["stages"][:keep_stages]]
+        offset = kept[-1].to_km
+        for s in built:
+            s.index += keep_stages
+            s.from_km, s.to_km = round(s.from_km + offset, 1), round(s.to_km + offset, 1)
+            s.fuel_stops_km = [round(k + offset, 1) for k in s.fuel_stops_km]
+        built = kept + built
+        origin, first_date = prev["plan"]["origin"], kept[0].date
+        geometry = _geometry_until(prev.get("geometry") or [], offset) + geometry
+        for a in alerts or []:
+            if a.stage_index is not None:
+                a.stage_index += keep_stages
     plan = Plan(
-        origin=r["places"][0]["name"], destination=r["places"][-1]["name"], start_date=start,
-        total_km=round(r["total_km"], 1), stages=built, alerts=[Alert(**a.model_dump()) for a in alerts or []], jerrycan_l=jerrycan_l, days=days,
+        origin=origin, destination=r["places"][-1]["name"], start_date=first_date,
+        total_km=round(offset + r["total_km"], 1), stages=built, alerts=[Alert(**a.model_dump()) for a in alerts or []], jerrycan_l=jerrycan_l, days=days,
     )
     fuel_price = energia.median_super_price(cache.get("nafta:3") or []) or config.FUEL_PRICE_ARS
     costs = calc.estimate_costs(built, bike.kml, fuel_price, config.LODGING_ARS[profile.lodging_pref])
@@ -393,7 +414,7 @@ def build_plan(start_date: str, stages: list[StageInput], state: State, call_id:
         "attempt": attempt,
         "proposed": False,
         # geometría liviana para el mapa (cada ~2 km), [lat, lon] como Leaflet
-        "geometry": [[round(lat, 5), round(lon, 5)] for lon, lat in sample(r["coords"], r["cum_km"], 2)],
+        "geometry": geometry,
     }
     stages_out = [
         {k: v for k, v in st.items() if k in ("index", "from_name", "to_name", "km", "hours", "departure", "sunset", "gravel_km", "fuel_stops_km", "weather")}
@@ -407,6 +428,17 @@ def build_plan(start_date: str, stages: list[StageInput], state: State, call_id:
         "costos": {"total_ars": costs.total, "nafta_litros": costs.fuel_l, "precio_nafta_ars": fuel_price},
         "violaciones": draft["violations"], "intento": attempt,
     }, draft=draft, pois=cache)
+
+
+def _geometry_until(geometry: list, km: float) -> list:
+    """Puntos [lat, lon] de una geometría guardada hasta `km` desde su inicio."""
+    out, acc = geometry[:1], 0.0
+    for a, b in zip(geometry, geometry[1:]):
+        acc += haversine_km((a[1], a[0]), (b[1], b[0]))
+        if acc > km:
+            break
+        out.append(b)
+    return out
 
 
 def blocking_violations(draft: dict) -> list[dict]:

@@ -23,6 +23,7 @@ async def lifespan(app: FastAPI):
 
     from app.agent.graph import build_graph
     from app.agent.logbook import LOGBOOK_TOOLS
+    from app.agent.on_trip import ON_TRIP_TOOLS
 
     url = config.DATABASE_URL.replace("+psycopg", "")
     async with AsyncConnectionPool(url, kwargs={"autocommit": True, "prepare_threshold": 0}) as pool:
@@ -31,6 +32,7 @@ async def lifespan(app: FastAPI):
         app.state.graphs = {
             "planning": build_graph(checkpointer=saver),
             "logbook": build_graph(checkpointer=saver, tools=LOGBOOK_TOOLS, skill="bitacora"),
+            "on_trip": build_graph(checkpointer=saver, tools=ON_TRIP_TOOLS, skill=["planificacion_moto", "replanificacion"]),
         }
         yield
 

@@ -98,3 +98,20 @@ def test_plan_fuel_stops_greedy_and_leaves_real_gaps():
     assert stops == [200, 300, 700, 900]
     assert check_fuel_gaps(1000, stops, 282)[0].from_km == 300
     assert plan_fuel_stops(250, [100], 282) == []
+
+
+def test_trip_progress_signals_and_contradiction():
+    from datetime import date as d
+
+    from app.tools.calc import trip_progress
+
+    stages = [{"index": i, "from_km": i * 400, "to_km": (i + 1) * 400, "date": f"2026-12-0{i + 1}"} for i in range(6)]
+    # fecha dice etapa 4 (índice 3), ubicación dice etapa 3 (índice 2): contradicción, manda la ubicación
+    p = trip_progress(stages, [], 900, d(2026, 12, 4))
+    assert p["senales"] == {"ubicacion": 2, "fecha": 3} and p["contradiccion"] and p["etapa_estimada"] == 2
+    # la indicación del motero manda siempre
+    p = trip_progress(stages, [{"event": "end_stage", "stage_index": 2}], 900, d(2026, 12, 4))
+    assert p["etapa_estimada"] == 3 and p["etapas_hechas"] == [0, 1, 2]
+    p = trip_progress(stages, [{"event": "start_day", "stage_index": 1}], None, d(2026, 12, 2))
+    assert p["etapa_estimada"] == 1 and not p["contradiccion"]
+    assert trip_progress(stages, [{"event": "end_stage", "stage_index": 5}], None, d(2026, 12, 6))["terminado"]

@@ -145,7 +145,8 @@ def stream_agent(request: Request, trip_id: int, user_id: int, graph_input, mode
             trip = db.get(Trip, trip_id)
             if approved:
                 version = (db.scalar(select(func.max(PlanVersion.version)).where(PlanVersion.trip_id == trip_id)) or 0) + 1
-                db.add(PlanVersion(trip_id=trip_id, version=version, plan=approved, reason="aprobado por el motero",
+                reason = "replanificación en viaje" if mode == "on_trip" else "aprobado por el motero"
+                db.add(PlanVersion(trip_id=trip_id, version=version, plan=approved, reason=reason,
                                    approved_by=user_id, approved_at=dt.datetime.now(dt.UTC)))
                 trip.current_plan_version = version
                 plan = approved["plan"]
@@ -191,7 +192,11 @@ def create_trip(data: TripIn, user: User = Depends(auth.current_user), db: Sessi
 async def get_trip(trip_id: int, request: Request, user: User = Depends(auth.current_user), db: Session = Depends(get_db)):
     trip = load_trip(db, user, trip_id)
     state = await request.app.state.graphs["planning"].aget_state(thread(trip_id))
-    return {**trip_out(db, trip), "messages": chat_messages(state), "pending_decision": pending_of(state)}
+    out = {**trip_out(db, trip), "messages": chat_messages(state), "pending_decision": pending_of(state)}
+    if trip.status in ("en_curso", "realizado"):
+        live = await request.app.state.graphs["on_trip"].aget_state(thread(trip_id, "on_trip"))
+        out["live"] = {"messages": chat_messages(live), "pending_decision": pending_of(live)}
+    return out
 
 
 def chat_messages(state) -> list[dict]:
@@ -220,6 +225,10 @@ def post_message(trip_id: int, data: MessageIn, request: Request, user: User = D
 @router.post("/trips/{trip_id}/decision")
 def post_decision(trip_id: int, data: DecisionIn, request: Request, user: User = Depends(auth.current_user), db: Session = Depends(get_db)):
     trip = load_trip(db, user, trip_id)
+    if trip.status == "en_curso":  # replanificación en viaje (F-11)
+        db.add(TripEvent(trip_id=trip.id, type="decision", payload={**data.model_dump(), "user_id": user.id, "mode": "on_trip"}))
+        db.commit()
+        return stream_agent(request, trip.id, user.id, Command(resume=data.model_dump()), mode="on_trip")
     if trip.status != "esperando_aprobacion":
         raise HTTPException(409, "no hay un plan esperando decisión")
     db.add(TripEvent(trip_id=trip.id, type="decision", payload={**data.model_dump(), "user_id": user.id}))
@@ -294,6 +303,56 @@ async def get_logbook(trip_id: int, request: Request, user: User = Depends(auth.
         "messages": chat_messages(state),
         "pending_decision": pending_of(state),
     }
+
+
+# ------------------------------------------------------- en viaje (F-11)
+
+
+class ProgressIn(BaseModel):
+    event: Literal["start_day", "end_stage"]
+    stage_index: int = Field(ge=0, le=60)
+    lat: float | None = Field(None, ge=-90, le=90)
+    lon: float | None = Field(None, ge=-180, le=180)
+
+
+class LiveIn(MessageIn):
+    lat: float | None = Field(None, ge=-90, le=90)
+    lon: float | None = Field(None, ge=-180, le=180)
+
+
+def progress_events(db: Session, trip_id: int) -> list[dict]:
+    rows = db.scalars(select(TripEvent).where(TripEvent.trip_id == trip_id, TripEvent.type == "progress").order_by(TripEvent.id))
+    return [r.payload for r in rows]
+
+
+@router.post("/trips/{trip_id}/progress", status_code=201)
+def post_progress(trip_id: int, data: ProgressIn, user: User = Depends(auth.current_user), db: Session = Depends(get_db)):
+    """Indicación del motero: arranca el día / terminó la etapa (la señal que manda para saber dónde está)."""
+    trip = load_trip(db, user, trip_id)
+    if trip.status != "en_curso":
+        raise HTTPException(409, "el viaje no está en curso")
+    plan = current_plan(db, trip)
+    if data.stage_index >= len(plan["plan"]["stages"]):
+        raise HTTPException(422, "esa etapa no existe")
+    db.add(TripEvent(trip_id=trip.id, type="progress", payload={**data.model_dump(), "user_id": user.id}))
+    db.commit()
+    return {"progress": progress_events(db, trip.id)}
+
+
+@router.post("/trips/{trip_id}/live/messages")
+def post_live(trip_id: int, data: LiveIn, request: Request, user: User = Depends(auth.current_user), db: Session = Depends(get_db)):
+    """Pedido de replanificación en viaje (F-11)."""
+    trip = load_trip(db, user, trip_id)
+    if trip.status != "en_curso":
+        raise HTTPException(409, "la replanificación es con el viaje en curso: tocá \"Arranco el viaje\"")
+    ctx = trip_context(db, trip, user)
+    ctx["progress"] = progress_events(db, trip.id)
+    ctx["today"] = dt.date.today().isoformat()
+    text = data.text
+    if data.lat is not None and data.lon is not None:
+        ctx["position"] = {"lat": data.lat, "lon": data.lon}
+        text += f"\n[ubicación actual: {data.lat:.5f},{data.lon:.5f}]"
+    return stream_agent(request, trip.id, user.id, {"messages": [HumanMessage(text)], "trip": ctx, **agent_context(db, trip, user)}, mode="on_trip")
 
 
 @router.get("/trips/{trip_id}/versions")

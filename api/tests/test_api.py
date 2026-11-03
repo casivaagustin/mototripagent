@@ -8,6 +8,7 @@ from sqlalchemy import text
 
 from app.agent.graph import build_graph
 from app.agent.logbook import LOGBOOK_TOOLS
+from app.agent.on_trip import ON_TRIP_TOOLS
 from tests.fakes import ScriptedModel, call
 from tests.test_agent import no_network  # noqa: F401  (fixture autouse)
 
@@ -18,11 +19,12 @@ _n = itertools.count()
 def make_client(engine):
     from app.main import app
 
-    def make(responses=(), logbook=()):
+    def make(responses=(), logbook=(), on_trip=()):
         saver = InMemorySaver()
         app.state.graphs = {
             "planning": build_graph(model=ScriptedModel(responses=list(responses)), checkpointer=saver),
             "logbook": build_graph(model=ScriptedModel(responses=list(logbook)), checkpointer=saver, tools=LOGBOOK_TOOLS, skill="bitacora"),
+            "on_trip": build_graph(model=ScriptedModel(responses=list(on_trip)), checkpointer=saver, tools=ON_TRIP_TOOLS, skill=["planificacion_moto", "replanificacion"]),
         }
         return TestClient(app)
 
@@ -219,3 +221,44 @@ def test_captures_sync_is_idempotent_and_partial(make_client):
     other = TestClient(c.app)
     register(other)
     assert other.post(f"/trips/{trip['id']}/captures", json={"captures": [station]}).status_code == 404
+
+
+def test_replanning_keeps_done_stages_and_creates_version(make_client):
+    stages = [{"to_km": 500, "to_name": "Pueblo A"}, {"to_km": 1000, "to_name": "Destino"}]
+    new = [{"to_km": 500, "to_name": "Pueblo C"}, {"to_km": 1000, "to_name": "Destino"}]  # perfil por defecto: 500 km/día
+    c = make_client(
+        [call("get_route", {"places": ["Origen", "Destino"]}), call("build_plan", {"start_date": "2026-12-01", "stages": stages, "days": 2}), AIMessage("ok")],
+        on_trip=[
+            call("get_trip_progress"),
+            call("get_route", {"places": ["Pueblo A", "Destino"]}),
+            call("build_plan", {"start_date": "2026-12-03", "stages": new, "days": 3, "keep_stages": 1}),
+            AIMessage("Te reacomodé lo que falta en dos etapas."),
+            AIMessage("Listo, plan nuevo aprobado."),
+        ],
+    )
+    register(c)
+    c.post("/me/bikes", json={"model": "Tenere 700", "tank_l": 16, "declared_kml": 22})
+    tid = c.post("/trips", json={}).json()["id"]
+    c.post(f"/trips/{tid}/messages", json={"text": "plan"})
+    c.post(f"/trips/{tid}/decision", json={"action": "approve"})
+    assert c.post(f"/trips/{tid}/live/messages", json={"text": "x"}).status_code == 409  # sin "Arranco el viaje"
+    assert c.post(f"/trips/{tid}/progress", json={"event": "end_stage", "stage_index": 0}).status_code == 409
+    c.post(f"/trips/{tid}/start")
+    assert c.post(f"/trips/{tid}/progress", json={"event": "end_stage", "stage_index": 0}).status_code == 201
+
+    evs = events(c.post(f"/trips/{tid}/live/messages", json={"text": "Perdí un día por la lluvia"}))
+    assert any(e == "pending_decision" for e, _ in evs)
+    progress = next(m for m in c.get(f"/trips/{tid}").json()["live"]["messages"] if m["role"] == "tool")
+    assert progress["name"] == "get_trip_progress"
+
+    evs = events(c.post(f"/trips/{tid}/decision", json={"action": "approve"}))
+    assert evs[-1][0] == "done"
+    t = c.get(f"/trips/{tid}").json()
+    v = c.get(f"/trips/{tid}/versions").json()
+    assert t["status"] == "en_curso" and t["current_plan_version"] == 2 and len(v) == 2
+    assert v[1]["reason"] == "replanificación en viaje"
+    old, new_plan = v[0]["plan"]["plan"], v[1]["plan"]["plan"]
+    assert new_plan["stages"][0] == old["stages"][0]  # la etapa hecha no se toca
+    assert [s["to_name"] for s in new_plan["stages"]] == ["Pueblo A", "Pueblo C", "Destino"]
+    assert new_plan["stages"][1]["from_km"] == old["stages"][0]["to_km"] and new_plan["total_km"] == 1500
+    assert new_plan["stages"][1]["date"] == "2026-12-03"
