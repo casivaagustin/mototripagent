@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app import auth, config, trips
+from app import auth, community_routes, config, trips
 from app.db import Bike, FuelLog, RiderProfile, User, get_db
 
 
@@ -37,6 +37,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="MotoTripAgent", lifespan=lifespan)
 app.include_router(trips.router)
+app.include_router(community_routes.router)
 
 
 # ----------------------------------------------------------------- auth

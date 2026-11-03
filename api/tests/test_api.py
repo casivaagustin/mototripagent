@@ -186,3 +186,36 @@ def test_logbook_drafts_need_confirmation(make_client, engine):
         assert q("select count(*) from place_reports where trip_id=:t and kind='estado' and source='bitacora'") == 1
         assert q("select count(*) from tips where trip_id=:t") == 0  # descartado
         assert q("select count(*) from fuel_logs f join trip_members m on m.user_id=f.user_id where m.trip_id=:t") == 1
+
+
+def test_captures_sync_is_idempotent_and_partial(make_client):
+    import datetime as dt
+    import uuid
+
+    c = make_client()
+    register(c)
+    trip = c.post("/trips", json={}).json()
+    now = dt.datetime.now(dt.UTC)
+    station = {"id": str(uuid.uuid4()), "captured_at": (now - dt.timedelta(hours=3)).isoformat(), "lat": -49.60123, "lon": -71.44789, "category": "nafta", "name": "YPF prueba"}
+    radar_bad = {"id": str(uuid.uuid4()), "captured_at": now.isoformat(), "lat": -49.7, "lon": -71.5, "category": "radar_movil"}  # sin velocidad
+    start = {"id": str(uuid.uuid4()), "captured_at": (now - dt.timedelta(hours=2)).isoformat(), "lat": -49.55, "lon": -69.7, "category": "ripio", "segment": "start", "attrs": {"estado": "serrucho"}}
+    end = {"id": str(uuid.uuid4()), "captured_at": (now - dt.timedelta(hours=1)).isoformat(), "lat": -49.58, "lon": -70.1, "category": "ripio", "segment": "end", "segment_start_id": start["id"]}
+    # el fin llega antes que el inicio en el lote: se ordena por hora de carga
+    r = c.post(f"/trips/{trip['id']}/captures", json={"captures": [end, station, radar_bad, start]}).json()["results"]
+    status = {x["id"]: x["status"] for x in r}
+    assert status[station["id"]] == "creada" and status[radar_bad["id"]] == "rechazada"
+    assert status[start["id"]] == "tramo_abierto" and status[end["id"]] == "tramo_cerrado"
+    again = c.post(f"/trips/{trip['id']}/captures", json={"captures": [station]}).json()["results"]
+    assert again[0]["status"] == "duplicada"
+
+    near = c.get("/community/nearby", params={"lat": -49.6013, "lon": -71.4480, "category": "nafta"}).json()
+    assert near[0]["name"] == "YPF prueba" and near[0]["own"] is True and near[0]["distance_m"] < 50
+    items = c.get("/community/map", params={"bbox": "-72,-50,-69,-49"}).json()
+    kinds = {(i["kind"], i["category"]) for i in items}
+    assert ("lugar", "nafta") in kinds and ("tramo", "ripio") in kinds
+    assert all("@" not in str(i.get("author")) for i in items)
+    assert c.get("/community/map", params={"bbox": "-80,-60,-50,-20"}).status_code == 422  # demasiado grande
+
+    other = TestClient(c.app)
+    register(other)
+    assert other.post(f"/trips/{trip['id']}/captures", json={"captures": [station]}).status_code == 404

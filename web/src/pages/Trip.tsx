@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
+import Logbook from '@/components/Logbook'
 import PlanView from '@/components/PlanView'
 import RouteMap from '@/components/RouteMap'
 import { Badge } from '@/components/ui/badge'
@@ -148,6 +149,7 @@ export default function TripPage() {
             <CardContent><PlanView draft={t.plan} /></CardContent>
           </Card>
         )}
+        {(t.status === 'en_curso' || t.status === 'realizado') && <Logbook trip={t} />}
       </div>
     </main>
   )
@@ -167,6 +169,7 @@ function TripActions({ trip }: { trip: Trip }) {
   return (
     <div className="ml-auto flex flex-wrap items-center gap-2">
       {trip.status === 'aprobado' && <Button size="sm" onClick={() => act('start')}>Arranco el viaje</Button>}
+      {trip.status === 'en_curso' && <Button size="sm" render={<Link to={`/viajes/${trip.id}/en-viaje`} />}>📍 En viaje</Button>}
       {trip.status === 'en_curso' && <Button size="sm" variant="outline" onClick={() => act('finish')}>Terminar viaje</Button>}
       <Button size="sm" variant="outline" onClick={share}>Compartir</Button>
       {link && <input readOnly value={link} className="w-56 rounded border px-1 text-xs" aria-label="Link para compartir" onFocus={(e) => e.target.select()} />}

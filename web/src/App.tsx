@@ -2,7 +2,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, Route, Routes } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { api, type Me } from '@/lib/api'
+import Community from '@/pages/Community'
 import Login from '@/pages/Login'
+import OnTrip from '@/pages/OnTrip'
 import ProfilePage from '@/pages/Profile'
 import Shared from '@/pages/Shared'
 import TripPage from '@/pages/Trip'
@@ -33,6 +35,7 @@ function Authed() {
         <Link to="/" className="font-semibold">🏍️ MotoTripAgent</Link>
         <nav className="flex gap-3 text-sm">
           <Link to="/">Mis viajes</Link>
+          <Link to="/comunidad">Comunidad</Link>
           <Link to="/perfil">Perfil y motos</Link>
         </nav>
         <span className="ml-auto text-sm text-muted-foreground">{me.data.alias}</span>
@@ -42,6 +45,8 @@ function Authed() {
         <Route path="/" element={<Trips />} />
         <Route path="/perfil" element={<ProfilePage />} />
         <Route path="/viajes/:id" element={<TripPage />} />
+        <Route path="/viajes/:id/en-viaje" element={<OnTrip />} />
+        <Route path="/comunidad" element={<Community />} />
       </Routes>
     </div>
   )
