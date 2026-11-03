@@ -17,7 +17,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app import auth, config
-from app.db import Bike, PlanVersion, SessionLocal, Trace, Trip, TripEvent, TripMember, TripShare, User, get_db
+from app.db import Bike, LogbookEntry, PlanVersion, SessionLocal, Trace, Trip, TripEvent, TripMember, TripShare, User, get_db
 
 log = logging.getLogger(__name__)
 router = APIRouter()
@@ -84,8 +84,8 @@ def agent_context(db: Session, trip: Trip, user: User) -> dict:
     return {"profile": profile, "bike": bike_out(bike, db) if bike else None}
 
 
-def thread(trip_id: int) -> dict:
-    return {"configurable": {"thread_id": f"{trip_id}:planning"}}
+def thread(trip_id: int, mode: str = "planning") -> dict:
+    return {"configurable": {"thread_id": f"{trip_id}:{mode}"}}
 
 
 def pending_of(state) -> dict | None:
@@ -107,15 +107,15 @@ def _messages(update) -> list:
 # ------------------------------------------------------------ agente
 
 
-def stream_agent(request: Request, trip_id: int, user_id: int, graph_input) -> StreamingResponse:
-    graph = request.app.state.graph
-    cfg = thread(trip_id)
+def stream_agent(request: Request, trip_id: int, user_id: int, graph_input, mode: str = "planning") -> StreamingResponse:
+    graph = request.app.state.graphs[mode]
+    cfg = thread(trip_id, mode)
 
     async def gen():
         t0, tool_calls, tok_in, tok_out = time.monotonic(), [], 0, 0
         try:
-            async for mode, data in graph.astream(graph_input, cfg, stream_mode=["messages", "updates"]):
-                if mode == "messages":
+            async for kind, data in graph.astream(graph_input, cfg, stream_mode=["messages", "updates"]):
+                if kind == "messages":
                     chunk, meta = data
                     if meta.get("langgraph_node") == "agent" and isinstance(chunk, (AIMessage, AIMessageChunk)) and isinstance(chunk.content, str) and chunk.content:
                         yield sse("token", {"text": chunk.content})
@@ -153,7 +153,7 @@ def stream_agent(request: Request, trip_id: int, user_id: int, graph_input) -> S
                 trip.start_date = dt.date.fromisoformat(plan["start_date"]) if plan.get("start_date") else trip.start_date
                 trip.days = len(plan["stages"])
                 await graph.aupdate_state(cfg, {"approved_plan": None})
-            if trip.status not in ("en_curso", "realizado"):
+            if mode == "planning" and trip.status not in ("en_curso", "realizado"):
                 trip.status = "esperando_aprobacion" if pending else ("aprobado" if trip.current_plan_version else "borrador")
             db.add(Trace(trip_id=trip_id, run_id=str(uuid.uuid4()), model=config.LLM_MODEL, steps=len(tool_calls),
                          tokens_in=tok_in, tokens_out=tok_out, latency_ms=int((time.monotonic() - t0) * 1000),
@@ -190,7 +190,11 @@ def create_trip(data: TripIn, user: User = Depends(auth.current_user), db: Sessi
 @router.get("/trips/{trip_id}")
 async def get_trip(trip_id: int, request: Request, user: User = Depends(auth.current_user), db: Session = Depends(get_db)):
     trip = load_trip(db, user, trip_id)
-    state = await request.app.state.graph.aget_state(thread(trip_id))
+    state = await request.app.state.graphs["planning"].aget_state(thread(trip_id))
+    return {**trip_out(db, trip), "messages": chat_messages(state), "pending_decision": pending_of(state)}
+
+
+def chat_messages(state) -> list[dict]:
     messages = []
     for m in (state.values or {}).get("messages", []):
         if isinstance(m, HumanMessage):
@@ -199,7 +203,7 @@ async def get_trip(trip_id: int, request: Request, user: User = Depends(auth.cur
             if m.content:
                 messages.append({"role": "assistant", "text": m.content})
             messages.extend({"role": "tool", "name": tc["name"]} for tc in m.tool_calls)
-    return {**trip_out(db, trip), "messages": messages, "pending_decision": pending_of(state)}
+    return messages
 
 
 @router.post("/trips/{trip_id}/messages")
@@ -222,6 +226,74 @@ def post_decision(trip_id: int, data: DecisionIn, request: Request, user: User =
     trip.status = "planificando"
     db.commit()
     return stream_agent(request, trip.id, user.id, Command(resume=data.model_dump()))
+
+
+# ------------------------------------------------------- bitácora (F-06)
+
+
+class LogbookIn(MessageIn):
+    stage_index: int | None = Field(None, ge=0, le=60)  # null = relato completo
+
+
+class EntriesDecisionIn(BaseModel):
+    decisions: list[dict] = Field(max_length=100)  # [{id, action: confirm|edit|discard, data?}]
+
+
+def route_from_plan(plan: dict) -> dict:
+    """Ruta liviana a partir de la geometría guardada en el plan aprobado."""
+    from app.geo import cumulative_km
+
+    coords = [(lon, lat) for lat, lon in plan.get("geometry") or []]
+    total = plan["plan"]["total_km"]
+    return {"coords": coords, "cum_km": cumulative_km(coords, total), "total_km": total,
+            "total_hours": sum(s["hours"] for s in plan["plan"]["stages"]), "gravel": [], "places": []}
+
+
+def trip_context(db: Session, trip: Trip, user: User, stage_index: int | None = None) -> dict:
+    from app.db import Capture
+
+    caps = db.scalars(select(Capture).where(Capture.trip_id == trip.id, Capture.user_id == user.id).order_by(Capture.captured_at))
+    return {
+        "id": trip.id, "user_id": user.id, "status": trip.status, "plan": current_plan(db, trip), "stage_index": stage_index,
+        "captures": [{"fecha": c.captured_at.isoformat(timespec="minutes"), "categoria": c.payload["category"],
+                      "nombre": c.payload.get("name"), "resultado": (c.payload.get("result") or {}).get("status")} for c in caps],
+    }
+
+
+@router.post("/trips/{trip_id}/logbook/messages")
+def post_logbook(trip_id: int, data: LogbookIn, request: Request, user: User = Depends(auth.current_user), db: Session = Depends(get_db)):
+    trip = load_trip(db, user, trip_id)
+    plan = current_plan(db, trip)
+    if not plan or trip.status not in ("en_curso", "realizado"):
+        raise HTTPException(409, "la bitácora se escribe durante o después del viaje")
+    if data.stage_index is not None and data.stage_index >= len(plan["plan"]["stages"]):
+        raise HTTPException(422, "esa etapa no existe")
+    db.add(LogbookEntry(trip_id=trip.id, author_id=user.id, stage_index=data.stage_index, text=data.text))
+    db.commit()
+    label = f"[Etapa {data.stage_index + 1}]" if data.stage_index is not None else "[Relato completo]"
+    payload = {"messages": [HumanMessage(f"{label} {data.text}")], "trip": trip_context(db, trip, user, data.stage_index),
+               "route": route_from_plan(plan), **agent_context(db, trip, user)}
+    return stream_agent(request, trip.id, user.id, payload, mode="logbook")
+
+
+@router.post("/trips/{trip_id}/entries/decision")
+def post_entries_decision(trip_id: int, data: EntriesDecisionIn, request: Request, user: User = Depends(auth.current_user), db: Session = Depends(get_db)):
+    load_trip(db, user, trip_id)
+    db.add(TripEvent(trip_id=trip_id, type="decision", payload={"entries": data.decisions, "user_id": user.id}))
+    db.commit()
+    return stream_agent(request, trip_id, user.id, Command(resume=data.model_dump()), mode="logbook")
+
+
+@router.get("/trips/{trip_id}/logbook")
+async def get_logbook(trip_id: int, request: Request, user: User = Depends(auth.current_user), db: Session = Depends(get_db)):
+    trip = load_trip(db, user, trip_id)
+    rows = db.scalars(select(LogbookEntry).where(LogbookEntry.trip_id == trip.id).order_by(LogbookEntry.id))
+    state = await request.app.state.graphs["logbook"].aget_state(thread(trip_id, "logbook"))
+    return {
+        "entries": [{"stage_index": e.stage_index, "text": e.text, "created_at": e.created_at} for e in rows],
+        "messages": chat_messages(state),
+        "pending_decision": pending_of(state),
+    }
 
 
 @router.get("/trips/{trip_id}/versions")

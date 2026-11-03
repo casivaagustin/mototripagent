@@ -15,6 +15,7 @@ dependencies = [
     "pwdlib[argon2]>=0.3.1",
     "pydantic>=2.9",
     "pyjwt>=2.15.1",
+    "shapely>=2.2.0",
     "sqlalchemy>=2",
     "uvicorn[standard]>=0.54.0",
 ]

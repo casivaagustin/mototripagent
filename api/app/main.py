@@ -15,19 +15,23 @@ from app.db import Bike, FuelLog, RiderProfile, User, get_db
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    if getattr(app.state, "graph", None):  # tests inyectan su grafo
+    if getattr(app.state, "graphs", None):  # tests inyectan sus grafos
         yield
         return
     from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
     from psycopg_pool import AsyncConnectionPool
 
     from app.agent.graph import build_graph
+    from app.agent.logbook import LOGBOOK_TOOLS
 
     url = config.DATABASE_URL.replace("+psycopg", "")
     async with AsyncConnectionPool(url, kwargs={"autocommit": True, "prepare_threshold": 0}) as pool:
         saver = AsyncPostgresSaver(pool)
         await saver.setup()
-        app.state.graph = build_graph(checkpointer=saver)
+        app.state.graphs = {
+            "planning": build_graph(checkpointer=saver),
+            "logbook": build_graph(checkpointer=saver, tools=LOGBOOK_TOOLS, skill="bitacora"),
+        }
         yield
 
 

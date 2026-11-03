@@ -7,6 +7,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from sqlalchemy import text
 
 from app.agent.graph import build_graph
+from app.agent.logbook import LOGBOOK_TOOLS
 from tests.fakes import ScriptedModel, call
 from tests.test_agent import no_network  # noqa: F401  (fixture autouse)
 
@@ -17,12 +18,16 @@ _n = itertools.count()
 def make_client(engine):
     from app.main import app
 
-    def make(responses=()):
-        app.state.graph = build_graph(model=ScriptedModel(responses=list(responses)), checkpointer=InMemorySaver())
+    def make(responses=(), logbook=()):
+        saver = InMemorySaver()
+        app.state.graphs = {
+            "planning": build_graph(model=ScriptedModel(responses=list(responses)), checkpointer=saver),
+            "logbook": build_graph(model=ScriptedModel(responses=list(logbook)), checkpointer=saver, tools=LOGBOOK_TOOLS, skill="bitacora"),
+        }
         return TestClient(app)
 
     yield make
-    app.state.graph = None
+    app.state.graphs = None
 
 
 def register(c, email=None):
@@ -135,3 +140,49 @@ def test_reject_returns_to_draft(make_client):
     c.post(f"/trips/{trip['id']}/messages", json={"text": "plan"})
     r = c.post(f"/trips/{trip['id']}/decision", json={"action": "reject", "comment": "muy largo"})
     assert events(r)[-1] == ("done", '{"status": "borrador"}')
+
+
+def test_logbook_drafts_need_confirmation(make_client, engine):
+    stages = [{"to_km": 500, "to_name": "A"}, {"to_km": 1000, "to_name": "B"}]
+    c = make_client(
+        [call("get_route", {"places": ["Origen", "Destino"]}), call("build_plan", {"start_date": "2026-12-01", "stages": stages}), AIMessage("Listo.")],
+        logbook=[
+            call("get_trip"),
+            AIMessage("", tool_calls=[
+                {"name": "draft_observation", "args": {"category": "nafta", "km": 450, "name": "YPF km 450", "estado": "sin_nafta", "stage_index": 0}, "id": "o1"},
+                {"name": "draft_tip", "args": {"text": "Cargá en el km 200 aunque te sobre", "km": 200}, "id": "t1"},
+                {"name": "draft_fuel_log", "args": {"liters": 14, "km_since_last": 290}, "id": "f1"},
+            ]),
+            AIMessage("Te dejo los borradores para que los revises."),
+            AIMessage("¡Gracias! Guardé lo que confirmaste."),
+        ],
+    )
+    register(c)
+    c.post("/me/bikes", json={"model": "Tenere 700", "tank_l": 16, "declared_kml": 22})
+    trip = c.post("/trips", json={}).json()
+    tid = trip["id"]
+    c.post(f"/trips/{tid}/messages", json={"text": "plan"})
+    c.post(f"/trips/{tid}/decision", json={"action": "approve"})
+    assert c.post(f"/trips/{tid}/logbook/messages", json={"text": "hoy", "stage_index": 0}).status_code == 409  # todavía no arrancó
+    c.post(f"/trips/{tid}/start")
+
+    r = c.post(f"/trips/{tid}/logbook/messages", json={"text": "En el km 450 no había nafta, cargué 14 L con 290 km", "stage_index": 0})
+    evs = events(r)
+    pending = next(__import__("json").loads(d) for e, d in evs if e == "pending_decision")
+    assert pending["kind"] == "entries" and [e["tipo"] for e in pending["entries"]] == ["observacion", "tip", "carga_nafta"]
+    ids = {e["tipo"]: e["id"] for e in pending["entries"]}
+
+    r = c.post(f"/trips/{tid}/entries/decision", json={"decisions": [
+        {"id": ids["observacion"], "action": "confirm"},
+        {"id": ids["tip"], "action": "discard"},
+        {"id": ids["carga_nafta"], "action": "confirm"},
+    ]})
+    assert events(r)[-1][0] == "done"
+    log = c.get(f"/trips/{tid}/logbook").json()
+    assert log["entries"][0]["stage_index"] == 0 and log["pending_decision"] is None
+    assert log["messages"][-1]["text"] == "¡Gracias! Guardé lo que confirmaste."
+    with engine.connect() as conn:
+        q = lambda sql: conn.execute(text(sql), {"t": tid}).scalar()  # noqa: E731
+        assert q("select count(*) from place_reports where trip_id=:t and kind='estado' and source='bitacora'") == 1
+        assert q("select count(*) from tips where trip_id=:t") == 0  # descartado
+        assert q("select count(*) from fuel_logs f join trip_members m on m.user_id=f.user_id where m.trip_id=:t") == 1
