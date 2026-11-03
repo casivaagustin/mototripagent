@@ -79,6 +79,6 @@ Pasos fronterizos y trámites aduaneros, tráfico.
 
 ## Preguntas abiertas
 
-- ❓ ¿Velocidad promedio para estimar horas: fija por tipo de superficie o según la que devuelve OpenRouteService?
+- ✅ Velocidad por tipo de camino: asfalto 75 km/h, ripio 40 km/h, más 1 h de paradas cada 3 h de manejo (la llegada con luz se mide con paradas).
 - ❓ ¿Cómo se estima el costo de alojamiento: tabla fija por categoría y región?
 - ❓ Umbrales de clima (viento, ráfagas, lluvia, temperatura) → van en la skill; definir valores.

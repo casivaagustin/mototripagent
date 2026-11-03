@@ -62,7 +62,7 @@ class Stage(BaseModel):
     from_km: float
     to_km: float
     km: float
-    hours: float
+    hours: float  # de manejo, sin paradas
     date: dt.date | None = None
     departure: dt.time | None = None
     sunset: dt.time | None = None

@@ -129,3 +129,16 @@ def test_group_constraints_strictest_with_reasons():
     assert g["profile"]["gravel_tolerance"] == "tramos_cortos" and g["profile"]["lodging_pref"] == "hotel"
     assert g["bike"]["model"] == "XR 12L"  # 12 × 25 × 0,8 = 240 < 20 × 18 × 0,8 = 288
     assert "Ana" in g["reasons"]["km_por_dia"] and "Ana" in g["reasons"]["autonomia"] and "camping" in g["reasons"]["alojamiento"]
+
+
+def test_riding_hours_by_road_type_and_daylight_with_stops():
+    from app.tools.calc import riding_hours, with_stops
+
+    assert riding_hours(300) == 4  # 300 km de asfalto a 75 km/h
+    assert riding_hours(300, 80) == 220 / 75 + 80 / 40  # 2,9 h + 2 h de ripio
+    assert with_stops(6) == 8  # 1 h de paradas cada 3 h
+    # 6 h de manejo saliendo 12:00 → con paradas llega 20:00: con atardecer 19:30 es de noche
+    stages = split_stages(450, 6, 550, 8)
+    stages[0].fuel_stops_km = [225]
+    stages[0].departure, stages[0].sunset = time(12), time(19, 30)
+    assert [v.rule for v in validate_plan(make_plan(stages, 450), PROFILE, TENERE)] == ["luz"]

@@ -184,6 +184,9 @@ def get_route(places: list[str], state: State, call_id: CallId) -> Command:
     cache: dict = {}
     reported = [s for s in _community({"route": r}, cache)["segments"] if s["category"] == "ripio"]
     r["gravel"] = _merge_ranges([*r["gravel"], *((s["from_km"], s["to_km"]) for s in reported)])
+    # horas de moto según el camino (el ruteador calcula para auto)
+    r["router_hours"] = r["total_hours"]
+    r["total_hours"] = calc.riding_hours(r["total_km"], sum(b - a for a, b in r["gravel"]))
     gravel = [{"desde_km": round(a), "hasta_km": round(b), "km": round(b - a, 1)} for a, b in r["gravel"]]
     summary = {
         "lugares": [g["name"] for g in geo],
@@ -356,7 +359,6 @@ def build_plan(start_date: str, stages: list[StageInput], state: State, call_id:
     start = _date(start_date)
     if not stages:
         raise ToolError("sin_etapas", "pasá al menos una etapa")
-    speed = r["total_km"] / r["total_hours"]
     auto_stops = not any(s.fuel_stops_km for s in stages)
     cache = state.get("pois") or {}
     fuel_gaps: list = []
@@ -377,13 +379,13 @@ def build_plan(start_date: str, stages: list[StageInput], state: State, call_id:
     for i, s in enumerate(stages):
         to_km = r["total_km"] if i == len(stages) - 1 else min(s.to_km, r["total_km"])
         km = to_km - from_km
-        hours = km / speed
+        gravel = sum(max(0, min(b, to_km) - max(a, from_km)) for a, b in r["gravel"])
+        hours = calc.riding_hours(km, gravel)
         departure = dt.time.fromisoformat(s.departure)
         day = start + dt.timedelta(days=i) if start else None
         lon, lat = point_at_km(r["coords"], r["cum_km"], to_km)
-        weather = _weather_window(lat, lon, day, departure, hours)
+        weather = _weather_window(lat, lon, day, departure, calc.with_stops(hours))
         sunset = dt.time.fromisoformat(weather["sunset"]) if weather and "sunset" in weather else None
-        gravel = sum(max(0, min(b, to_km) - max(a, from_km)) for a, b in r["gravel"])
         built.append(Stage(
             index=i, from_name=r["places"][0]["name"] if i == 0 else stages[i - 1].to_name, to_name=s.to_name,
             from_km=round(from_km, 1), to_km=round(to_km, 1), km=round(km, 1), hours=round(hours, 2),

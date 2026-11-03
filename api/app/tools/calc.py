@@ -19,6 +19,22 @@ EPS = 0.5  # km de tolerancia para comparar posiciones
 SHORT_GRAVEL_KM = 30
 
 
+# Velocidades promedio de manejo en moto (guía de planificación): asfalto 75 km/h, ripio 40 km/h,
+# más 1 h de paradas (comer, cargar, fotos) cada 3 h de manejo.
+ASPHALT_KMH, GRAVEL_KMH, STOP_RATIO = 75, 40, 1 / 3
+
+
+def riding_hours(km: float, gravel_km: float = 0) -> float:
+    """Horas de manejo, sin paradas."""
+    gravel_km = min(max(gravel_km, 0), km)
+    return (km - gravel_km) / ASPHALT_KMH + gravel_km / GRAVEL_KMH
+
+
+def with_stops(hours: float) -> float:
+    """Horas totales del día, con paradas: para saber a qué hora se llega."""
+    return hours * (1 + STOP_RATIO)
+
+
 def split_stages(
     total_km: float,
     total_hours: float,
@@ -110,7 +126,7 @@ def validate_plan(plan: Plan, profile: RiderProfile, bike: Bike) -> list[Violati
         if s.hours > profile.max_hours_day + 1e-9:
             v.append(Violation(rule="horas", stage_index=s.index, detail=f"{s.hours:.1f} h > {profile.max_hours_day:.1f} h máximas"))
         if not profile.night_riding and s.departure and s.sunset:
-            arrival = datetime.combine(date.min, s.departure) + timedelta(hours=s.hours)
+            arrival = datetime.combine(date.min, s.departure) + timedelta(hours=with_stops(s.hours))
             if arrival.time() > s.sunset or arrival.date() > date.min:
                 v.append(Violation(rule="luz", stage_index=s.index, detail=f"llega {arrival:%H:%M}, atardece {s.sunset:%H:%M}"))
         gravel_limit = {"ninguna": 0, "tramos_cortos": SHORT_GRAVEL_KM, "sin_problema": math.inf}[profile.gravel_tolerance]
