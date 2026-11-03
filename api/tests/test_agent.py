@@ -108,7 +108,7 @@ def test_gravel_is_accepted_on_approval(monkeypatch):
     ])
     out = g.invoke({"messages": [HumanMessage("x")], "profile": {**PROFILE, "gravel_tolerance": "ninguna"}, "bike": TENERE}, cfg)
     assert out["draft"]["plan"]["stages"][0]["fuel_stops_km"]  # cargas automáticas
-    assert len(out["draft"]["plan"]["alerts"]) == 1  # la del LLM ya cubre la etapa: el código no duplica
+    assert sum(a["type"] == "ripio" for a in out["draft"]["plan"]["alerts"]) == 1  # la del LLM ya cubre la etapa: el código no duplica
     out = g.invoke(Command(resume={"action": "approve"}), cfg)
     assert out["approved_plan"]["plan"]["alerts"][0]["accepted"] is True
     assert out["approved_plan"]["violations"] == []
@@ -209,3 +209,18 @@ def test_fuel_gap_alert_is_added_by_code_with_options():
     alert = next(a for a in plan["alerts"] if a["type"] == "nafta")
     assert plan["jerrycan_l"] == 4 and alert["stage_index"] == 0 and len(alert["options"]) == 3 and "4 L" in alert["options"][0]
     assert plan["stages"][0]["fuel_stop_names"] == ["YPF km 200", "YPF km 450"]  # el pueblo/estación de cada carga
+
+
+def test_weather_alerts_from_forecast(monkeypatch):
+    gusty = {"sunrise": "06:00", "sunset": "21:00", "hourly": [{"hour": f"{h:02d}:00", "temp_c": 12, "rain_mm": 0, "wind_kmh": 30, "gusts_kmh": 95, "wind_dir": 270} for h in range(24)]}
+    stages = [{"to_km": 500, "to_name": "A"}, {"to_km": 1000, "to_name": "B"}]
+    monkeypatch.setattr(tools.openmeteo, "forecast", lambda lat, lon, day: gusty)
+    g, cfg = run([call("get_route", {"places": ["A", "B"]}), call("build_plan", {"start_date": "2026-11-10", "stages": stages}), AIMessage("ok")])
+    plan = g.invoke({"messages": [HumanMessage("x")], "profile": PROFILE, "bike": TENERE}, cfg)["__interrupt__"][0].value["draft"]["plan"]
+    clima = [a for a in plan["alerts"] if a["type"] == "clima"]
+    assert len(clima) == 2 and clima[0]["severity"] == "critical" and "95" in clima[0]["explanation"]
+
+    monkeypatch.setattr(tools.openmeteo, "forecast", lambda lat, lon, day: None)  # fuera del horizonte
+    g, cfg = run([call("get_route", {"places": ["A", "B"]}), call("build_plan", {"start_date": "2026-12-20", "stages": stages}), AIMessage("ok")])
+    plan = g.invoke({"messages": [HumanMessage("x")], "profile": PROFILE, "bike": TENERE}, cfg)["__interrupt__"][0].value["draft"]["plan"]
+    assert [a["type"] for a in plan["alerts"] if a["type"] in ("clima", "sin_datos")] == ["sin_datos"]

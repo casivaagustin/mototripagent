@@ -423,6 +423,7 @@ def build_plan(start_date: str, stages: list[StageInput], state: State, call_id:
             type="nafta", severity="critical", stage_index=where, evidence="check_fuel_gaps",
             explanation=f"{g.km:.0f} km sin estaciones (km {g.from_km + offset:.0f} a {g.to_km + offset:.0f}); la autonomía útil es {bike.useful_range_km:.0f} km.",
             options=[f"Llevar un bidón de {jerrycan_l:g} L", "Desviarse a otra estación", "Cortar la etapa antes del tramo"]))
+    plan.alerts += weather_alerts(built, plan.alerts)
     # El ripio fuera de tolerancia no lo arregla el LLM: lo acepta (o no) el motero. Si el LLM no puso
     # la alerta de esa etapa, la pone el código, con evidencia y opciones, así el plan puede proponerse.
     flagged = {a.stage_index for a in plan.alerts if a.type == "ripio"}
@@ -456,6 +457,38 @@ def build_plan(start_date: str, stages: list[StageInput], state: State, call_id:
         "costos": {"total_ars": costs.total, "nafta_litros": costs.fuel_l, "precio_nafta_ars": fuel_price},
         "violaciones": draft["violations"], "intento": attempt,
     }, draft=draft, pois=cache)
+
+
+# Umbrales de la skill planificacion_moto: (variable, alerta, crítico, texto)
+WEATHER_LIMITS = [
+    ("max_gusts_kmh", 60, 80, "ráfagas de {v:.0f} km/h"),
+    ("max_wind_kmh", 40, 60, "viento sostenido de {v:.0f} km/h"),
+    ("rain_mm", 5, 20, "{v:.0f} mm de lluvia durante la etapa"),
+]
+
+
+def weather_alerts(stages: list[Stage], existing: list[Alert]) -> list[Alert]:
+    """Alertas de clima que salen del pronóstico (hechos), para las etapas que el LLM no alertó."""
+    covered = {a.stage_index for a in existing if a.type in ("clima", "sin_datos")}
+    out, no_forecast = [], []
+    for s in stages:
+        w = s.weather or {}
+        if s.index in covered or not w:
+            continue
+        if w.get("sin_pronostico"):
+            no_forecast.append(s.index)
+            continue
+        found = [(text.format(v=w[k]), w[k] >= crit) for k, warn, crit, text in WEATHER_LIMITS if w.get(k) is not None and w[k] > warn]
+        if w.get("min_temp_c") is not None and w["min_temp_c"] < 5:
+            found.append((f"mínima de {w['min_temp_c']:.0f} °C", w["min_temp_c"] < 0))
+        if found:
+            out.append(Alert(type="clima", severity="critical" if any(c for _, c in found) else "warning", stage_index=s.index,
+                             evidence="get_weather", explanation=f"Día {s.index + 1}: " + ", ".join(t for t, _ in found) + ".",
+                             options=["Salir más temprano", "Día de descanso y seguir mañana", "Ruta alternativa"]))
+    if no_forecast and not any(a.type == "sin_datos" for a in existing):
+        out.append(Alert(type="sin_datos", severity="info", stage_index=None, evidence="get_weather",
+                         explanation=f"Clima sin pronóstico aún para {len(no_forecast)} etapa(s): se publica hasta ~16 días antes. Revisalo más cerca de la fecha."))
+    return out
 
 
 def _geometry_until(geometry: list, km: float) -> list:
