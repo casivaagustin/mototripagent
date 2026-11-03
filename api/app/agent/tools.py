@@ -1,0 +1,368 @@
+"""Tools del agente. Leen y escriben el estado del grafo (ruta, POIs, borrador del plan),
+así el LLM nunca pasa geometrías ni números de un lado a otro: solo decide."""
+
+import datetime as dt
+import functools
+import json
+import math
+from typing import Annotated, Literal
+
+from langchain_core.messages import ToolMessage
+from langchain_core.tools import InjectedToolCallId, tool
+from langgraph.prebuilt import InjectedState
+from langgraph.types import Command, interrupt
+from pydantic import BaseModel, Field
+
+from app import config
+from app.clients import energia, openmeteo, overpass, routing
+from app.clients.cache import ExternalAPIError
+from app.geo import point_at_km, sample
+from app.models import Alert, Bike, Plan, RiderProfile, Stage
+from app.tools import calc
+
+MAX_PLAN_ATTEMPTS = 3
+MAX_POIS = 30
+
+State = Annotated[dict, InjectedState]
+CallId = Annotated[str, InjectedToolCallId]
+
+
+class ToolError(Exception):
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code
+
+
+def _reply(call_id: str, payload, **updates) -> Command:
+    content = payload if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False, default=str)
+    return Command(update={**updates, "messages": [ToolMessage(content, tool_call_id=call_id)]})
+
+
+def safe(fn):
+    """Errores tipados para el LLM en vez de excepciones crudas."""
+
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        try:
+            return fn(*args, **kwargs)
+        except ToolError as e:
+            return _reply(kwargs["call_id"], {"error": {"code": e.code, "message": str(e)}})
+        except ExternalAPIError as e:
+            return _reply(kwargs["call_id"], {"error": {"code": "api_externa", "message": str(e)}})
+        except ValueError as e:
+            return _reply(kwargs["call_id"], {"error": {"code": "entrada_invalida", "message": str(e)}})
+
+    return wrapper
+
+
+def _route(state) -> dict:
+    if not state.get("route"):
+        raise ToolError("sin_ruta", "primero llamá a get_route")
+    return state["route"]
+
+
+def _profile_bike(state) -> tuple[RiderProfile, Bike]:
+    if not state.get("profile") or not state.get("bike"):
+        raise ToolError("sin_perfil", "el motero no tiene perfil o moto cargados; pedile los datos")
+    return RiderProfile(**state["profile"]), Bike(**state["bike"])
+
+
+def _pois(state, kind: str, radius_km: float) -> tuple[list[dict], dict]:
+    """POIs de toda la ruta, cacheados en el estado por tipo y radio."""
+    key = f"{kind}:{radius_km:g}"
+    cache = dict(state.get("pois") or {})
+    if key in cache:
+        return cache[key], cache
+    route, found, missing = _route(state), [], []
+    sources = [("energia", lambda: energia.along_route(route, radius_km)), ("osm", lambda: overpass.along_route(route, kind, radius_km))]
+    for name, get in sources if kind == "nafta" else sources[1:]:
+        try:
+            found.append(get())
+        except ExternalAPIError:
+            missing.append(name)
+    if not found:
+        raise ToolError("api_externa", f"no pude consultar {', '.join(missing)}; avisá que {kind} quedó sin verificar")
+    merged: list[dict] = []
+    for lst in found:  # energía primero: si una estación está en las dos fuentes queda la oficial (tiene precio)
+        # ponytail: O(n·m) entre fuentes; alcanza para cientos de estaciones por ruta
+        merged += [p for p in lst if not any(abs(p["km"] - q["km"]) < 0.5 and abs(p["off_route_km"] - q["off_route_km"]) < 0.5 for q in merged)]
+    merged.sort(key=lambda p: p["km"])
+    cache[key] = merged
+    cache[f"{key}:faltan"] = missing
+    return merged, cache
+
+
+def _missing_note(cache: dict, kind: str, radius_km: float) -> dict:
+    missing = cache.get(f"{kind}:{radius_km:g}:faltan")
+    return {"aviso": f"fuentes sin respuesta: {', '.join(missing)}; puede haber {kind} que no aparece"} if missing else {}
+
+
+def _date(s: str | None) -> dt.date | None:
+    try:
+        return dt.date.fromisoformat(s) if s else None
+    except ValueError:
+        raise ToolError("fecha_invalida", f"'{s}' no es una fecha YYYY-MM-DD")
+
+
+def _weather_window(lat, lon, day: dt.date | None, start: dt.time, hours: float) -> dict | None:
+    if not day:
+        return None
+    fc = openmeteo.forecast(lat, lon, day)
+    if not fc:
+        return {"sin_pronostico": True}
+    end_h = start.hour + math.ceil(hours)
+    rows = [h for h in fc["hourly"] if start.hour <= int(h["hour"][:2]) <= end_h] or fc["hourly"]
+    return {
+        "sunrise": fc["sunrise"],
+        "sunset": fc["sunset"],
+        "max_wind_kmh": max(r["wind_kmh"] for r in rows),
+        "max_gusts_kmh": max(r["gusts_kmh"] for r in rows),
+        "rain_mm": round(sum(r["rain_mm"] for r in rows), 1),
+        "min_temp_c": min(r["temp_c"] for r in rows),
+    }
+
+
+# ---------------------------------------------------------------- tools
+
+
+@tool
+@safe
+def get_rider_profile(state: State, call_id: CallId) -> Command:
+    """Preferencias del motero y su moto, con la autonomía útil (ya con 20% de reserva)."""
+    profile, bike = _profile_bike(state)
+    return _reply(call_id, {"profile": profile.model_dump(), "bike": {**bike.model_dump(), "kml_usado": bike.kml, "autonomia_util_km": round(bike.useful_range_km)}})
+
+
+@tool
+@safe
+def geocode(query: str, call_id: CallId) -> Command:
+    """Busca un lugar de Argentina por nombre y devuelve sus coordenadas."""
+    return _reply(call_id, routing.geocode(query))
+
+
+@tool
+@safe
+def get_route(places: list[str], state: State, call_id: CallId) -> Command:
+    """Calcula la ruta pasando por `places` en orden (origen, intermedios..., destino).
+    Devuelve km, horas de manejo y tramos de ripio. Reemplaza la ruta anterior."""
+    if len(places) < 2:
+        raise ToolError("faltan_lugares", "hacen falta al menos origen y destino")
+    geo = [routing.geocode(p) for p in places]
+    r = routing.route([(g["lon"], g["lat"]) for g in geo])
+    r["places"] = geo
+    gravel = [{"desde_km": round(a), "hasta_km": round(b), "km": round(b - a, 1)} for a, b in r["gravel"]]
+    summary = {
+        "lugares": [g["name"] for g in geo],
+        "total_km": round(r["total_km"], 1),
+        "horas_manejo": round(r["total_hours"], 1),
+        "ripio_total_km": round(sum(g["km"] for g in gravel), 1),
+        "tramos_ripio": gravel[:20],
+    }
+    return _reply(call_id, summary, route=r, pois=None, draft=None)
+
+
+@tool
+@safe
+def split_stages(state: State, call_id: CallId, days: int | None = None, start_date: str | None = None) -> Command:
+    """Cortes candidatos de etapas según km y horas máximas del perfil. Si devuelve más
+    etapas que `days`, el viaje no entra en esos días."""
+    r = _route(state)
+    profile, _ = _profile_bike(state)
+    stages = calc.split_stages(r["total_km"], r["total_hours"], profile.max_km_day, profile.max_hours_day, days, _date(start_date))
+    try:
+        stations, cache = _pois(state, "nafta", 3)
+    except ToolError:
+        stations, cache = [], state.get("pois") or {}
+    out = []
+    for s in stages[:-1]:
+        # pueblos con nafta cerca del corte (mejor antes que después: no pasarse del máximo diario)
+        near = sorted((p for p in stations if s.to_km - 100 <= p["km"] <= s.to_km + 30), key=lambda p: abs(p["km"] - s.to_km))
+        towns: dict[str, float] = {}
+        for p in near:
+            towns.setdefault(p.get("town") or p["name"], p["km"])
+        out.append({**s.model_dump(mode="json", include={"index", "from_km", "to_km", "km", "hours", "date"}),
+                    "pueblos_con_nafta": [{"pueblo": t, "km": k} for t, k in list(towns.items())[:5]]})
+    out.append(stages[-1].model_dump(mode="json", include={"index", "from_km", "to_km", "km", "hours", "date"}))
+    return _reply(call_id, {"etapas_minimas": len(stages) if not days or len(stages) > days else None, "entra_en_los_dias": not days or len(stages) <= days, "etapas": out}, pois=cache)
+
+
+@tool
+@safe
+def find_along_route(kind: Literal["nafta", "alojamiento"], state: State, call_id: CallId, from_km: float = 0, to_km: float | None = None, radius_km: float = 3) -> Command:
+    """Estaciones de servicio o alojamientos a menos de `radius_km` de la ruta, entre from_km y to_km."""
+    pois, cache = _pois(state, kind, radius_km)
+    hi = to_km if to_km is not None else math.inf
+    hits = [p for p in pois if from_km <= p["km"] <= hi]
+    fields = ("osm_id", "name", "type", "km", "off_route_km", "source")
+    payload = {"total": len(hits), "resultados": [{k: p[k] for k in fields} for p in hits[:MAX_POIS]], **_missing_note(cache, kind, radius_km)}
+    if len(hits) > MAX_POIS:
+        payload["nota"] = f"hay {len(hits) - MAX_POIS} más: acotá from_km/to_km"
+    return _reply(call_id, payload, pois=cache)
+
+
+@tool
+@safe
+def check_fuel_gaps(state: State, call_id: CallId, exclude_osm_ids: list[str] | None = None, radius_km: float = 3) -> Command:
+    """Tramos sin estaciones más largos que la autonomía útil de la moto. `exclude_osm_ids`
+    saca estaciones que no hay que contar (ej. reportadas cerradas)."""
+    r = _route(state)
+    _, bike = _profile_bike(state)
+    stations, cache = _pois(state, "nafta", radius_km)
+    excluded = set(exclude_osm_ids or [])
+    kms = [s["km"] for s in stations if s["osm_id"] not in excluded]
+    gaps = calc.check_fuel_gaps(r["total_km"], kms, bike.useful_range_km)
+    return _reply(call_id, {
+        "autonomia_util_km": round(bike.useful_range_km),
+        "estaciones_consideradas": len(kms),
+        **_missing_note(cache, "nafta", radius_km),
+        "huecos": [{**g.model_dump(), "bidon_litros": math.ceil(g.excess_km / bike.kml / 0.8)} for g in gaps],
+    }, pois=cache)
+
+
+@tool
+@safe
+def get_weather(km: float, date: str, state: State, call_id: CallId, hour: str = "08:00", hours: float = 6) -> Command:
+    """Clima en el punto de la ruta a `km` del origen, para la fecha y ventana horaria dadas."""
+    r = _route(state)
+    lon, lat = point_at_km(r["coords"], r["cum_km"], km)
+    w = _weather_window(lat, lon, _date(date), dt.time.fromisoformat(hour), hours)
+    return _reply(call_id, w or {"sin_pronostico": True})
+
+
+class StageInput(BaseModel):
+    to_km: float = Field(description="km desde el origen donde termina la etapa")
+    to_name: str = Field(description="pueblo o lugar donde se duerme")
+    departure: str = Field("08:00", description="hora de salida HH:MM")
+    fuel_stops_km: list[float] = Field(default_factory=list, description="km de las estaciones donde se carga")
+
+
+class AlertInput(BaseModel):
+    type: Literal["nafta", "clima", "noche", "ripio", "sin_datos"]
+    severity: Literal["info", "warning", "critical"]
+    stage_index: int | None = None
+    explanation: str
+    evidence: str = Field(description="tool que respalda la alerta")
+    options: list[str] = Field(default_factory=list)
+
+
+@tool
+@safe
+def build_plan(start_date: str, stages: list[StageInput], state: State, call_id: CallId, days: int | None = None, alerts: list[AlertInput] | None = None, jerrycan_l: float = 0) -> Command:
+    """Arma el plan con los cortes elegidos: calcula km, horas, ripio, clima, atardecer y
+    costos de cada etapa (estimate_costs) y lo valida (validate_plan). Devuelve las violaciones.
+    `days`: días que pidió el motero (no más etapas que días).
+    `jerrycan_l`: litros de bidón que lleva el motero (usar los que sugiere check_fuel_gaps)."""
+    r = _route(state)
+    profile, bike = _profile_bike(state)
+    start = _date(start_date)
+    if not stages:
+        raise ToolError("sin_etapas", "pasá al menos una etapa")
+    speed = r["total_km"] / r["total_hours"]
+    auto_stops = not any(s.fuel_stops_km for s in stages)
+    cache = state.get("pois") or {}
+    if auto_stops:  # ADR-0004: las paradas de carga también las calcula el código
+        stations, cache = _pois(state, "nafta", 3)
+        kms = [p["km"] for p in stations]
+        stops = calc.plan_fuel_stops(r["total_km"], kms, bike.range_with(jerrycan_l))
+        gaps = calc.check_fuel_gaps(r["total_km"], stops, bike.range_with(jerrycan_l))
+        if gaps and not jerrycan_l:  # mínimo bidón que cierra los huecos; el LLM ofrece alternativas en la alerta
+            jerrycan_l = math.ceil(max(g.excess_km for g in gaps) / bike.kml / 0.8)
+            stops = calc.plan_fuel_stops(r["total_km"], kms, bike.range_with(jerrycan_l))
+        cuts = [r["total_km"] if i == len(stages) - 1 else min(s.to_km, r["total_km"]) for i, s in enumerate(stages)]
+        for i, s in enumerate(stages):
+            lo = cuts[i - 1] if i else 0
+            s.fuel_stops_km = [k for k in stops if lo < k <= cuts[i]]
+    built, from_km = [], 0.0
+    for i, s in enumerate(stages):
+        to_km = r["total_km"] if i == len(stages) - 1 else min(s.to_km, r["total_km"])
+        km = to_km - from_km
+        hours = km / speed
+        departure = dt.time.fromisoformat(s.departure)
+        day = start + dt.timedelta(days=i) if start else None
+        lon, lat = point_at_km(r["coords"], r["cum_km"], to_km)
+        weather = _weather_window(lat, lon, day, departure, hours)
+        sunset = dt.time.fromisoformat(weather["sunset"]) if weather and "sunset" in weather else None
+        gravel = sum(max(0, min(b, to_km) - max(a, from_km)) for a, b in r["gravel"])
+        built.append(Stage(
+            index=i, from_name=r["places"][0]["name"] if i == 0 else stages[i - 1].to_name, to_name=s.to_name,
+            from_km=round(from_km, 1), to_km=round(to_km, 1), km=round(km, 1), hours=round(hours, 2),
+            date=day, departure=departure, sunset=sunset, gravel_km=round(gravel, 1),
+            fuel_stops_km=s.fuel_stops_km, weather=weather,
+        ))
+        from_km = to_km
+    plan = Plan(
+        origin=r["places"][0]["name"], destination=r["places"][-1]["name"], start_date=start,
+        total_km=round(r["total_km"], 1), stages=built, alerts=[Alert(**a.model_dump()) for a in alerts or []], jerrycan_l=jerrycan_l, days=days,
+    )
+    fuel_price = energia.median_super_price(cache.get("nafta:3") or []) or config.FUEL_PRICE_ARS
+    costs = calc.estimate_costs(built, bike.kml, fuel_price, config.LODGING_ARS[profile.lodging_pref])
+    violations = calc.validate_plan(plan, profile, bike)
+    prev = state.get("draft") or {}
+    attempt = (0 if prev.get("proposed") else prev.get("attempt") or 0) + 1
+    draft = {
+        "plan": plan.model_dump(mode="json"),
+        "costs": {**costs.model_dump(), "fuel_price_ars": fuel_price},
+        "violations": [v.model_dump() for v in violations],
+        "attempt": attempt,
+        "proposed": False,
+        # geometría liviana para el mapa (cada ~2 km), [lat, lon] como Leaflet
+        "geometry": [[round(lat, 5), round(lon, 5)] for lon, lat in sample(r["coords"], r["cum_km"], 2)],
+    }
+    stages_out = [
+        {k: v for k, v in st.items() if k in ("index", "from_name", "to_name", "km", "hours", "departure", "sunset", "gravel_km", "fuel_stops_km", "weather")}
+        for st in draft["plan"]["stages"]
+    ]
+    by_km = {p["km"]: p.get("town") or p["name"] for p in cache.get("nafta:3") or []}
+    for st in stages_out:
+        st["cargas"] = [{"km": k, "donde": by_km.get(k, "?")} for k in st.pop("fuel_stops_km")]
+    return _reply(call_id, {
+        "etapas": stages_out, "cargas_automaticas": auto_stops, "bidon_litros": jerrycan_l,
+        "costos": {"total_ars": costs.total, "nafta_litros": costs.fuel_l, "precio_nafta_ars": fuel_price},
+        "violaciones": draft["violations"], "intento": attempt,
+    }, draft=draft, pois=cache)
+
+
+def blocking_violations(draft: dict) -> list[dict]:
+    """El ripio con alerta explícita no bloquea: lo acepta (o no) el motero al decidir."""
+    gravel_alerts = {a["stage_index"] for a in draft["plan"]["alerts"] if a["type"] == "ripio"}
+    return [v for v in draft["violations"] if not (v["rule"] == "ripio" and v["stage_index"] in gravel_alerts)]
+
+
+def can_propose(draft: dict | None) -> bool:
+    return bool(draft) and not draft.get("proposed") and (not blocking_violations(draft) or draft["attempt"] >= MAX_PLAN_ATTEMPTS)
+
+
+def ask_approval(draft: dict) -> tuple[str, str, dict]:
+    """Pausa el grafo (interrupt) hasta la decisión. Devuelve (acción, texto para el agente, updates de estado)."""
+    decision = interrupt({"kind": "plan", "draft": draft})
+    action = decision.get("action")
+    done = {**draft, "proposed": True}
+    if action == "approve":
+        plan = {**draft["plan"], "alerts": [{**a, "accepted": a["accepted"] or a["type"] == "ripio"} for a in draft["plan"]["alerts"]]}
+        approved = {**done, "plan": plan, "violations": blocking_violations(draft)}
+        return action, "El motero APROBÓ el plan.", {"approved_plan": approved, "draft": done}
+    if action == "reject":
+        return action, f"El motero RECHAZÓ el plan. Comentario: {decision.get('comment') or '-'}. Preguntá qué quiere cambiar.", {"draft": None}
+    change = decision.get("comment") or ""
+    if decision.get("option_id"):
+        change = f"Eligió la opción: {decision['option_id']}. {change}"
+    return action, f"El motero pide cambios al plan: {change}. Replanificá con build_plan.", {"draft": done}
+
+
+@tool
+@safe
+def propose_plan(state: State, call_id: CallId) -> Command:
+    """Presenta el último plan de build_plan al motero y espera su aprobación (HITL)."""
+    draft = state.get("draft")
+    if not draft:
+        raise ToolError("sin_plan", "primero armá el plan con build_plan")
+    if not can_propose(draft):
+        if draft.get("proposed"):
+            raise ToolError("ya_propuesto", "ese plan ya fue presentado; armá uno nuevo con build_plan")
+        hint = "; ripio: agregá una alerta tipo 'ripio' con stage_index y opciones" if any(v["rule"] == "ripio" for v in blocking_violations(draft)) else ""
+        raise ToolError("plan_invalido", f"el plan tiene violaciones: corregilas con build_plan antes de proponerlo{hint}")
+    action, text, updates = ask_approval(draft)
+    return _reply(call_id, text + (" Confirmá en una línea y terminá." if action == "approve" else ""), **updates)
+
+
+PLANNING_TOOLS = [get_rider_profile, geocode, get_route, split_stages, find_along_route, check_fuel_gaps, get_weather, build_plan, propose_plan]
