@@ -32,7 +32,7 @@ function Authed() {
   }
   return (
     <div className="min-h-svh bg-background">
-      <header className="flex items-center gap-4 border-b px-4 py-2">
+      <header className="flex h-12 items-center gap-4 border-b px-4">
         <Link to="/" className="font-semibold">🏍️ MotoTripAgent</Link>
         <nav className="flex gap-3 text-sm">
           <Link to="/">Mis viajes</Link>

@@ -28,6 +28,8 @@ const TOOL_LABEL: Record<string, string> = {
   propose_plan: 'Presentando el plan',
 }
 
+type Tab = 'plan' | 'bitacora' | 'versiones' | 'grupo'
+
 export default function TripPage() {
   const id = Number(useParams().id)
   const qc = useQueryClient()
@@ -38,11 +40,16 @@ export default function TripPage() {
   const [error, setError] = useState('')
   const [text, setText] = useState('')
   const [comment, setComment] = useState('')
+  const [tab, setTab] = useState<Tab>('plan')
   const bottom = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
 
   const onTrip = trip.data?.status === 'en_curso'
-  const messages = [...((onTrip ? trip.data?.live?.messages : trip.data?.messages) ?? []), ...live]
+  // en viaje se ve la planificación y, debajo, la conversación de replanificación
+  const history: ChatMsg[] = onTrip
+    ? [...(trip.data?.messages ?? []), { role: 'tool', name: '__en_curso__' }, ...(trip.data?.live?.messages ?? [])]
+    : trip.data?.messages ?? []
+  const messages = [...history, ...live]
   const [useGps, setUseGps] = useState(true)
   // Llaves: en Chrome reciente scrollIntoView devuelve una Promise y React la trataría como cleanup.
   // Solo el contenedor del chat: scrollIntoView movía toda la página.
@@ -101,19 +108,27 @@ export default function TripPage() {
   const pending = t.pending_decision?.draft ?? t.live?.pending_decision?.draft
   const isOwner = t.members?.find((m) => m.user_id === me.data?.id)?.role !== 'member'
   const shown = pending ?? t.plan
-  // chat y mapa con el mismo alto en desktop
-  const panelH = 'lg:h-[calc(100svh-6rem)]'
+  const tabs: { key: Tab; label: string }[] = [
+    { key: 'plan', label: pending ? 'Plan propuesto' : 'Plan' },
+    ...(t.status === 'en_curso' || t.status === 'realizado' ? [{ key: 'bitacora' as Tab, label: 'Bitácora' }] : []),
+    ...((t.current_plan_version ?? 0) > 1 ? [{ key: 'versiones' as Tab, label: 'Versiones' }] : []),
+    { key: 'grupo', label: 'Grupo' },
+  ]
+  // con un plan para decidir, la pestaña del plan manda
+  const active: Tab = pending ? 'plan' : tabs.some((x) => x.key === tab) ? tab : 'plan'
 
   return (
-    <main className="grid gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-      <Card className={`flex max-h-[calc(100svh-6rem)] flex-col ${panelH}`}>
-        <CardHeader className="flex flex-row items-center gap-2">
-          <CardTitle>{t.origin && t.destination ? `${t.origin} → ${t.destination}` : t.title}</CardTitle>
+    // Desktop: todo entra en una pantalla (chat | mapa + panel con pestañas), cada parte scrollea adentro.
+    // Mobile: una columna con scroll normal.
+    <main className="grid gap-3 p-3 lg:h-[calc(100svh-3rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:grid-rows-1">
+      <Card className="flex h-[70svh] min-h-0 flex-col gap-2 py-3 lg:h-full">
+        <CardHeader className="flex flex-row items-center gap-2 px-4">
+          <CardTitle className="truncate">{t.origin && t.destination ? `${t.origin} → ${t.destination}` : t.title}</CardTitle>
           <Badge variant="secondary">{STATUS_LABEL[t.status] ?? t.status}</Badge>
         </CardHeader>
-        <CardContent className="flex min-h-0 flex-1 flex-col gap-3">
-          <div className="grid flex-1 content-start gap-2 overflow-y-auto" aria-live="polite">
-            {messages.length === 0 && (
+        <CardContent className="flex min-h-0 flex-1 flex-col gap-2 px-4">
+          <div className="grid flex-1 content-start gap-2 overflow-y-auto pr-1" aria-live="polite">
+            {messages.filter((m) => m.name !== '__en_curso__').length === 0 && (
               <p className="text-sm text-muted-foreground">
                 {onTrip
                   ? 'Viaje en curso. Si algo cambia (perdiste un día, no había nafta, llueve), contáselo al agente y replanifica lo que falta.'
@@ -121,7 +136,9 @@ export default function TripPage() {
               </p>
             )}
             {messages.map((m, i) =>
-              m.role === 'tool' ? (
+              m.role === 'tool' && m.name === '__en_curso__' ? (
+                <p key={i} className="my-1 border-t pt-2 text-center text-xs font-medium text-muted-foreground">Viaje en curso · replanificación</p>
+              ) : m.role === 'tool' ? (
                 <p key={i} className="text-xs text-muted-foreground">🔧 {TOOL_LABEL[m.name!] ?? m.name}…</p>
               ) : (
                 <div key={i} className={`max-w-[90%] whitespace-pre-wrap rounded-lg px-3 py-2 text-sm ${m.role === 'user' ? 'ml-auto bg-primary text-primary-foreground' : 'bg-muted'}`}>
@@ -134,6 +151,7 @@ export default function TripPage() {
           </div>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           {!isOwner && <p className="text-xs text-muted-foreground">Solo el organizador conversa con el agente.</p>}
+          {pending && isOwner && <p className="text-xs text-muted-foreground">Hay un plan esperando tu decisión: revisalo a la derecha.</p>}
           {!pending && isOwner && (
             <form onSubmit={send} className="flex gap-2">
               <Textarea ref={input} value={text} onChange={(e) => setText(e.target.value)} placeholder="Escribí tu mensaje…" rows={2}
@@ -150,35 +168,42 @@ export default function TripPage() {
         </CardContent>
       </Card>
 
-      <div className="grid content-start gap-4">
-        <RouteMap geometry={shown?.geometry} className={`h-72 ${panelH}`} />
-        {pending && (
-          <Card className="border-primary">
-            <CardHeader><CardTitle>{onTrip ? 'Revisá el plan replanificado' : 'Revisá el plan propuesto'}</CardTitle></CardHeader>
-            <CardContent className="grid gap-3">
-              <PlanView draft={pending} onOption={(o) => decide('edit', { option_id: o })} />
-              <Textarea value={comment} onChange={(e) => setComment(e.target.value)} rows={2}
-                placeholder="¿Querés cambiar algo? Escribilo acá y tocá “Pedir cambios”" aria-label="Cambios al plan" />
-              <div className={`flex flex-wrap gap-2 ${isOwner ? '' : 'hidden'}`}>
+      <div className="flex min-h-0 flex-col gap-3">
+        <RouteMap geometry={shown?.geometry} className="h-64 shrink-0 lg:h-[38%]" />
+        <Card className="flex min-h-0 flex-1 flex-col gap-0 py-0">
+          <div role="tablist" aria-label="Detalle del viaje" className="flex shrink-0 items-center gap-1 border-b px-2 pt-2">
+            {tabs.map((x) => (
+              <button key={x.key} type="button" role="tab" aria-selected={active === x.key} onClick={() => setTab(x.key)}
+                disabled={!!pending && x.key !== 'plan'}
+                className={`rounded-t-md border-b-2 px-3 py-1.5 text-sm disabled:opacity-40 ${active === x.key ? 'border-primary font-medium' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>
+                {x.label}
+              </button>
+            ))}
+            {!pending && t.plan && active === 'plan' && <TripActions trip={t} />}
+          </div>
+          <div role="tabpanel" className="min-h-0 flex-1 overflow-y-auto p-3">
+            {active === 'plan' && (pending
+              ? <PlanView draft={pending} onOption={isOwner ? (o) => decide('edit', { option_id: o }) : undefined} />
+              : t.plan
+                ? <PlanView draft={t.plan} />
+                : <p className="text-sm text-muted-foreground">Todavía no hay plan. Contale el viaje al agente en el chat.</p>)}
+            {active === 'bitacora' && <Logbook trip={t} />}
+            {active === 'versiones' && <Versions tripId={t.id} current={t.current_plan_version} />}
+            {active === 'grupo' && me.data && <Members trip={t} me={me.data} />}
+          </div>
+          {pending && isOwner && (
+            // decisión siempre a la vista, aunque el plan sea largo
+            <div className="grid shrink-0 gap-2 border-t bg-background p-3">
+              <Textarea value={comment} onChange={(e) => setComment(e.target.value)} rows={1}
+                placeholder="¿Querés cambiar algo? Escribilo y tocá “Pedir cambios” (o elegí una opción de una alerta)" aria-label="Cambios al plan" />
+              <div className="flex flex-wrap gap-2">
                 <Button onClick={() => decide('approve')} disabled={busy}>Aprobar</Button>
                 <Button variant="outline" onClick={() => decide('edit')} disabled={busy || !comment.trim()}>Pedir cambios</Button>
                 <Button variant="destructive" onClick={() => decide('reject')} disabled={busy}>Rechazar</Button>
               </div>
-            </CardContent>
-          </Card>
-        )}
-        {!pending && t.plan && (
-          <Card>
-            <CardHeader className="flex flex-row items-center gap-2">
-              <CardTitle>Plan vigente (v{t.current_plan_version})</CardTitle>
-              <TripActions trip={t} />
-            </CardHeader>
-            <CardContent><PlanView draft={t.plan} /></CardContent>
-          </Card>
-        )}
-        {(t.status === 'en_curso' || t.status === 'realizado') && <Logbook trip={t} />}
-        <Versions tripId={t.id} current={t.current_plan_version} />
-        {me.data && <Members trip={t} me={me.data} />}
+            </div>
+          )}
+        </Card>
       </div>
     </main>
   )
