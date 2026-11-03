@@ -101,8 +101,8 @@ export type Stage = {
 }
 export type Draft = {
   plan: { origin: string; destination: string; start_date: string | null; total_km: number; stages: Stage[]; alerts: Alert[]; jerrycan_l: number }
-  costs: { total: number; fuel_l: number; personas?: number; stages: { stage_index: number; total: number }[] }
-  violations: { rule: string; stage_index: number | null; detail: string }[]
+  costs?: { total: number; fuel_l: number; personas?: number; stages: { stage_index: number; total: number }[] }
+  violations?: { rule: string; stage_index: number | null; detail: string }[]
   geometry?: [number, number][]
 }
 export type ChatMsg = { role: 'user' | 'assistant' | 'tool'; text?: string; name?: string }
@@ -115,6 +115,7 @@ export type Trip = {
   start_date: string | null
   days: number | null
   current_plan_version: number | null
+  total_km?: number | null
   plan: Draft | null
   messages?: ChatMsg[]
   pending_decision?: { kind: string; draft: Draft } | null

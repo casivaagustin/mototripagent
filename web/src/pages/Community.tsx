@@ -16,6 +16,7 @@ type Item = {
   lon?: number
   coords?: [number, number][]
   confidence?: number
+  reports?: number
   confirmations?: number
   state?: string | null
   attrs?: Record<string, unknown>
@@ -86,7 +87,7 @@ function Info({ i }: { i: Item }) {
       {i.state && <Badge variant="destructive">{STATE_LABEL[i.state] ?? i.state}</Badge>}
       {i.note && <span>“{i.note}”</span>}
       {i.attrs && Object.entries(i.attrs).map(([k, v]) => <span key={k}>{k}: {String(v)}</span>)}
-      {i.confidence !== undefined && <span>Confianza: {Math.round(i.confidence * 100)}%</span>}
+      {i.confidence !== undefined && <span>Confianza: {Math.round(i.confidence * 100)}% · {i.reports} reporte(s)</span>}
       {i.confirmations !== undefined && <span>Confirmaciones: {i.confirmations}</span>}
       <span className="text-muted-foreground">{i.author ?? 'anónimo'} · {date(i.last_report)}</span>
     </div>

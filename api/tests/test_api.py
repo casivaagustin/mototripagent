@@ -120,7 +120,10 @@ def test_plan_hitl_flow_end_to_end(make_client):
 
     share = c.post(f"/trips/{trip['id']}/shares").json()
     anon = TestClient(c.app)
-    assert anon.get(f"/shared/{share['token']}").json()["plan"]["plan"]["total_km"] == 1000
+    shared = anon.get(f"/shared/{share['token']}").json()
+    assert shared["plan"]["plan"]["total_km"] == 1000 and "costs" not in shared["plan"]  # sin costos (F-13)
+    assert "messages" not in shared and "members" not in shared
+    assert c.get("/trips").json()[0]["total_km"] == 1000
     c.delete(f"/trips/{trip['id']}/shares/{share['id']}")
     assert anon.get(f"/shared/{share['token']}").status_code == 404
 

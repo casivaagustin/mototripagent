@@ -1,6 +1,6 @@
 # F-06 · Base de la comunidad + bitácora del viaje
 
-**Estado:** 📝 Borrador · **Casos de uso:** UC-06 · **Requisitos TFI:** memoria (3), HITL (4) · **Decisión:** [ADR-0005](../decisiones/0005-base-de-conocimiento-comunitaria.md)
+**Estado:** ✔️ Implementada · **Casos de uso:** UC-06 · **Requisitos TFI:** memoria (3), HITL (4) · **Decisión:** [ADR-0005](../decisiones/0005-base-de-conocimiento-comunitaria.md)
 
 ## Objetivo
 

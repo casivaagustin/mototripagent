@@ -1,6 +1,6 @@
 # F-12 · Viajes en grupo
 
-**Estado:** 📝 Borrador · **Casos de uso:** UC-12
+**Estado:** ✔️ Implementada · **Casos de uso:** UC-12
 
 ## Objetivo
 

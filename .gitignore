@@ -5,5 +5,6 @@ __pycache__/
 node_modules/
 dist/
 
-# respuestas de APIs de desarrollo; la caché de la evaluación se versiona aparte (ADR-0009)
-evals/cache/
+# caché de desarrollo (la de la evaluación, evals/cache, se versiona: ADR-0009)
+.cache/
+evals/cache/models/

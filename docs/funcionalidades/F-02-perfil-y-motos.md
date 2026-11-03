@@ -1,6 +1,6 @@
 # F-02 · Perfil del motero y sus motos
 
-**Estado:** 📝 Borrador · **Casos de uso:** UC-02 · **Requisito TFI:** memoria (3)
+**Estado:** ✔️ Implementada · **Casos de uso:** UC-02 · **Requisito TFI:** memoria (3)
 
 ## Objetivo
 

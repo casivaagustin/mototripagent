@@ -51,7 +51,7 @@ export default function Trips() {
               <div>
                 <p className="font-medium">{t.origin && t.destination ? `${t.origin} → ${t.destination}` : t.title}</p>
                 <p className="text-sm text-muted-foreground">
-                  {t.start_date ?? 'sin fecha'}{t.days ? ` · ${t.days} días` : ''}
+                  {t.start_date ?? 'sin fecha'}{t.days ? ` · ${t.days} días` : ''}{t.total_km ? ` · ${Math.round(t.total_km)} km` : ''}
                 </p>
               </div>
               <Badge variant="secondary" className="ml-auto">{STATUS_LABEL[t.status] ?? t.status}</Badge>

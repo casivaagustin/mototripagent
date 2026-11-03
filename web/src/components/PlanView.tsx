@@ -5,15 +5,15 @@ const ars = (n: number) => n.toLocaleString('es-AR', { style: 'currency', curren
 const SEVERITY = { info: 'secondary', warning: 'outline', critical: 'destructive' } as const
 
 export default function PlanView({ draft, onOption }: { draft: Draft; onOption?: (option: string) => void }) {
-  const { plan, costs, violations } = draft
+  const { plan, costs, violations = [] } = draft
   return (
     <div className="grid gap-3 text-sm">
       <div className="flex flex-wrap gap-x-4 gap-y-1">
         <strong>{plan.origin} → {plan.destination}</strong>
         <span>{Math.round(plan.total_km)} km</span>
         <span>{plan.stages.length} etapas</span>
-        <span>{costs.fuel_l} L de nafta</span>
-        <span>Total estimado: {ars(costs.total)}{costs.personas && costs.personas > 1 ? ` por persona · ${ars(costs.total * costs.personas)} el grupo (${costs.personas})` : ''}</span>
+        {costs && <span>{costs.fuel_l} L de nafta</span>}
+        {costs && <span>Total estimado: {ars(costs.total)}{costs.personas && costs.personas > 1 ? ` por persona · ${ars(costs.total * costs.personas)} el grupo (${costs.personas})` : ''}</span>}
         {plan.jerrycan_l > 0 && <span>Bidón: {plan.jerrycan_l} L</span>}
       </div>
 

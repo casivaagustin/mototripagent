@@ -12,7 +12,8 @@ OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
 LLM_MODEL = (os.getenv("LLM_MODEL") or "openai/gpt-4.1-mini")
 OVERPASS_URL = os.getenv("OVERPASS_URL") or "https://overpass-api.de/api/interpreter"  # mirror: https://overpass.private.coffee/api/interpreter
 CACHE_MODE = (os.getenv("CACHE_MODE") or "cached")  # live | cached | offline (ADR-0009)
-CACHE_DIR = Path(os.getenv("CACHE_DIR", Path(__file__).resolve().parents[2] / "evals" / "cache"))
+# caché de desarrollo; la evaluación usa evals/cache, versionada (ADR-0009)
+CACHE_DIR = Path(os.getenv("CACHE_DIR") or Path(__file__).resolve().parents[2] / ".cache")
 MAX_TOOL_CALLS = int(os.getenv("MAX_TOOL_CALLS", "25"))
 
 # ponytail: alojamiento por tabla fija; nafta solo como fallback (el precio real sale de Energía, ADR-0021)
@@ -22,3 +23,11 @@ LODGING_ARS = {
     "hostel": float(os.getenv("LODGING_HOSTEL_ARS", "30000")),
     "hotel": float(os.getenv("LODGING_HOTEL_ARS", "70000")),
 }
+
+
+def today():
+    """Fecha "de hoy". La evaluación la fija (EVAL_TODAY) para que el clima de la caché sea reproducible."""
+    import datetime as dt
+
+    v = os.getenv("EVAL_TODAY")
+    return dt.date.fromisoformat(v) if v else dt.date.today()

@@ -1,6 +1,6 @@
 # F-10 · Carga de puntos y tramos durante el viaje
 
-**Estado:** 📝 Borrador · **Prioridad:** Alta (fundamental) · **Casos de uso:** UC-10 · **Requisito TFI:** memoria (3) · **Decisión:** [ADR-0015](../decisiones/0015-modelo-de-datos-de-la-comunidad.md)
+**Estado:** ✔️ Implementada · **Prioridad:** Alta (fundamental) · **Casos de uso:** UC-10 · **Requisito TFI:** memoria (3) · **Decisión:** [ADR-0015](../decisiones/0015-modelo-de-datos-de-la-comunidad.md)
 
 ## Objetivo
 

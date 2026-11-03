@@ -1,6 +1,6 @@
 # F-03 · Planificación de viaje conversacional
 
-**Estado:** 📝 Borrador · **Casos de uso:** UC-03, UC-08 · **Requisitos TFI:** capacidad agéntica (1), skill (2), integración externa (5)
+**Estado:** ✔️ Implementada · **Casos de uso:** UC-03, UC-08 · **Requisitos TFI:** capacidad agéntica (1), skill (2), integración externa (5)
 
 ## Objetivo
 

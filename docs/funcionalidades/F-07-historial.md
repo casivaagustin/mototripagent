@@ -1,6 +1,6 @@
 # F-07 · Historial de viajes
 
-**Estado:** 📝 Borrador · **Casos de uso:** UC-07, UC-08
+**Estado:** ✔️ Implementada · **Casos de uso:** UC-07, UC-08
 
 ## Objetivo
 

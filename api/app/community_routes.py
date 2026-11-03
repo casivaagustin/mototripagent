@@ -101,7 +101,7 @@ def community_map(bbox: str, categories: str | None = Query(None), user: User = 
         shp = to_shape(p.geom)
         states = sorted((r for r in rs if r.kind == "estado"), key=lambda r: r.observed_at, reverse=True)
         out.append({"kind": "lugar", "id": p.id, "category": p.category, "name": p.name, "lat": shp.y, "lon": shp.x,
-                    "attrs": p.attrs, "confidence": cm.confidence(exist, now), "author": aliases.get(p.created_by),
+                    "attrs": p.attrs, "confidence": cm.confidence(exist, now), "reports": len(exist), "author": aliases.get(p.created_by),
                     "last_report": max(o for _, o in exist), "state": states[0].state.get("estado") if states else None})
     for h in db.scalars(select(Hazard).where(func.ST_Intersects(Hazard.geom, env), cm._active(Hazard.expires_at))):
         if ok(h.category):

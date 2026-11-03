@@ -46,7 +46,7 @@ class Bike(BaseModel):
 
 
 class Alert(BaseModel):
-    type: Literal["nafta", "clima", "noche", "ripio", "sin_datos"]
+    type: Literal["nafta", "clima", "noche", "ripio", "peligro", "sin_datos"]
     severity: Literal["info", "warning", "critical"]
     stage_index: int | None = None
     explanation: str

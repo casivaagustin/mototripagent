@@ -2,6 +2,7 @@
 
 import datetime as dt
 
+from app import config
 from app.clients.cache import fetch
 
 URL = "https://api.open-meteo.com/v1/forecast"
@@ -11,7 +12,7 @@ FORECAST_DAYS = 16
 
 def forecast(lat: float, lon: float, day: dt.date, today: dt.date | None = None) -> dict | None:
     """Clima del día en el punto, o None si está fuera del horizonte del pronóstico."""
-    today = today or dt.date.today()
+    today = today or config.today()
     if not (today <= day < today + dt.timedelta(days=FORECAST_DAYS)):
         return None
     body = fetch("GET", URL, params={

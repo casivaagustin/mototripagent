@@ -1,6 +1,6 @@
 # F-11 · Replanificación durante el viaje
 
-**Estado:** 📝 Borrador · **Casos de uso:** UC-09 · **Requisitos TFI:** estado y memoria (3), HITL (4)
+**Estado:** ✔️ Implementada · **Casos de uso:** UC-09 · **Requisitos TFI:** estado y memoria (3), HITL (4)
 
 ## Objetivo
 

@@ -1,6 +1,6 @@
 # F-01 · Registro y login internos
 
-**Estado:** 📝 Borrador · **Casos de uso:** UC-01 · **Decisión:** [ADR-0008](../decisiones/0008-auth-interna.md)
+**Estado:** ✔️ Implementada · **Casos de uso:** UC-01 · **Decisión:** [ADR-0008](../decisiones/0008-auth-interna.md)
 
 ## Objetivo
 

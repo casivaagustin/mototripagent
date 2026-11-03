@@ -191,6 +191,7 @@ def get_route(places: list[str], state: State, call_id: CallId) -> Command:
         "horas_manejo": round(r["total_hours"], 1),
         "ripio_total_km": round(sum(g["km"] for g in gravel), 1),
         "tramos_ripio": gravel[:20],
+        **({"superficie_sin_verificar_km": [(round(a), round(b)) for a, b in r.get("surface_unverified", [])]} if r.get("surface_unverified") else {}),
         "ripio_reportado_por_la_comunidad": [{"desde_km": s["from_km"], "hasta_km": s["to_km"], "estado": s["attrs"].get("estado"), "fecha": s["observado"]} for s in reported],
     }
     return _reply(call_id, summary, route=r, pois=None, draft=None)
@@ -328,7 +329,7 @@ class StageInput(BaseModel):
 
 
 class AlertInput(BaseModel):
-    type: Literal["nafta", "clima", "noche", "ripio", "sin_datos"]
+    type: Literal["nafta", "clima", "noche", "ripio", "peligro", "sin_datos"]
     severity: Literal["info", "warning", "critical"]
     stage_index: int | None = None
     explanation: str

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import Logbook from '@/components/Logbook'
 import Members from '@/components/Members'
+import Versions from '@/components/Versions'
 import PlanView from '@/components/PlanView'
 import RouteMap from '@/components/RouteMap'
 import { Badge } from '@/components/ui/badge'
@@ -168,6 +169,7 @@ export default function TripPage() {
           </Card>
         )}
         {(t.status === 'en_curso' || t.status === 'realizado') && <Logbook trip={t} />}
+        <Versions tripId={t.id} current={t.current_plan_version} />
         {me.data && <Members trip={t} me={me.data} />}
       </div>
     </main>

@@ -1,6 +1,6 @@
 # F-09 · Tips de la comunidad con búsqueda semántica (RAG)
 
-**Estado:** 📝 Borrador · **Casos de uso:** UC-03, UC-06 · **Decisión:** [ADR-0012](../decisiones/0012-embeddings-para-tips.md)
+**Estado:** ✔️ Implementada · **Casos de uso:** UC-03, UC-06 · **Decisión:** [ADR-0012](../decisiones/0012-embeddings-para-tips.md)
 
 ## Objetivo
 

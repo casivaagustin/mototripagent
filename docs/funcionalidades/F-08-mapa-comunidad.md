@@ -1,6 +1,6 @@
 # F-08 · Mapa de reportes de la comunidad
 
-**Estado:** 📝 Borrador · **Casos de uso:** UC-11
+**Estado:** ✔️ Implementada · **Casos de uso:** UC-11
 
 ## Objetivo
 

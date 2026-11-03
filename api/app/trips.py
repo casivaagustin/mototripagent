@@ -200,7 +200,12 @@ def stream_agent(request: Request, trip_id: int, user_id: int, graph_input, mode
 @router.get("/trips")
 def list_trips(user: User = Depends(auth.current_user), db: Session = Depends(get_db)):
     trips = db.scalars(select(Trip).join(TripMember).where(TripMember.user_id == user.id).order_by(Trip.id.desc()))
-    return [{k: v for k, v in trip_out(db, t).items() if k != "plan"} for t in trips]
+    out = []
+    for t in trips:
+        d = trip_out(db, t)
+        d["total_km"] = d["plan"]["plan"]["total_km"] if d["plan"] else None
+        out.append({k: v for k, v in d.items() if k != "plan"})
+    return out
 
 
 @router.post("/trips", status_code=201)
@@ -373,7 +378,7 @@ def post_live(trip_id: int, data: LiveIn, request: Request, user: User = Depends
         raise HTTPException(409, "la replanificación es con el viaje en curso: tocá \"Arranco el viaje\"")
     ctx = trip_context(db, trip, user)
     ctx["progress"] = progress_events(db, trip.id)
-    ctx["today"] = dt.date.today().isoformat()
+    ctx["today"] = config.today().isoformat()
     text = data.text
     if data.lat is not None and data.lon is not None:
         ctx["position"] = {"lat": data.lat, "lon": data.lon}
@@ -443,4 +448,7 @@ def shared_trip(token: str, db: Session = Depends(get_db)):
     if not share:
         raise HTTPException(404, "link no encontrado")
     trip = db.get(Trip, share.trip_id)
-    return {k: trip_out(db, trip)[k] for k in ("title", "status", "origin", "destination", "start_date", "days", "plan")}
+    out = {k: trip_out(db, trip)[k] for k in ("title", "status", "origin", "destination", "start_date", "days", "plan")}
+    if out["plan"]:  # F-13: sin conversación, costos ni datos personales
+        out["plan"] = {"plan": out["plan"]["plan"], "geometry": out["plan"].get("geometry")}
+    return out

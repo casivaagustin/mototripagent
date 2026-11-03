@@ -36,13 +36,16 @@ def route(points: list[tuple[float, float]]) -> dict:
         "cum_km": cum,
         "total_km": total_km,
         "total_hours": best["duration"] / 3600,
-        "gravel": _unpaved(coords, cum, breaks),
+        "gravel": _unpaved(coords, cum, breaks, unverified := []),
+        "surface_unverified": unverified,
     }
 
 
-def _unpaved(coords, cum, breaks=frozenset()) -> list[tuple[float, float]]:
-    """Tramos sin pavimentar [(desde_km, hasta_km)], vía trace_attributes por pedazos (cortando también en `breaks`)."""
+def _unpaved(coords, cum, breaks=frozenset(), unverified: list | None = None) -> list[tuple[float, float]]:
+    """Tramos sin pavimentar [(desde_km, hasta_km)], vía trace_attributes por pedazos (cortando también en `breaks`).
+    Los pedazos que Valhalla no pudo resolver se agregan a `unverified`."""
     gravel: list[tuple[float, float]] = []
+    unverified = unverified if unverified is not None else []
     bounds, start = [], 0
     for i, k in enumerate(cum):
         if i > start and (k - cum[start] >= TRACE_CHUNK_KM or i in breaks or i == len(cum) - 1):
@@ -50,11 +53,15 @@ def _unpaved(coords, cum, breaks=frozenset()) -> list[tuple[float, float]]:
             start = i
     for start, end in bounds:
         chunk = coords[start : end + 1]
-        body = fetch("POST", f"{VALHALLA}/trace_attributes", min_interval_s=1.1, timeout=120, json_body={
-            "shape": [{"lon": lon, "lat": lat} for lon, lat in chunk],
-            "shape_match": "edge_walk", "costing": "motorcycle",
-            "filters": {"attributes": ["edge.unpaved", "edge.begin_shape_index", "edge.end_shape_index"], "action": "include"},
-        })
+        try:
+            body = fetch("POST", f"{VALHALLA}/trace_attributes", min_interval_s=1.1, timeout=120, json_body={
+                "shape": [{"lon": lon, "lat": lat} for lon, lat in chunk],
+                "shape_match": "walk_or_snap", "costing": "motorcycle",
+                "filters": {"attributes": ["edge.unpaved", "edge.begin_shape_index", "edge.end_shape_index"], "action": "include"},
+            })
+        except ExternalAPIError:  # la superficie de ese pedazo queda sin verificar; la ruta sigue
+            unverified.append((cum[start], cum[end]))
+            continue
         for e in body.get("edges", []):
             if not e.get("unpaved"):
                 continue

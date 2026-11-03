@@ -1,6 +1,6 @@
 # F-13 · Compartir un viaje por link
 
-**Estado:** 📝 Borrador · **Casos de uso:** UC-13
+**Estado:** ✔️ Implementada · **Casos de uso:** UC-13
 
 ## Objetivo
 

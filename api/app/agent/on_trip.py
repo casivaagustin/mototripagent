@@ -5,6 +5,7 @@ import datetime as dt
 from langchain_core.tools import tool
 from langgraph.types import Command
 
+from app import config
 from app.agent.logbook import get_trip
 from app.agent.tools import PLANNING_TOOLS, CallId, State, ToolError, _reply, safe
 from app.geo import cumulative_km, near_route
@@ -26,7 +27,7 @@ def get_trip_progress(state: State, call_id: CallId) -> Command:
         coords = [(lon, lat) for lat, lon in plan["geometry"]]
         hits = near_route(coords, cumulative_km(coords, plan["plan"]["total_km"]), [(t["position"]["lon"], t["position"]["lat"])], 50)
         position_km = hits[0][1] if hits else None
-    today = dt.date.fromisoformat(t["today"]) if t.get("today") else dt.date.today()
+    today = dt.date.fromisoformat(t["today"]) if t.get("today") else config.today()
     p = calc.trip_progress(stages, t.get("progress") or [], position_km, today)
     if t.get("position") and position_km is None:
         p["aviso"] = "la ubicación está a más de 50 km de la ruta planificada"

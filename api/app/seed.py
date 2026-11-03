@@ -42,15 +42,21 @@ SEED = [
 SEGMENT = ("ripio", (-49.5504, -69.6840), (-49.5878, -71.4022), 7, {"estado": "suelto"})  # RP288, km 2436 → 2567
 
 
+def seed_user(db, alias: str) -> User:
+    """Usuario de la comunidad sin login (get-or-create: el seed se puede correr de nuevo)."""
+    email = f"{alias.lower()}@seed.mototripagent.local"
+    u = db.scalar(select(User).where(User.email == email))
+    if not u:
+        u = User(email=email, alias=alias, password_hash="!")
+        db.add(u)
+        db.flush()
+    return u
+
+
 def seed_community(db):
     if db.scalar(select(func.count()).select_from(Place)):
         return
-    riders = []
-    for alias in ("Ruta40Rider", "LaPatagonica", "MotoViajero"):
-        u = User(email=f"{alias.lower()}@seed.mototripagent.local", alias=alias, password_hash="!")  # sin login
-        db.add(u)
-        riders.append(u)
-    db.flush()
+    riders = [seed_user(db, alias) for alias in ("Ruta40Rider", "LaPatagonica", "MotoViajero")]
     now = dt.datetime.now(dt.UTC)
     for category, lat, lon, days, extra in SEED:
         at = now - dt.timedelta(days=days)

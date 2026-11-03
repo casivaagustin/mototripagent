@@ -1,6 +1,6 @@
 # 05 · Arquitectura
 
-_Estado: 📝 Borrador · Decisiones en [decisiones/](decisiones/README.md)_
+_Estado: ✅ Implementada (v1, 2026-11-03) · Decisiones en [decisiones/](decisiones/README.md)_
 
 ## Vista general
 
@@ -44,7 +44,7 @@ _Estado: 📝 Borrador · Decisiones en [decisiones/](decisiones/README.md)_
 | Frontend | React + Vite + TypeScript, `react-leaflet`, TanStack Query, **shadcn/ui** (Tailwind), cliente TS generado del OpenAPI. Pantalla "En viaje" mobile-first con cola local de cargas (IndexedDB) que sincroniza al recuperar señal | [0006](decisiones/0006-react-spa-y-api-fastapi.md), [0013](decisiones/0013-shadcn-ui.md) |
 | Backend | Python, FastAPI, Pydantic, SQLAlchemy 2 + Alembic | [0006](decisiones/0006-react-spa-y-api-fastapi.md) |
 | Base de datos | PostgreSQL + PostGIS + pgvector | [0007](decisiones/0007-postgresql-postgis.md) |
-| Embeddings (tips) | `sentence-transformers` multilingüe, local en el contenedor de la API | [0012](decisiones/0012-embeddings-para-tips.md) |
+| Embeddings (tips) | `paraphrase-multilingual-MiniLM-L12-v2` vía **fastembed** (ONNX), local en el contenedor de la API | [0012](decisiones/0012-embeddings-para-tips.md) |
 | Auth | Interna: argon2 (`pwdlib`) + JWT en cookie `httpOnly` (`PyJWT`) | [0008](decisiones/0008-auth-interna.md) |
 | LLM | OpenRouter (SDK de `openai` con otra `base_url`), modelo por variable de entorno | [0003](decisiones/0003-llm-via-openrouter.md) |
 | Agente | **LangGraph**: grafo del agente, `interrupt` para el HITL, checkpointer de Postgres (`langgraph-checkpoint-postgres`) | [0014](decisiones/0014-langgraph.md) |
@@ -58,8 +58,8 @@ Un único agente ([ADR-0002](decisiones/0002-agente-unico.md)) con tres **modos*
 | Modo | Cuándo | Skill | Tools habilitadas |
 |---|---|---|---|
 | `planning` | Viaje en borrador (individual o en grupo) | `planificacion_moto` | Todas las de planificación + `propose_plan` |
-| `on_trip` | Viaje en curso: replanificación (las cargas de F-10 no pasan por el agente) | `planificacion_moto` + `bitacora` | Las de planificación + `get_trip`, `get_trip_progress`, `draft_observation`, `draft_tip`, `propose_entries`, `propose_plan` |
-| `logbook` | Bitácora: entrada del día o relato completo | `bitacora` | `get_trip`, `get_community_knowledge`, `search_tips`, `draft_observation`, `draft_tip`, `propose_entries` |
+| `on_trip` | Viaje en curso: replanificación (las cargas de F-10 no pasan por el agente) | `planificacion_moto` + `replanificacion` | Las de planificación + `get_trip`, `get_trip_progress` (`build_plan` con `keep_stages`) |
+| `logbook` | Bitácora: entrada del día o relato completo | `bitacora` | `get_trip`, `get_community_knowledge`, `search_tips`, `draft_observation`, `draft_tip`, `draft_fuel_log`, `propose_entries` |
 
 **Contexto de usuario:** el backend inyecta `user_id` y `trip_id` en cada tool. El LLM nunca los elige ([F-01](funcionalidades/F-01-auth.md)).
 
@@ -70,6 +70,7 @@ Un único agente ([ADR-0002](decisiones/0002-agente-unico.md)) con tres **modos*
 Archivos Markdown en `app/skills/`, cargados en el prompt de sistema según el modo.
 
 - **`planificacion_moto`**: reglas de motero (margen de autonomía, no rodar de noche, pausas cada 2 h), umbrales de clima (viento cruzado, ráfagas, lluvia, frío), criterios para cortar etapas, cuándo preguntar en vez de decidir, formato de las alertas, ejemplos de buenas decisiones.
+- **`replanificacion`**: en viaje, determinar la etapa (y preguntar ante señales contradictorias), conservar las etapas hechas y replanificar solo lo que falta.
 - **`bitacora`**: qué preguntar según el plan y la modalidad (día o relato completo), cómo distinguir un hecho (observación) de un consejo (tip), qué no registrar (opiniones sin contenido útil), ejemplos.
 - Para viajes en grupo, `planificacion_moto` incluye las reglas de "restricción más estricta" de [F-12](funcionalidades/F-12-viajes-en-grupo.md).
 
@@ -180,40 +181,43 @@ traces          id, trip_id, run_id, model, steps, tokens_in, tokens_out,
 | `GET /community/nearby?lat=&lon=&category=` | Puntos cercanos de la misma categoría (para "¿es este?" antes de duplicar) |
 | `POST /trips/{id}/live/messages` → SSE | Pedido de replanificación en viaje (`{text, lat?, lon?}`) |
 | `POST /trips/{id}/entries/decision` | HITL de observaciones y tips: confirmar / corregir / descartar cada uno |
-| `GET /community/map?bbox=&categories=` · `/community/tips?bbox=` | Mapa de la comunidad: lugares, estados, tramos y tips |
+| `GET /community/map?bbox=&categories=` | Mapa de la comunidad: lugares, estados, peligros, tramos y notas vigentes |
+| `GET /community/tips?q=` | Búsqueda semántica de tips (F-09) |
+| `GET /trips/{id}/logbook` | Entradas, chat y borradores pendientes de la bitácora |
+| `PUT /trips/{id}/me/bike` | Moto con la que va cada miembro (F-12) |
+| `GET /trips/{id}/traces` | Trazas de las corridas del agente (modelo, tools, tokens, latencia) |
 
-## Estructura del repo (propuesta)
+## Estructura del repo
 
 ```
 mototripagent/
-├── README.md · .env.example · docker-compose.yml
+├── README.md · .env.example · docker-compose.yml · CLAUDE.md
 ├── docs/                      # este directorio
+├── db/                        # imagen de Postgres con PostGIS + pgvector
 ├── api/
-│   ├── pyproject.toml · Dockerfile · alembic/
-│   └── app/
-│       ├── main.py            # FastAPI
-│       ├── auth.py
-│       ├── routes/            # me, bikes, trips, captures, logbook, live, members, shares, community
-│       ├── agent/             # grafo LangGraph, prompts, nodos de HITL
-│       ├── skills/            # planificacion_moto.md, bitacora.md
-│       ├── tools/             # external.py, calc.py, knowledge.py
-│       ├── clients/           # routing (OSRM/Valhalla/Nominatim), overpass, openmeteo (con caché)
-│       ├── embeddings.py      # modelo de embeddings para tips
-│       ├── email/             # envío SMTP + plantillas de correo
-│       ├── models.py          # Pydantic
-│       └── db.py              # SQLAlchemy
+│   ├── pyproject.toml · uv.lock · Dockerfile · alembic/
+│   ├── app/
+│   │   ├── main.py            # FastAPI: auth, perfil, motos, lifespan (grafos por modo)
+│   │   ├── trips.py           # viajes, chat SSE, HITL, versiones, bitácora, en viaje, links
+│   │   ├── groups.py          # invitaciones y viajes en grupo (F-12)
+│   │   ├── community.py       # catálogo, cargas, confianza, conocimiento sobre la ruta
+│   │   ├── community_routes.py# sincronización de cargas, "¿es este?", mapa, tips
+│   │   ├── agent/             # graph.py (grafo + HITL), tools.py, logbook.py, on_trip.py
+│   │   ├── skills/            # planificacion_moto.md, replanificacion.md, bitacora.md
+│   │   ├── tools/calc.py      # cálculo determinístico (etapas, nafta, costos, validador, progreso, grupo)
+│   │   ├── clients/           # routing (OSRM/Valhalla/Nominatim), energia, overpass, openmeteo, caché
+│   │   ├── tips.py · embeddings.py   # RAG de tips (F-09)
+│   │   ├── email.py · auth.py · seed.py · geo.py · models.py · db.py · config.py
+│   ├── scripts/plan.py        # planificar desde la terminal
 │   └── tests/
-├── web/                       # React
-│   ├── package.json · Dockerfile · nginx.conf
-│   └── src/
-├── evals/
-│   ├── dataset/               # viajes con trampas
-│   ├── cache/                 # respuestas de APIs congeladas
-│   ├── run.py
-│   └── results/
-└── seed/                      # usuarios de demo, viajes, observaciones y tips iniciales
+├── web/                       # React (Vite + TS + shadcn/ui), nginx
+└── evals/
+    ├── dataset/               # cases.json (casos con trampas), rag_golden.json, fixtures/
+    ├── cache/                 # respuestas de APIs congeladas (versionadas)
+    ├── run.py                 # runner con usuario simulado
+    └── results/
 ```
 
 ## Preguntas abiertas
 
-- ❓ ¿El plan se guarda como `jsonb` (una fila por versión en `plan_versions`) o normalizado en una tabla `stages`? (propuesto: `jsonb`; cada versión es un documento que se lee entero y no se modifica)
+- ✅ El plan se guarda como `jsonb` (una fila por versión en `plan_versions`): cada versión es un documento que se lee entero y no se modifica.

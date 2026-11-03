@@ -1,6 +1,6 @@
 # F-04 · Revisión y aprobación del plan (HITL)
 
-**Estado:** 📝 Borrador · **Casos de uso:** UC-04, UC-08 · **Requisitos TFI:** HITL (4), estado (3)
+**Estado:** ✔️ Implementada · **Casos de uso:** UC-04, UC-08 · **Requisitos TFI:** HITL (4), estado (3)
 
 ## Objetivo
 

@@ -72,7 +72,7 @@ def _close_orphan_tool_calls(messages) -> list:
 
 
 def _system(state, skill: str | list[str]) -> SystemMessage:
-    ctx = {"hoy": dt.date.today().isoformat(), "perfil": state.get("profile"), "moto": state.get("bike")}
+    ctx = {"hoy": config.today().isoformat(), "perfil": state.get("profile"), "moto": state.get("bike")}
     if state.get("trip"):
         ctx["viaje"] = {k: v for k, v in state["trip"].items() if k in ("id", "status", "stage_index", "position")}
     text = "\n\n".join((SKILLS / f"{s}.md").read_text() for s in ([skill] if isinstance(skill, str) else skill))
