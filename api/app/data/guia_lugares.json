@@ -1,0 +1,4456 @@
+[
+ {
+  "name": "Paleta del Pintor (Maimará)",
+  "category": "turistico",
+  "province": "Jujuy",
+  "lat": -23.62958,
+  "lon": -65.40461,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Quebrada De Humahuaca"
+  }
+ },
+ {
+  "name": "Mirador · Quebrada De Humahuaca",
+  "category": "turistico",
+  "province": "Jujuy",
+  "lat": -23.44768,
+  "lon": -65.35129,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Quebrada De Humahuaca"
+  }
+ },
+ {
+  "name": "Mirador del Hornocal (desvío por la RP 73)",
+  "category": "turistico",
+  "province": "Jujuy",
+  "lat": -23.20182,
+  "lon": -65.1881,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Quebrada De Humahuaca"
+  }
+ },
+ {
+  "name": "Mirador Valle de Lipán",
+  "category": "turistico",
+  "province": "Jujuy",
+  "lat": -23.66894,
+  "lon": -65.57569,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Cuesta De Lipán Y Salinas Grandes"
+  }
+ },
+ {
+  "name": "Abra de Potrerillos (4.170 m)",
+  "category": "turistico",
+  "province": "Jujuy",
+  "lat": -23.69915,
+  "lon": -65.65955,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Cuesta De Lipán Y Salinas Grandes"
+  }
+ },
+ {
+  "name": "Abra Piedra del Molino",
+  "category": "turistico",
+  "province": "Salta",
+  "lat": -25.18053,
+  "lon": -65.85806,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Cuesta Del Obispo Y Recta Del Tin Tin"
+  }
+ },
+ {
+  "name": "Recta del Tin Tin",
+  "category": "turistico",
+  "province": "Salta",
+  "lat": -25.22644,
+  "lon": -65.96549,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Cuesta Del Obispo Y Recta Del Tin Tin"
+  }
+ },
+ {
+  "name": "Garganta del Diablo",
+  "category": "turistico",
+  "province": "Salta",
+  "lat": -25.84863,
+  "lon": -65.69941,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Quebrada De Las Conchas"
+  }
+ },
+ {
+  "name": "El Anfiteatro",
+  "category": "turistico",
+  "province": "Salta",
+  "lat": -25.85429,
+  "lon": -65.703,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Quebrada De Las Conchas"
+  }
+ },
+ {
+  "name": "El Obelisco",
+  "category": "turistico",
+  "province": "Salta",
+  "lat": -26.006,
+  "lon": -65.78733,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Quebrada De Las Conchas"
+  }
+ },
+ {
+  "name": "Los Castillos",
+  "category": "turistico",
+  "province": "Salta",
+  "lat": -26.00451,
+  "lon": -65.80835,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Quebrada De Las Conchas"
+  }
+ },
+ {
+  "name": "Angastaco (pueblo)",
+  "category": "turistico",
+  "province": "Salta",
+  "lat": -25.69085,
+  "lon": -66.16709,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Ruta 40 Y Quebrada De Las Flechas"
+  }
+ },
+ {
+  "name": "Quebrada de las Flechas",
+  "category": "turistico",
+  "province": "Salta",
+  "lat": -25.70208,
+  "lon": -66.14483,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Ruta 40 Y Quebrada De Las Flechas"
+  }
+ },
+ {
+  "name": "Dique La Angostura",
+  "category": "turistico",
+  "province": "Tucumán",
+  "lat": -26.93057,
+  "lon": -65.68413,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Tafí Del Valle Y Abra Del Infiernillo"
+  }
+ },
+ {
+  "name": "Parque de los Menhires (El Mollar)",
+  "category": "turistico",
+  "province": "Tucumán",
+  "lat": -26.94019,
+  "lon": -65.71081,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Tafí Del Valle Y Abra Del Infiernillo"
+  }
+ },
+ {
+  "name": "Abra del Infiernillo (3.042 m)",
+  "category": "turistico",
+  "province": "Tucumán",
+  "lat": -26.74034,
+  "lon": -65.77602,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Tafí Del Valle Y Abra Del Infiernillo"
+  }
+ },
+ {
+  "name": "El Portezuelo (pie de la cuesta)",
+  "category": "turistico",
+  "province": "Catamarca",
+  "lat": -28.46799,
+  "lon": -65.6343,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Cuesta Del Portezuelo"
+  }
+ },
+ {
+  "name": "Mirador de la Cuesta del Portezuelo",
+  "category": "turistico",
+  "province": "Catamarca",
+  "lat": -28.47584,
+  "lon": -65.6189,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Cuesta Del Portezuelo"
+  }
+ },
+ {
+  "name": "Cortaderas (valle de Chaschuil)",
+  "category": "turistico",
+  "province": "Catamarca",
+  "lat": -27.56189,
+  "lon": -68.14546,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Ruta De Los Seismiles"
+  }
+ },
+ {
+  "name": "Paso de San Francisco (4.726 m)",
+  "category": "turistico",
+  "province": "Catamarca",
+  "lat": -26.87367,
+  "lon": -68.29911,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Ruta De Los Seismiles"
+  }
+ },
+ {
+  "name": "Mirador Cuesta de Miranda",
+  "category": "turistico",
+  "province": "La Rioja",
+  "lat": -29.33995,
+  "lon": -67.7661,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Cuesta De Miranda"
+  }
+ },
+ {
+  "name": "Monumento Natural Cerro Alcázar",
+  "category": "turistico",
+  "province": "San Juan",
+  "lat": -31.47678,
+  "lon": -69.39559,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "De Calingasta A Barreal"
+  }
+ },
+ {
+  "name": "Puente del Inca",
+  "category": "turistico",
+  "province": "Mendoza",
+  "lat": -32.8265,
+  "lon": -69.9112,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Alta Montaña: Aconcagua Y Puente Del Inca"
+  }
+ },
+ {
+  "name": "Mirador del Aconcagua",
+  "category": "turistico",
+  "province": "Mendoza",
+  "lat": -32.82274,
+  "lon": -69.94045,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Alta Montaña: Aconcagua Y Puente Del Inca"
+  }
+ },
+ {
+  "name": "Mirador · Alta Montaña: Aconcagua Y Puente Del Inca",
+  "category": "turistico",
+  "province": "Mendoza",
+  "lat": -32.80534,
+  "lon": -69.94116,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Alta Montaña: Aconcagua Y Puente Del Inca"
+  }
+ },
+ {
+  "name": "Mirador Caracoles de Villavicencio",
+  "category": "turistico",
+  "province": "Mendoza",
+  "lat": -32.53247,
+  "lon": -69.02298,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Caracoles De Villavicencio"
+  }
+ },
+ {
+  "name": "Mirador del Balcón",
+  "category": "turistico",
+  "province": "Mendoza",
+  "lat": -32.48126,
+  "lon": -69.07376,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Caracoles De Villavicencio"
+  }
+ },
+ {
+  "name": "Mirador del Cañón del Atuel",
+  "category": "turistico",
+  "province": "Mendoza",
+  "lat": -35.02074,
+  "lon": -68.67163,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Cañón Del Atuel"
+  }
+ },
+ {
+  "name": "Mirador del Submarino (Valle Grande)",
+  "category": "turistico",
+  "province": "Mendoza",
+  "lat": -34.85272,
+  "lon": -68.50619,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Cañón Del Atuel"
+  }
+ },
+ {
+  "name": "Mirador de la Amistad",
+  "category": "turistico",
+  "province": "San Luis",
+  "lat": -32.34938,
+  "lon": -64.96528,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Camino Al Filo (Merlo)"
+  }
+ },
+ {
+  "name": "Mirador del Sol",
+  "category": "turistico",
+  "province": "San Luis",
+  "lat": -32.3624,
+  "lon": -64.94985,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Camino Al Filo (Merlo)"
+  }
+ },
+ {
+  "name": "Parador La Pampilla",
+  "category": "turistico",
+  "province": "Córdoba",
+  "lat": -31.59813,
+  "lon": -64.71373,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Camino De Las Altas Cumbres"
+  }
+ },
+ {
+  "name": "Parador El Cuadrado",
+  "category": "turistico",
+  "province": "Córdoba",
+  "lat": -31.12135,
+  "lon": -64.33313,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Camino Del Cuadrado"
+  }
+ },
+ {
+  "name": "Mirador Camino Valle Hermoso",
+  "category": "turistico",
+  "province": "Córdoba",
+  "lat": -31.08629,
+  "lon": -64.46609,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Camino Del Cuadrado"
+  }
+ },
+ {
+  "name": "Ernesto Tornquist)",
+  "category": "turistico",
+  "province": "Buenos Aires",
+  "lat": -38.07081,
+  "lon": -62.02145,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Sierra De La Ventana"
+  }
+ },
+ {
+  "name": "Abra de la Ventana",
+  "category": "turistico",
+  "province": "Buenos Aires",
+  "lat": -38.07247,
+  "lon": -61.99031,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Sierra De La Ventana"
+  }
+ },
+ {
+  "name": "Mirador sobre el río (Diamante)",
+  "category": "turistico",
+  "province": "Entre Ríos",
+  "lat": -32.06086,
+  "lon": -60.64446,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Costa Del Paraná: Diamante Y Victoria"
+  }
+ },
+ {
+  "name": "Mirador · Costa Del Paraná: Diamante Y Victoria",
+  "category": "turistico",
+  "province": "Entre Ríos",
+  "lat": -32.12147,
+  "lon": -60.63367,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Costa Del Paraná: Diamante Y Victoria"
+  }
+ },
+ {
+  "name": "Mirador · Hacia Los Saltos Del Moconá",
+  "category": "turistico",
+  "province": "Misiones",
+  "lat": -27.14309,
+  "lon": -53.88675,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Hacia Los Saltos Del Moconá"
+  }
+ },
+ {
+  "name": "Mirador de la Laguna Iberá",
+  "category": "turistico",
+  "province": "Corrientes",
+  "lat": -28.52919,
+  "lon": -57.15762,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Camino A Los Esteros Del Iberá"
+  }
+ },
+ {
+  "name": "Mirador de El Vertedero",
+  "category": "turistico",
+  "province": "Formosa",
+  "lat": -24.35217,
+  "lon": -60.30098,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Bañado La Estrella"
+  }
+ },
+ {
+  "name": "Mirador Lago Falkner",
+  "category": "turistico",
+  "province": "Neuquén",
+  "lat": -40.44278,
+  "lon": -71.53917,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Ruta De Los Siete Lagos"
+  }
+ },
+ {
+  "name": "Mirador Lago Escondido",
+  "category": "turistico",
+  "province": "Neuquén",
+  "lat": -40.45962,
+  "lon": -71.57935,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Ruta De Los Siete Lagos"
+  }
+ },
+ {
+  "name": "Mirador Lago Correntoso",
+  "category": "turistico",
+  "province": "Neuquén",
+  "lat": -40.60625,
+  "lon": -71.70815,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Ruta De Los Siete Lagos"
+  }
+ },
+ {
+  "name": "Cerro Campanario (aerosilla)",
+  "category": "turistico",
+  "province": "Río Negro",
+  "lat": -41.07575,
+  "lon": -71.47642,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Circuito Chico"
+  }
+ },
+ {
+  "name": "Capilla San Eduardo",
+  "category": "turistico",
+  "province": "Río Negro",
+  "lat": -41.05465,
+  "lon": -71.5273,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Circuito Chico"
+  }
+ },
+ {
+  "name": "Punto Panorámico",
+  "category": "turistico",
+  "province": "Río Negro",
+  "lat": -41.07356,
+  "lon": -71.52659,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Circuito Chico"
+  }
+ },
+ {
+  "name": "Valle Encantado",
+  "category": "turistico",
+  "province": "Río Negro",
+  "lat": -40.74018,
+  "lon": -71.10314,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Valle Encantado Y El Río Limay"
+  }
+ },
+ {
+  "name": "Mirador Lago Verde",
+  "category": "turistico",
+  "province": "Chubut",
+  "lat": -42.71347,
+  "lon": -71.71929,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Parque Nacional Los Alerces"
+  }
+ },
+ {
+  "name": "Mirador Villa Lago Rivadavia",
+  "category": "turistico",
+  "province": "Chubut",
+  "lat": -42.56342,
+  "lon": -71.60999,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Parque Nacional Los Alerces"
+  }
+ },
+ {
+  "name": "Punta Norte (circuito de ripio)",
+  "category": "turistico",
+  "province": "Chubut",
+  "lat": -42.07951,
+  "lon": -63.75818,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Península Valdés"
+  }
+ },
+ {
+  "name": "Mirador Elefantes Marinos (Caleta Valdés)",
+  "category": "turistico",
+  "province": "Chubut",
+  "lat": -42.495,
+  "lon": -63.6086,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Península Valdés"
+  }
+ },
+ {
+  "name": "Mirador de los Cóndores",
+  "category": "turistico",
+  "province": "Santa Cruz",
+  "lat": -49.33952,
+  "lon": -72.88036,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "El Chaltén Y El Fitz Roy"
+  }
+ },
+ {
+  "name": "Mirador de las Águilas",
+  "category": "turistico",
+  "province": "Santa Cruz",
+  "lat": -49.35033,
+  "lon": -72.87099,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "El Chaltén Y El Fitz Roy"
+  }
+ },
+ {
+  "name": "Mirador Río de las Vueltas",
+  "category": "turistico",
+  "province": "Santa Cruz",
+  "lat": -49.31645,
+  "lon": -72.89858,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "El Chaltén Y El Fitz Roy"
+  }
+ },
+ {
+  "name": "Mirador de los Suspiros",
+  "category": "turistico",
+  "province": "Santa Cruz",
+  "lat": -50.48602,
+  "lon": -72.96619,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Camino Al Glaciar Perito Moreno"
+  }
+ },
+ {
+  "name": "Pasarelas del Perito Moreno",
+  "category": "turistico",
+  "province": "Santa Cruz",
+  "lat": -50.47192,
+  "lon": -73.03342,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Camino Al Glaciar Perito Moreno"
+  }
+ },
+ {
+  "name": "Mirador Paso Garibaldi",
+  "category": "turistico",
+  "province": "Tierra del Fuego",
+  "lat": -54.68929,
+  "lon": -67.84092,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Paso Garibaldi"
+  }
+ },
+ {
+  "name": "Mirador Lago Fagnano",
+  "category": "turistico",
+  "province": "Tierra del Fuego",
+  "lat": -54.58503,
+  "lon": -67.34308,
+  "attrs": {
+   "tipo": "mirador",
+   "tramo": "Paso Garibaldi"
+  }
+ },
+ {
+  "name": "Purmamarca",
+  "category": "turistico",
+  "province": "Jujuy",
+  "lat": -23.7447,
+  "lon": -65.4989,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Pucará de Tilcara",
+  "category": "turistico",
+  "province": "Jujuy",
+  "lat": -23.5886,
+  "lon": -65.4028,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Humahuaca",
+  "category": "turistico",
+  "province": "Jujuy",
+  "lat": -23.2056,
+  "lon": -65.3489,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Serranía de Hornocal",
+  "category": "turistico",
+  "province": "Jujuy",
+  "lat": -23.2617,
+  "lon": -65.1225,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Salinas Grandes",
+  "category": "turistico",
+  "province": "Jujuy",
+  "lat": -23.63,
+  "lon": -65.9,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Yavi",
+  "category": "turistico",
+  "province": "Jujuy",
+  "lat": -22.1311,
+  "lon": -65.4631,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Parque Nacional Calilegua",
+  "category": "turistico",
+  "province": "Jujuy",
+  "lat": -23.7622,
+  "lon": -64.8512,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Laguna de Vilama",
+  "category": "turistico",
+  "province": "Jujuy",
+  "lat": -22.5955,
+  "lon": -66.9262,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Casabindo",
+  "category": "turistico",
+  "province": "Jujuy",
+  "lat": -22.9833,
+  "lon": -66.0333,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Valle Grande",
+  "category": "turistico",
+  "province": "Jujuy",
+  "lat": -23.4761,
+  "lon": -64.9486,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Camping Los Colorados de Chabelita",
+  "category": "camping",
+  "province": "Jujuy",
+  "lat": -23.7421,
+  "lon": -65.5052,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas",
+    "proveeduría"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping El Jardín",
+  "category": "camping",
+  "province": "Jujuy",
+  "lat": -23.5766,
+  "lon": -65.399,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas",
+    "luz"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping El Rincón del Olvido",
+  "category": "camping",
+  "province": "Jujuy",
+  "lat": -23.2011,
+  "lon": -65.3394,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas",
+    "luz",
+    "proveeduría",
+    "wifi"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping Aguas Negras (Parque Nacional Calilegua)",
+  "category": "camping",
+  "province": "Jujuy",
+  "lat": -23.7622,
+  "lon": -64.8512,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "proveeduría"
+   ],
+   "administracion": "Nacional"
+  }
+ },
+ {
+  "name": "Salta la Linda",
+  "category": "turistico",
+  "province": "Salta",
+  "lat": -24.7883,
+  "lon": -65.4106,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Quebrada de las Conchas",
+  "category": "turistico",
+  "province": "Salta",
+  "lat": -25.8483,
+  "lon": -65.6982,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Cafayate",
+  "category": "turistico",
+  "province": "Salta",
+  "lat": -26.0733,
+  "lon": -65.9764,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Cachi",
+  "category": "turistico",
+  "province": "Salta",
+  "lat": -25.11989,
+  "lon": -66.16194,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Parque Nacional Los Cardones",
+  "category": "turistico",
+  "province": "Salta",
+  "lat": -25.2322,
+  "lon": -65.9548,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Viaducto La Polvorilla",
+  "category": "turistico",
+  "province": "Salta",
+  "lat": -24.2027,
+  "lon": -66.4146,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Iruya",
+  "category": "turistico",
+  "province": "Salta",
+  "lat": -22.7914,
+  "lon": -65.2163,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Cono de Arita",
+  "category": "turistico",
+  "province": "Salta",
+  "lat": -25.0181,
+  "lon": -67.7289,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Parque Nacional Baritú",
+  "category": "turistico",
+  "province": "Salta",
+  "lat": -22.5833,
+  "lon": -64.6167,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Santa Rosa de Tastil",
+  "category": "turistico",
+  "province": "Salta",
+  "lat": -24.4506,
+  "lon": -65.9522,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Camping Municipal Carlos Xamena",
+  "category": "camping",
+  "province": "Salta",
+  "lat": -24.8131,
+  "lon": -65.4192,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas",
+    "luz",
+    "wifi"
+   ],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Camping Municipal de Cachi",
+  "category": "camping",
+  "province": "Salta",
+  "lat": -25.1217,
+  "lon": -66.1676,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Camping sindical de Cafayate",
+  "category": "camping",
+  "province": "Salta",
+  "lat": -26.0805,
+  "lon": -65.977,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping Municipal de San Carlos",
+  "category": "camping",
+  "province": "Salta",
+  "lat": -25.8926,
+  "lon": -65.9278,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Camping Municipal de Molinos",
+  "category": "camping",
+  "province": "Salta",
+  "lat": -25.4379,
+  "lon": -66.2962,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Casa Histórica de la Independencia",
+  "category": "turistico",
+  "province": "Tucumán",
+  "lat": -26.8332,
+  "lon": -65.2037,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Cerro San Javier",
+  "category": "turistico",
+  "province": "Tucumán",
+  "lat": -26.7959,
+  "lon": -65.3599,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Dique El Cadillal",
+  "category": "turistico",
+  "province": "Tucumán",
+  "lat": -26.616,
+  "lon": -65.1937,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Tafí del Valle",
+  "category": "turistico",
+  "province": "Tucumán",
+  "lat": -26.8517,
+  "lon": -65.7098,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Ruinas de Quilmes",
+  "category": "turistico",
+  "province": "Tucumán",
+  "lat": -26.4648,
+  "lon": -66.0369,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Amaicha del Valle",
+  "category": "turistico",
+  "province": "Tucumán",
+  "lat": -26.59368,
+  "lon": -65.92003,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Ciudacita (Pueblo Viejo)",
+  "category": "turistico",
+  "province": "Tucumán",
+  "lat": -27.2299,
+  "lon": -65.9161,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Portal Campo de los Alisos",
+  "category": "turistico",
+  "province": "Tucumán",
+  "lat": -27.2929,
+  "lon": -65.8628,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Camping Municipal Los Sauzales",
+  "category": "camping",
+  "province": "Tucumán",
+  "lat": -26.8494,
+  "lon": -65.7151,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Complejo Los Algarrobos",
+  "category": "camping",
+  "province": "Tucumán",
+  "lat": -26.5892,
+  "lon": -65.9202,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas",
+    "luz",
+    "proveeduría",
+    "wifi"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping Automóvil Club Argentino El Cadillal",
+  "category": "camping",
+  "province": "Tucumán",
+  "lat": -26.6161,
+  "lon": -65.1936,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "luz",
+    "proveeduría"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Catedral de la Virgen del Valle",
+  "category": "turistico",
+  "province": "Catamarca",
+  "lat": -28.4689,
+  "lon": -65.7803,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Fiambalá",
+  "category": "turistico",
+  "province": "Catamarca",
+  "lat": -27.6833,
+  "lon": -67.6333,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Paso de San Francisco",
+  "category": "turistico",
+  "province": "Catamarca",
+  "lat": -26.8764,
+  "lon": -68.3014,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Nevado Ojos del Salado",
+  "category": "turistico",
+  "province": "Catamarca",
+  "lat": -27.109,
+  "lon": -68.541,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Belén",
+  "category": "turistico",
+  "province": "Catamarca",
+  "lat": -27.6496,
+  "lon": -67.02636,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Antofagasta de la Sierra",
+  "category": "turistico",
+  "province": "Catamarca",
+  "lat": -26.0667,
+  "lon": -67.4167,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Campo de Piedra Pómez",
+  "category": "turistico",
+  "province": "Catamarca",
+  "lat": -26.7023,
+  "lon": -67.674,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Caldera del Cerro Galán",
+  "category": "turistico",
+  "province": "Catamarca",
+  "lat": -25.9333,
+  "lon": -66.9167,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Reserva de Biosfera Laguna Blanca",
+  "category": "turistico",
+  "province": "Catamarca",
+  "lat": -26.6333,
+  "lon": -66.917,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Monte Pissis",
+  "category": "turistico",
+  "province": "Catamarca",
+  "lat": -27.7553,
+  "lon": -68.7992,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Camping Municipal de La Quebrada",
+  "category": "camping",
+  "province": "Catamarca",
+  "lat": -28.4637,
+  "lon": -65.8331,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "luz"
+   ],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Camping El Paraíso",
+  "category": "camping",
+  "province": "Catamarca",
+  "lat": -27.6876,
+  "lon": -67.6242,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas",
+    "luz"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping Municipal de Belén",
+  "category": "camping",
+  "province": "Catamarca",
+  "lat": -27.6718,
+  "lon": -67.0288,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Camping Municipal Saujil",
+  "category": "camping",
+  "province": "Catamarca",
+  "lat": -27.5772,
+  "lon": -67.6185,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Camping Municipal de Antofagasta de la Sierra",
+  "category": "camping",
+  "province": "Catamarca",
+  "lat": -26.0667,
+  "lon": -67.4167,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Santiago del Estero capital",
+  "category": "turistico",
+  "province": "Santiago del Estero",
+  "lat": -27.7844,
+  "lon": -64.2669,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Termas de Río Hondo",
+  "category": "turistico",
+  "province": "Santiago del Estero",
+  "lat": -27.4936,
+  "lon": -64.8606,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Embalse de Río Hondo",
+  "category": "turistico",
+  "province": "Santiago del Estero",
+  "lat": -27.5224,
+  "lon": -64.8873,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Sumampa",
+  "category": "turistico",
+  "province": "Santiago del Estero",
+  "lat": -29.38306,
+  "lon": -63.47286,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Parque Nacional Copo",
+  "category": "turistico",
+  "province": "Santiago del Estero",
+  "lat": -25.9227,
+  "lon": -61.7136,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Loreto",
+  "category": "turistico",
+  "province": "Santiago del Estero",
+  "lat": -28.30115,
+  "lon": -64.18404,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Villa Ojo de Agua",
+  "category": "turistico",
+  "province": "Santiago del Estero",
+  "lat": -29.5019,
+  "lon": -63.6925,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Bañados de Figueroa",
+  "category": "turistico",
+  "province": "Santiago del Estero",
+  "lat": -27.3667,
+  "lon": -63.6167,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Camping del Río",
+  "category": "camping",
+  "province": "Santiago del Estero",
+  "lat": -27.4936,
+  "lon": -64.8606,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": null
+  }
+ },
+ {
+  "name": "Camping Municipal 25 de Mayo",
+  "category": "camping",
+  "province": "Santiago del Estero",
+  "lat": -29.3797,
+  "lon": -63.4709,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Zona de acampe agreste del Parque Nacional Copo",
+  "category": "camping",
+  "province": "Santiago del Estero",
+  "lat": -25.9225,
+  "lon": -61.714,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "proveeduría"
+   ],
+   "administracion": "Nacional"
+  }
+ },
+ {
+  "name": "La Rioja capital",
+  "category": "turistico",
+  "province": "La Rioja",
+  "lat": -29.4131,
+  "lon": -66.8558,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Parque Nacional Talampaya",
+  "category": "turistico",
+  "province": "La Rioja",
+  "lat": -29.796,
+  "lon": -67.856,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Villa Unión",
+  "category": "turistico",
+  "province": "La Rioja",
+  "lat": -29.3178,
+  "lon": -68.2279,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Cuesta de Miranda",
+  "category": "turistico",
+  "province": "La Rioja",
+  "lat": -29.3444,
+  "lon": -67.7681,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Chilecito",
+  "category": "turistico",
+  "province": "La Rioja",
+  "lat": -29.165,
+  "lon": -67.49536,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Cable carril a La Mejicana",
+  "category": "turistico",
+  "province": "La Rioja",
+  "lat": -29.1805,
+  "lon": -67.4917,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Reserva Laguna Brava",
+  "category": "turistico",
+  "province": "La Rioja",
+  "lat": -28.302,
+  "lon": -68.8407,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Quebrada de la Troya",
+  "category": "turistico",
+  "province": "La Rioja",
+  "lat": -28.7506,
+  "lon": -68.1666,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Guandacol",
+  "category": "turistico",
+  "province": "La Rioja",
+  "lat": -29.5252,
+  "lon": -68.56276,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Parque Geológico Sanagasta",
+  "category": "turistico",
+  "province": "La Rioja",
+  "lat": -29.265,
+  "lon": -67.0433,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Camping Parque Nacional Talampaya",
+  "category": "camping",
+  "province": "La Rioja",
+  "lat": -29.796,
+  "lon": -67.856,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas",
+    "luz",
+    "proveeduría",
+    "wifi"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping Municipal Villa Unión",
+  "category": "camping",
+  "province": "La Rioja",
+  "lat": -29.3093,
+  "lon": -68.2297,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Camping Municipal El Bosquecillo",
+  "category": "camping",
+  "province": "La Rioja",
+  "lat": -29.3222,
+  "lon": -67.6029,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Camping Luz y Fuerza",
+  "category": "camping",
+  "province": "La Rioja",
+  "lat": -29.3865,
+  "lon": -66.9827,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas",
+    "luz"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping Balneario Municipal de Sanagasta",
+  "category": "camping",
+  "province": "La Rioja",
+  "lat": -29.2804,
+  "lon": -67.0087,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Cataratas del Iguazú",
+  "category": "turistico",
+  "province": "Misiones",
+  "lat": -25.6833,
+  "lon": -54.4547,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Ruinas de San Ignacio Miní",
+  "category": "turistico",
+  "province": "Misiones",
+  "lat": -27.2547,
+  "lon": -55.5316,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Salto Encantado",
+  "category": "turistico",
+  "province": "Misiones",
+  "lat": -27.0585,
+  "lon": -54.8278,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Saltos del Tabay",
+  "category": "turistico",
+  "province": "Misiones",
+  "lat": -26.9994,
+  "lon": -55.1788,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Parque Provincial Urugua-í",
+  "category": "turistico",
+  "province": "Misiones",
+  "lat": -25.8427,
+  "lon": -54.1022,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Posadas",
+  "category": "turistico",
+  "province": "Misiones",
+  "lat": -27.3667,
+  "lon": -55.8969,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Salto Arco Iris (San Vicente)",
+  "category": "turistico",
+  "province": "Misiones",
+  "lat": -26.9812,
+  "lon": -54.5045,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Salto Sak (Guaraní)",
+  "category": "turistico",
+  "province": "Misiones",
+  "lat": -27.6125,
+  "lon": -55.1848,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Parque Provincial Esmeralda",
+  "category": "turistico",
+  "province": "Misiones",
+  "lat": -26.9837,
+  "lon": -53.9061,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Camping Costa Ramón",
+  "category": "camping",
+  "province": "Misiones",
+  "lat": -25.6198,
+  "lon": -54.594,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "luz",
+    "wifi"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping Playa del Sol",
+  "category": "camping",
+  "province": "Misiones",
+  "lat": -27.266,
+  "lon": -55.5676,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping La Familia",
+  "category": "camping",
+  "province": "Misiones",
+  "lat": -27.2645,
+  "lon": -55.5347,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "luz"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping Municipal Salto Plata",
+  "category": "camping",
+  "province": "Misiones",
+  "lat": -27.261,
+  "lon": -54.2223,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Esteros del Iberá",
+  "category": "turistico",
+  "province": "Corrientes",
+  "lat": -28.106,
+  "lon": -56.9231,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Colonia Carlos Pellegrini",
+  "category": "turistico",
+  "province": "Corrientes",
+  "lat": -28.5372,
+  "lon": -57.1714,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Corrientes capital y su Costanera",
+  "category": "turistico",
+  "province": "Corrientes",
+  "lat": -27.4651,
+  "lon": -58.848,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Paso de la Patria",
+  "category": "turistico",
+  "province": "Corrientes",
+  "lat": -27.3172,
+  "lon": -58.5725,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Itatí",
+  "category": "turistico",
+  "province": "Corrientes",
+  "lat": -27.2692,
+  "lon": -58.2436,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Yapeyú",
+  "category": "turistico",
+  "province": "Corrientes",
+  "lat": -29.4697,
+  "lon": -56.8175,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Ituzaingó",
+  "category": "turistico",
+  "province": "Corrientes",
+  "lat": -27.5885,
+  "lon": -56.6901,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Concepción del Yaguareté Corá y Portal Carambola",
+  "category": "turistico",
+  "province": "Corrientes",
+  "lat": -28.393,
+  "lon": -57.8868,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Parque Nacional Mburucuyá",
+  "category": "turistico",
+  "province": "Corrientes",
+  "lat": -27.9986,
+  "lon": -58.0097,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Loreto, portal San Antonio",
+  "category": "turistico",
+  "province": "Corrientes",
+  "lat": -27.7681,
+  "lon": -57.2764,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Camping Municipal Iberá",
+  "category": "camping",
+  "province": "Corrientes",
+  "lat": -28.5376,
+  "lon": -57.1862,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Camping Camba Cuá",
+  "category": "camping",
+  "province": "Corrientes",
+  "lat": -28.5329,
+  "lon": -57.1816,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "luz"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping público del Portal Cambyretá",
+  "category": "camping",
+  "province": "Corrientes",
+  "lat": -27.8699,
+  "lon": -56.8798,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas"
+   ],
+   "administracion": null
+  }
+ },
+ {
+  "name": "Camping Municipal de Ituzaingó",
+  "category": "camping",
+  "province": "Corrientes",
+  "lat": -27.5667,
+  "lon": -56.6742,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas",
+    "luz",
+    "proveeduría"
+   ],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Resistencia",
+  "category": "turistico",
+  "province": "Chaco",
+  "lat": -27.4514,
+  "lon": -58.9867,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Isla del Cerrito",
+  "category": "turistico",
+  "province": "Chaco",
+  "lat": -27.2833,
+  "lon": -58.6167,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Parque Nacional Chaco",
+  "category": "turistico",
+  "province": "Chaco",
+  "lat": -26.8333,
+  "lon": -59.6667,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Presidencia Roque Sáenz Peña",
+  "category": "turistico",
+  "province": "Chaco",
+  "lat": -26.78057,
+  "lon": -60.45351,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Parque Nacional El Impenetrable",
+  "category": "turistico",
+  "province": "Chaco",
+  "lat": -25.0094,
+  "lon": -60.9958,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Miraflores",
+  "category": "turistico",
+  "province": "Chaco",
+  "lat": -25.6469,
+  "lon": -60.9289,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Campo del Cielo (Gancedo)",
+  "category": "turistico",
+  "province": "Chaco",
+  "lat": -27.6094,
+  "lon": -61.6814,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Misión Nueva Pompeya",
+  "category": "turistico",
+  "province": "Chaco",
+  "lat": -24.9317,
+  "lon": -61.4833,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Villa Río Bermejito",
+  "category": "turistico",
+  "province": "Chaco",
+  "lat": -25.6372,
+  "lon": -60.2656,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Camping del Parque Nacional Chaco",
+  "category": "camping",
+  "province": "Chaco",
+  "lat": -26.8043,
+  "lon": -59.5669,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Nacional"
+  }
+ },
+ {
+  "name": "Camping La Fidelidad",
+  "category": "camping",
+  "province": "Chaco",
+  "lat": -24.9568,
+  "lon": -60.9598,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas",
+    "luz",
+    "proveeduría"
+   ],
+   "administracion": "Nacional"
+  }
+ },
+ {
+  "name": "Camping Los Algarrobos (Portal Nueva Población)",
+  "category": "camping",
+  "province": "Chaco",
+  "lat": -24.9672,
+  "lon": -61.3654,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": null
+  }
+ },
+ {
+  "name": "Camping Municipal de Isla del Cerrito",
+  "category": "camping",
+  "province": "Chaco",
+  "lat": -27.296,
+  "lon": -58.6194,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Ciudad de Formosa",
+  "category": "turistico",
+  "province": "Formosa",
+  "lat": -26.1849,
+  "lon": -58.1731,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Parque Nacional Río Pilcomayo",
+  "category": "turistico",
+  "province": "Formosa",
+  "lat": -25.0644,
+  "lon": -58.1367,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Laguna Blanca",
+  "category": "turistico",
+  "province": "Formosa",
+  "lat": -25.1311,
+  "lon": -58.245,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Clorinda",
+  "category": "turistico",
+  "province": "Formosa",
+  "lat": -25.2914,
+  "lon": -57.7183,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Bañado La Estrella",
+  "category": "turistico",
+  "province": "Formosa",
+  "lat": -24.3723,
+  "lon": -60.3592,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Las Lomitas",
+  "category": "turistico",
+  "province": "Formosa",
+  "lat": -24.7072,
+  "lon": -60.5944,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Ibarreta",
+  "category": "turistico",
+  "province": "Formosa",
+  "lat": -25.2103,
+  "lon": -59.86,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Laguna Yema",
+  "category": "turistico",
+  "province": "Formosa",
+  "lat": -24.333,
+  "lon": -61.333,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Lago de Pozo del Tigre",
+  "category": "turistico",
+  "province": "Formosa",
+  "lat": -24.8958,
+  "lon": -60.3194,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Casa del Dr. Maradona",
+  "category": "turistico",
+  "province": "Formosa",
+  "lat": -25.0535,
+  "lon": -60.0925,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Camping Municipal Paseo del Río",
+  "category": "camping",
+  "province": "Formosa",
+  "lat": -26.1899,
+  "lon": -58.1554,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Camping Chuqui Cué",
+  "category": "camping",
+  "province": "Formosa",
+  "lat": -26.4857,
+  "lon": -58.2782,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Parque Nacional Río Pilcomayo",
+  "category": "camping",
+  "province": "Formosa",
+  "lat": -25.1231,
+  "lon": -58.176,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas",
+    "luz",
+    "wifi"
+   ],
+   "administracion": "Nacional"
+  }
+ },
+ {
+  "name": "Camping Bañado La Estrella",
+  "category": "camping",
+  "province": "Formosa",
+  "lat": -24.6243,
+  "lon": -60.5239,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": null
+  }
+ },
+ {
+  "name": "Camping Municipal de Ibarreta",
+  "category": "camping",
+  "province": "Formosa",
+  "lat": -25.2133,
+  "lon": -59.8568,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Camping Paseo La Molina",
+  "category": "camping",
+  "province": "Formosa",
+  "lat": -25.2914,
+  "lon": -57.7183,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Ciudad de San Juan",
+  "category": "turistico",
+  "province": "San Juan",
+  "lat": -31.5375,
+  "lon": -68.5364,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Quebrada de Zonda",
+  "category": "turistico",
+  "province": "San Juan",
+  "lat": -31.5558,
+  "lon": -68.6928,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Dique Ullum",
+  "category": "turistico",
+  "province": "San Juan",
+  "lat": -31.4667,
+  "lon": -68.6667,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Santuario Difunta Correa",
+  "category": "turistico",
+  "province": "San Juan",
+  "lat": -31.735,
+  "lon": -67.9817,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Ischigualasto (Valle de la Luna)",
+  "category": "turistico",
+  "province": "San Juan",
+  "lat": -30.1633,
+  "lon": -67.8427,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "San Agustín de Valle Fértil",
+  "category": "turistico",
+  "province": "San Juan",
+  "lat": -30.6336,
+  "lon": -67.4664,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Parque Nacional El Leoncito",
+  "category": "turistico",
+  "province": "San Juan",
+  "lat": -31.7958,
+  "lon": -69.3337,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Barreal Blanco (Pampa del Leoncito)",
+  "category": "turistico",
+  "province": "San Juan",
+  "lat": -31.8456,
+  "lon": -69.4447,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Cerro Mercedario",
+  "category": "turistico",
+  "province": "San Juan",
+  "lat": -31.9789,
+  "lon": -70.1128,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Reserva San Guillermo",
+  "category": "turistico",
+  "province": "San Juan",
+  "lat": -29.2424,
+  "lon": -69.3537,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Camping Municipal de Ullum",
+  "category": "camping",
+  "province": "San Juan",
+  "lat": -31.4629,
+  "lon": -68.7211,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Camping Palmar del Lago",
+  "category": "camping",
+  "province": "San Juan",
+  "lat": -31.4311,
+  "lon": -68.6654,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas",
+    "wifi"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Jarrillar (PN El Leoncito)",
+  "category": "camping",
+  "province": "San Juan",
+  "lat": -31.79598,
+  "lon": -69.33504,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas"
+   ],
+   "administracion": "Nacional"
+  }
+ },
+ {
+  "name": "Riverito (San Agustín de Valle Fértil)",
+  "category": "turistico",
+  "province": "San Juan",
+  "lat": -30.6328,
+  "lon": -67.4767,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Ciudad de Mendoza",
+  "category": "turistico",
+  "province": "Mendoza",
+  "lat": -32.8897,
+  "lon": -68.8444,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Potrerillos",
+  "category": "turistico",
+  "province": "Mendoza",
+  "lat": -32.96083,
+  "lon": -69.19749,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Uspallata",
+  "category": "turistico",
+  "province": "Mendoza",
+  "lat": -32.5911,
+  "lon": -69.3479,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Puente del Inca",
+  "category": "turistico",
+  "province": "Mendoza",
+  "lat": -32.8266,
+  "lon": -69.9111,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Aconcagua",
+  "category": "turistico",
+  "province": "Mendoza",
+  "lat": -32.6531,
+  "lon": -70.0117,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Cañón del Atuel",
+  "category": "turistico",
+  "province": "Mendoza",
+  "lat": -34.8833,
+  "lon": -68.5833,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Caverna de las Brujas",
+  "category": "turistico",
+  "province": "Mendoza",
+  "lat": -35.8006,
+  "lon": -69.8203,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Laguna del Diamante",
+  "category": "turistico",
+  "province": "Mendoza",
+  "lat": -34.16573,
+  "lon": -69.69683,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Castillos de Pincheira",
+  "category": "turistico",
+  "province": "Mendoza",
+  "lat": -35.5156,
+  "lon": -69.7961,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Laguna de Llancanelo",
+  "category": "turistico",
+  "province": "Mendoza",
+  "lat": -35.6963,
+  "lon": -69.1067,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Camping El Bosquecito (UNCuyo)",
+  "category": "camping",
+  "province": "Mendoza",
+  "lat": -32.9608,
+  "lon": -69.1974,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas",
+    "luz",
+    "proveeduría"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping Refugio Las Vegas",
+  "category": "camping",
+  "province": "Mendoza",
+  "lat": -33.0186,
+  "lon": -69.2847,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping Municipal de Uspallata",
+  "category": "camping",
+  "province": "Mendoza",
+  "lat": -32.5855,
+  "lon": -69.3466,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas"
+   ],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Camping Río Azul",
+  "category": "camping",
+  "province": "Mendoza",
+  "lat": -34.8351,
+  "lon": -68.4706,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas",
+    "proveeduría"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping Rincón de la Ensenada",
+  "category": "camping",
+  "province": "Mendoza",
+  "lat": -34.8212,
+  "lon": -68.5077,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Camping Municipal de Tupungato",
+  "category": "camping",
+  "province": "Mendoza",
+  "lat": -33.3276,
+  "lon": -69.1768,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Ciudad de San Luis",
+  "category": "turistico",
+  "province": "San Luis",
+  "lat": -33.3017,
+  "lon": -66.3378,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Potrero de los Funes",
+  "category": "turistico",
+  "province": "San Luis",
+  "lat": -33.2264,
+  "lon": -66.2394,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Villa de la Quebrada",
+  "category": "turistico",
+  "province": "San Luis",
+  "lat": -33.01323,
+  "lon": -66.29232,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Villa de Merlo",
+  "category": "turistico",
+  "province": "San Luis",
+  "lat": -32.3422,
+  "lon": -65.0144,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Parque Nacional Sierra de las Quijadas",
+  "category": "turistico",
+  "province": "San Luis",
+  "lat": -32.4981,
+  "lon": -67.009,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "La Carolina",
+  "category": "turistico",
+  "province": "San Luis",
+  "lat": -32.81108,
+  "lon": -66.09215,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Gruta de Inti Huasi",
+  "category": "turistico",
+  "province": "San Luis",
+  "lat": -32.8347,
+  "lon": -65.9634,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Salinas del Bebedero",
+  "category": "turistico",
+  "province": "San Luis",
+  "lat": -33.56196,
+  "lon": -66.65218,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Reserva Mogote Bayo",
+  "category": "turistico",
+  "province": "San Luis",
+  "lat": -32.354,
+  "lon": -64.9628,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Camping Municipal de Merlo (Rincón del Este)",
+  "category": "camping",
+  "province": "San Luis",
+  "lat": -32.3531,
+  "lon": -64.9692,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Camping Calaguala",
+  "category": "camping",
+  "province": "San Luis",
+  "lat": -32.3696,
+  "lon": -64.9845,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping Playa Blanca",
+  "category": "camping",
+  "province": "San Luis",
+  "lat": -33.2238,
+  "lon": -66.2289,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping El Faro",
+  "category": "camping",
+  "province": "San Luis",
+  "lat": -33.2256,
+  "lon": -66.2202,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "luz"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Ciudad de Córdoba",
+  "category": "turistico",
+  "province": "Córdoba",
+  "lat": -31.4167,
+  "lon": -64.1833,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "La Cumbrecita",
+  "category": "turistico",
+  "province": "Córdoba",
+  "lat": -31.8983,
+  "lon": -64.7733,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Camino de las Altas Cumbres",
+  "category": "turistico",
+  "province": "Córdoba",
+  "lat": -31.6638,
+  "lon": -64.9008,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Quebrada del Condorito",
+  "category": "turistico",
+  "province": "Córdoba",
+  "lat": -31.6113,
+  "lon": -64.7119,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Cerro Uritorco",
+  "category": "turistico",
+  "province": "Córdoba",
+  "lat": -30.8442,
+  "lon": -64.4761,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Cerro Champaquí",
+  "category": "turistico",
+  "province": "Córdoba",
+  "lat": -31.9833,
+  "lon": -64.9333,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Cuevas de Ongamira",
+  "category": "turistico",
+  "province": "Córdoba",
+  "lat": -30.7746,
+  "lon": -64.406,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Cerro Colorado",
+  "category": "turistico",
+  "province": "Córdoba",
+  "lat": -30.09707,
+  "lon": -63.9323,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Mar de Ansenuza (Mar Chiquita)",
+  "category": "turistico",
+  "province": "Córdoba",
+  "lat": -30.9179,
+  "lon": -62.6785,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Camping Corral de Pirca",
+  "category": "camping",
+  "province": "Córdoba",
+  "lat": -31.9207,
+  "lon": -64.5769,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas",
+    "luz",
+    "proveeduría",
+    "wifi"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping Río Grande",
+  "category": "camping",
+  "province": "Córdoba",
+  "lat": -32.1058,
+  "lon": -64.7541,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "luz"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping Municipal Calabalumba",
+  "category": "camping",
+  "province": "Córdoba",
+  "lat": -30.8549,
+  "lon": -64.5199,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Balneario Municipal El Puente",
+  "category": "camping",
+  "province": "Córdoba",
+  "lat": -31.0114,
+  "lon": -62.7888,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "proveeduría"
+   ],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "PN Quebrada del Condorito",
+  "category": "turistico",
+  "province": "Córdoba",
+  "lat": -31.6244,
+  "lon": -64.7081,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Monumento a la Bandera",
+  "category": "turistico",
+  "province": "Santa Fe",
+  "lat": -32.9479,
+  "lon": -60.6298,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Santa Fe, cuna de la Constitución",
+  "category": "turistico",
+  "province": "Santa Fe",
+  "lat": -31.6571,
+  "lon": -60.71056,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Santa Fe la Vieja (Cayastá)",
+  "category": "turistico",
+  "province": "Santa Fe",
+  "lat": -31.21311,
+  "lon": -60.15832,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Parque Nacional Islas de Santa Fe",
+  "category": "turistico",
+  "province": "Santa Fe",
+  "lat": -32.433,
+  "lon": -60.817,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Esperanza, primera colonia agrícola",
+  "category": "turistico",
+  "province": "Santa Fe",
+  "lat": -31.4489,
+  "lon": -60.9317,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Reconquista y Jaaukanigás",
+  "category": "turistico",
+  "province": "Santa Fe",
+  "lat": -29.1443,
+  "lon": -59.6438,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Laguna Melincué",
+  "category": "turistico",
+  "province": "Santa Fe",
+  "lat": -33.7156,
+  "lon": -61.4725,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Salto del Pavón",
+  "category": "turistico",
+  "province": "Santa Fe",
+  "lat": -33.2248,
+  "lon": -60.4221,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Laguna El Cristal",
+  "category": "turistico",
+  "province": "Santa Fe",
+  "lat": -30.0191,
+  "lon": -60.1064,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Camino ecoturístico San Vicente - Puerto Ocampo",
+  "category": "turistico",
+  "province": "Santa Fe",
+  "lat": -28.5136,
+  "lon": -59.2619,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Camping Don Avelino (Club El Irupé)",
+  "category": "camping",
+  "province": "Santa Fe",
+  "lat": -28.5064,
+  "lon": -59.2625,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas",
+    "luz"
+   ],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Camping La Fábrica",
+  "category": "camping",
+  "province": "Santa Fe",
+  "lat": -33.6684,
+  "lon": -61.4875,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "luz",
+    "proveeduría"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Balneario Camping Municipal de Esperanza",
+  "category": "camping",
+  "province": "Santa Fe",
+  "lat": -31.4489,
+  "lon": -60.9317,
+  "attrs": {
+   "tipo": "camping",
+   "motos": false,
+   "servicios": [
+    "luz",
+    "proveeduría"
+   ],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Camping Punta Arenas",
+  "category": "camping",
+  "province": "Santa Fe",
+  "lat": -31.1829,
+  "lon": -60.1314,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping agreste del Parque Nacional Islas de Santa Fe",
+  "category": "camping",
+  "province": "Santa Fe",
+  "lat": -32.2757,
+  "lon": -60.7028,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Centro Turístico ACA Timbúes",
+  "category": "turistico",
+  "province": "Santa Fe",
+  "lat": -32.618,
+  "lon": -60.756,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Paraná",
+  "category": "turistico",
+  "province": "Entre Ríos",
+  "lat": -31.7331,
+  "lon": -60.5297,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Parque Nacional El Palmar",
+  "category": "turistico",
+  "province": "Entre Ríos",
+  "lat": -31.8531,
+  "lon": -58.3225,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Gualeguaychú",
+  "category": "turistico",
+  "province": "Entre Ríos",
+  "lat": -33.0078,
+  "lon": -58.5111,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Colón",
+  "category": "turistico",
+  "province": "Entre Ríos",
+  "lat": -32.2167,
+  "lon": -58.1333,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Parque Nacional Pre-Delta",
+  "category": "turistico",
+  "province": "Entre Ríos",
+  "lat": -32.1216,
+  "lon": -60.63404,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Concepción del Uruguay",
+  "category": "turistico",
+  "province": "Entre Ríos",
+  "lat": -32.4833,
+  "lon": -58.2333,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Villa Elisa",
+  "category": "turistico",
+  "province": "Entre Ríos",
+  "lat": -32.16313,
+  "lon": -58.40049,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Pueblo Brugo",
+  "category": "turistico",
+  "province": "Entre Ríos",
+  "lat": -31.38747,
+  "lon": -60.09185,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Federal y Las Delicias",
+  "category": "turistico",
+  "province": "Entre Ríos",
+  "lat": -30.9559,
+  "lon": -58.7798,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Palacio San José",
+  "category": "turistico",
+  "province": "Entre Ríos",
+  "lat": -32.4272,
+  "lon": -58.5228,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Camping organizado El Palmar",
+  "category": "camping",
+  "province": "Entre Ríos",
+  "lat": -31.8648,
+  "lon": -58.2095,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas",
+    "luz",
+    "proveeduría",
+    "wifi"
+   ],
+   "administracion": "Nacional"
+  }
+ },
+ {
+  "name": "Camping Piedras Coloradas",
+  "category": "camping",
+  "province": "Entre Ríos",
+  "lat": -32.2232,
+  "lon": -58.1315,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas",
+    "luz",
+    "wifi"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping Puerta del Sol",
+  "category": "camping",
+  "province": "Entre Ríos",
+  "lat": -32.9857,
+  "lon": -58.4968,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "luz"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping Ñandubaysal",
+  "category": "camping",
+  "province": "Entre Ríos",
+  "lat": -33.0672,
+  "lon": -58.3912,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": null
+  }
+ },
+ {
+  "name": "Tandil",
+  "category": "turistico",
+  "province": "Buenos Aires",
+  "lat": -37.317,
+  "lon": -59.133,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Cerro Ventana",
+  "category": "turistico",
+  "province": "Buenos Aires",
+  "lat": -38.04911,
+  "lon": -62.01973,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Mar del Plata",
+  "category": "turistico",
+  "province": "Buenos Aires",
+  "lat": -37.99762,
+  "lon": -57.54821,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Punta Rasa (Cabo San Antonio)",
+  "category": "turistico",
+  "province": "Buenos Aires",
+  "lat": -36.3066,
+  "lon": -56.7732,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Tigre y el Delta",
+  "category": "turistico",
+  "province": "Buenos Aires",
+  "lat": -34.417,
+  "lon": -58.583,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Laguna de Chascomús",
+  "category": "turistico",
+  "province": "Buenos Aires",
+  "lat": -35.58519,
+  "lon": -57.99589,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "San Antonio de Areco",
+  "category": "turistico",
+  "province": "Buenos Aires",
+  "lat": -34.24373,
+  "lon": -59.47342,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Villa Epecuén",
+  "category": "turistico",
+  "province": "Buenos Aires",
+  "lat": -37.1315,
+  "lon": -62.8101,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Faro Querandí",
+  "category": "turistico",
+  "province": "Buenos Aires",
+  "lat": -37.464,
+  "lon": -57.114,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Cerro Tres Picos",
+  "category": "turistico",
+  "province": "Buenos Aires",
+  "lat": -38.15803,
+  "lon": -61.95242,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Camping Club Banco Nación",
+  "category": "camping",
+  "province": "Buenos Aires",
+  "lat": -37.366,
+  "lon": -59.1145,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Refugio Mentañas (camping)",
+  "category": "camping",
+  "province": "Buenos Aires",
+  "lat": -38.0585,
+  "lon": -62.0743,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas",
+    "luz",
+    "wifi"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping A.C.A. Chascomús",
+  "category": "camping",
+  "province": "Buenos Aires",
+  "lat": -35.623,
+  "lon": -58.0207,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas",
+    "luz",
+    "proveeduría"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping La Puerta",
+  "category": "camping",
+  "province": "Buenos Aires",
+  "lat": -35.5642,
+  "lon": -58.03,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas",
+    "luz",
+    "wifi"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping Los 3 Pinos",
+  "category": "camping",
+  "province": "Buenos Aires",
+  "lat": -36.37741,
+  "lon": -56.72232,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Camping Club River Plate",
+  "category": "camping",
+  "province": "Buenos Aires",
+  "lat": -34.2405,
+  "lon": -59.4889,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Plaza de Mayo",
+  "category": "turistico",
+  "province": "Buenos Aires",
+  "lat": -34.6083,
+  "lon": -58.3719,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Caminito",
+  "category": "turistico",
+  "province": "Buenos Aires",
+  "lat": -34.6392,
+  "lon": -58.3628,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Cementerio de la Recoleta",
+  "category": "turistico",
+  "province": "Buenos Aires",
+  "lat": -34.5882,
+  "lon": -58.3931,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Teatro Colón",
+  "category": "turistico",
+  "province": "Buenos Aires",
+  "lat": -34.6011,
+  "lon": -58.3831,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Reserva Ecológica Costanera Sur",
+  "category": "turistico",
+  "province": "Buenos Aires",
+  "lat": -34.6039,
+  "lon": -58.3525,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Obelisco",
+  "category": "turistico",
+  "province": "Buenos Aires",
+  "lat": -34.6038,
+  "lon": -58.3816,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Pasaje Lanín",
+  "category": "turistico",
+  "province": "Buenos Aires",
+  "lat": -34.6401,
+  "lon": -58.3799,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Casa Mínima",
+  "category": "turistico",
+  "province": "Buenos Aires",
+  "lat": -34.6168,
+  "lon": -58.3713,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Palacio de Aguas Corrientes",
+  "category": "turistico",
+  "province": "Buenos Aires",
+  "lat": -34.6006,
+  "lon": -58.395,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Santa Rosa",
+  "category": "turistico",
+  "province": "La Pampa",
+  "lat": -36.6203,
+  "lon": -64.2906,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Parque Luro",
+  "category": "turistico",
+  "province": "La Pampa",
+  "lat": -36.9136,
+  "lon": -64.2617,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "General Acha",
+  "category": "turistico",
+  "province": "La Pampa",
+  "lat": -37.37819,
+  "lon": -64.6043,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Victorica",
+  "category": "turistico",
+  "province": "La Pampa",
+  "lat": -36.21647,
+  "lon": -65.43709,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Parque Nacional Lihué Calel",
+  "category": "turistico",
+  "province": "La Pampa",
+  "lat": -38.0054,
+  "lon": -65.5765,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Embalse Casa de Piedra",
+  "category": "turistico",
+  "province": "La Pampa",
+  "lat": -38.1528,
+  "lon": -67.1556,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Laguna Urre Lauquen",
+  "category": "turistico",
+  "province": "La Pampa",
+  "lat": -38.0969,
+  "lon": -65.8106,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Laguna Utracán",
+  "category": "turistico",
+  "province": "La Pampa",
+  "lat": -37.2836,
+  "lon": -64.5972,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Salinas Grandes de Hidalgo",
+  "category": "turistico",
+  "province": "La Pampa",
+  "lat": -37.24039,
+  "lon": -63.59119,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Camping Reserva Provincial Parque Luro",
+  "category": "camping",
+  "province": "La Pampa",
+  "lat": -36.9237,
+  "lon": -64.2751,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas",
+    "luz",
+    "proveeduría"
+   ],
+   "administracion": null
+  }
+ },
+ {
+  "name": "Camping Parque Nacional Lihué Calel",
+  "category": "camping",
+  "province": "La Pampa",
+  "lat": -38.0042,
+  "lon": -65.5949,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Nacional"
+  }
+ },
+ {
+  "name": "Utracán (Reserva Natural Municipal)",
+  "category": "camping",
+  "province": "La Pampa",
+  "lat": -37.28152,
+  "lon": -64.59006,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "proveeduría"
+   ],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Parque y Camping Municipal Manuel J. Campos",
+  "category": "camping",
+  "province": "La Pampa",
+  "lat": -37.3686,
+  "lon": -64.6043,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Volcán Lanín",
+  "category": "turistico",
+  "province": "Neuquén",
+  "lat": -39.6372,
+  "lon": -71.5031,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "San Martín de los Andes",
+  "category": "turistico",
+  "province": "Neuquén",
+  "lat": -40.15299,
+  "lon": -71.33771,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Camino de los Siete Lagos",
+  "category": "turistico",
+  "province": "Neuquén",
+  "lat": -40.5875,
+  "lon": -71.7367,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Villa La Angostura",
+  "category": "turistico",
+  "province": "Neuquén",
+  "lat": -40.7616,
+  "lon": -71.6448,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Caviahue y Copahue",
+  "category": "turistico",
+  "province": "Neuquén",
+  "lat": -37.8183,
+  "lon": -71.0964,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Villa El Chocón",
+  "category": "turistico",
+  "province": "Neuquén",
+  "lat": -39.26114,
+  "lon": -68.78377,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Villa Pehuenia",
+  "category": "turistico",
+  "province": "Neuquén",
+  "lat": -38.8852,
+  "lon": -71.173,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Lago Quillén",
+  "category": "turistico",
+  "province": "Neuquén",
+  "lat": -39.4077,
+  "lon": -71.3498,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Volcán Domuyo y sus termas",
+  "category": "turistico",
+  "province": "Neuquén",
+  "lat": -36.6397,
+  "lon": -70.433,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Lago Tromen",
+  "category": "turistico",
+  "province": "Neuquén",
+  "lat": -39.5331,
+  "lon": -71.4508,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Camping Municipal de Villa El Chocón",
+  "category": "camping",
+  "province": "Neuquén",
+  "lat": -39.26114,
+  "lon": -68.78377,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "parrillas/fogones"
+   ],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Camping ACA San Martín de los Andes",
+  "category": "camping",
+  "province": "Neuquén",
+  "lat": -40.15308,
+  "lon": -71.33156,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "luz",
+    "wifi"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "comunidad mapuche Curruhuinca)",
+  "category": "camping",
+  "province": "Neuquén",
+  "lat": -40.17399,
+  "lon": -71.39713,
+  "attrs": {
+   "tipo": "camping",
+   "motos": true,
+   "servicios": [
+    "proveeduría"
+   ],
+   "administracion": "Nacional"
+  }
+ },
+ {
+  "name": "Camping La Estacada",
+  "category": "camping",
+  "province": "Neuquén",
+  "lat": -40.8389,
+  "lon": -71.53827,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Nacional"
+  }
+ },
+ {
+  "name": "Camping Lagrimitas",
+  "category": "camping",
+  "province": "Neuquén",
+  "lat": -38.8788,
+  "lon": -71.18913,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Camping Rastro de Mula",
+  "category": "camping",
+  "province": "Neuquén",
+  "lat": -38.8852,
+  "lon": -71.173,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "San Carlos de Bariloche",
+  "category": "turistico",
+  "province": "Río Negro",
+  "lat": -41.13348,
+  "lon": -71.31015,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Cerro Tronador y Pampa Linda",
+  "category": "turistico",
+  "province": "Río Negro",
+  "lat": -41.2306,
+  "lon": -71.7732,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Península Llao Llao",
+  "category": "turistico",
+  "province": "Río Negro",
+  "lat": -41.0481,
+  "lon": -71.5625,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "El Bolsón",
+  "category": "turistico",
+  "province": "Río Negro",
+  "lat": -41.9649,
+  "lon": -71.53482,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Cerro Piltriquitrón",
+  "category": "turistico",
+  "province": "Río Negro",
+  "lat": -41.98537,
+  "lon": -71.4596,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Las Grutas",
+  "category": "turistico",
+  "province": "Río Negro",
+  "lat": -40.80833,
+  "lon": -65.08667,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "La Lobería y Punta Bermeja",
+  "category": "turistico",
+  "province": "Río Negro",
+  "lat": -41.15614,
+  "lon": -63.15684,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Refugio y glaciar Hielo Azul",
+  "category": "turistico",
+  "province": "Río Negro",
+  "lat": -41.8885,
+  "lon": -71.6393,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Lago Steffen",
+  "category": "turistico",
+  "province": "Río Negro",
+  "lat": -41.5164,
+  "lon": -71.5833,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Meseta de Somuncurá",
+  "category": "turistico",
+  "province": "Río Negro",
+  "lat": -41.5,
+  "lon": -67.25,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Camping Lago Gutiérrez",
+  "category": "camping",
+  "province": "Río Negro",
+  "lat": -41.1804,
+  "lon": -71.4138,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas",
+    "proveeduría",
+    "wifi"
+   ],
+   "administracion": "Nacional"
+  }
+ },
+ {
+  "name": "Camping La Querencia",
+  "category": "camping",
+  "province": "Río Negro",
+  "lat": -41.3607,
+  "lon": -71.5615,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Nacional"
+  }
+ },
+ {
+  "name": "La Cascada (camping organizado)",
+  "category": "camping",
+  "province": "Río Negro",
+  "lat": -41.9278,
+  "lon": -71.5438,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "wifi"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Complejo Golfo Azul",
+  "category": "camping",
+  "province": "Río Negro",
+  "lat": -40.7994,
+  "lon": -65.069,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "proveeduría"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping Municipal La Lobería",
+  "category": "camping",
+  "province": "Río Negro",
+  "lat": -41.1546,
+  "lon": -63.128,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Camping de Bahía Creek",
+  "category": "camping",
+  "province": "Río Negro",
+  "lat": -41.0837,
+  "lon": -63.9319,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Península Valdés",
+  "category": "turistico",
+  "province": "Chubut",
+  "lat": -42.4752,
+  "lon": -64.1149,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Puerto Madryn",
+  "category": "turistico",
+  "province": "Chubut",
+  "lat": -42.77297,
+  "lon": -65.03661,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Punta Tombo",
+  "category": "turistico",
+  "province": "Chubut",
+  "lat": -44.04543,
+  "lon": -65.22589,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Gaiman",
+  "category": "turistico",
+  "province": "Chubut",
+  "lat": -43.2915,
+  "lon": -65.4983,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Parque Nacional Los Alerces",
+  "category": "turistico",
+  "province": "Chubut",
+  "lat": -42.8934,
+  "lon": -71.6183,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "La Trochita (Esquel)",
+  "category": "turistico",
+  "province": "Chubut",
+  "lat": -42.90329,
+  "lon": -71.31738,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Lago Puelo",
+  "category": "turistico",
+  "province": "Chubut",
+  "lat": -42.16528,
+  "lon": -71.63694,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Cabo Dos Bahías",
+  "category": "turistico",
+  "province": "Chubut",
+  "lat": -44.92781,
+  "lon": -65.52475,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Bosque Petrificado Sarmiento",
+  "category": "turistico",
+  "province": "Chubut",
+  "lat": -45.8142,
+  "lon": -69.0676,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Piedra Parada y Cañadón de la Buitrera",
+  "category": "turistico",
+  "province": "Chubut",
+  "lat": -42.66,
+  "lon": -70.1019,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Camping ACA Punta Cuevas (Complejo Turístico)",
+  "category": "camping",
+  "province": "Chubut",
+  "lat": -42.7817,
+  "lon": -64.9988,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas",
+    "luz",
+    "proveeduría",
+    "parrillas/fogones"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping Municipal de Puerto Pirámides",
+  "category": "camping",
+  "province": "Chubut",
+  "lat": -42.5736,
+  "lon": -64.2794,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas"
+   ],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Camping organizado Bahía Rosales",
+  "category": "camping",
+  "province": "Chubut",
+  "lat": -42.8182,
+  "lon": -71.6358,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "proveeduría"
+   ],
+   "administracion": "Nacional"
+  }
+ },
+ {
+  "name": "Camping organizado Lago Verde",
+  "category": "camping",
+  "province": "Chubut",
+  "lat": -42.7164,
+  "lon": -71.7276,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "proveeduría"
+   ],
+   "administracion": "Nacional"
+  }
+ },
+ {
+  "name": "Camping La Pasarela",
+  "category": "camping",
+  "province": "Chubut",
+  "lat": -42.0417,
+  "lon": -71.6061,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Glaciar Perito Moreno",
+  "category": "turistico",
+  "province": "Santa Cruz",
+  "lat": -50.4689,
+  "lon": -73.0307,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Cerro Fitz Roy (Chaltén)",
+  "category": "turistico",
+  "province": "Santa Cruz",
+  "lat": -49.27139,
+  "lon": -73.04333,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Cueva de las Manos",
+  "category": "turistico",
+  "province": "Santa Cruz",
+  "lat": -47.15527,
+  "lon": -70.65597,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Los Antiguos",
+  "category": "turistico",
+  "province": "Santa Cruz",
+  "lat": -46.55032,
+  "lon": -71.6268,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Bosques Petrificados",
+  "category": "turistico",
+  "province": "Santa Cruz",
+  "lat": -47.6721,
+  "lon": -67.9917,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Parque Nacional Monte León",
+  "category": "turistico",
+  "province": "Santa Cruz",
+  "lat": -50.2642,
+  "lon": -68.9586,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Cabo Vírgenes",
+  "category": "turistico",
+  "province": "Santa Cruz",
+  "lat": -52.3333,
+  "lon": -68.3542,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Parque Nacional Perito Moreno",
+  "category": "turistico",
+  "province": "Santa Cruz",
+  "lat": -47.8114,
+  "lon": -72.2506,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Laguna del Desierto",
+  "category": "turistico",
+  "province": "Santa Cruz",
+  "lat": -49.0336,
+  "lon": -72.8628,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Lagos Posadas y Pueyrredón",
+  "category": "turistico",
+  "province": "Santa Cruz",
+  "lat": -47.56562,
+  "lon": -71.74267,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Camping Lago Roca",
+  "category": "camping",
+  "province": "Santa Cruz",
+  "lat": -50.5442,
+  "lon": -72.8187,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "wifi"
+   ],
+   "administracion": "Nacional"
+  }
+ },
+ {
+  "name": "Camping Los Dos Pinos",
+  "category": "camping",
+  "province": "Santa Cruz",
+  "lat": -50.334,
+  "lon": -72.2652,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": null
+  }
+ },
+ {
+  "name": "El Relincho Camping",
+  "category": "camping",
+  "province": "Santa Cruz",
+  "lat": -49.3258,
+  "lon": -72.8902,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [
+    "duchas"
+   ],
+   "administracion": "Privado"
+  }
+ },
+ {
+  "name": "Camping Municipal de Los Antiguos",
+  "category": "camping",
+  "province": "Santa Cruz",
+  "lat": -46.54487,
+  "lon": -71.60805,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Municipal"
+  }
+ },
+ {
+  "name": "Camping Municipal de Perito Moreno",
+  "category": "camping",
+  "province": "Santa Cruz",
+  "lat": -46.59576,
+  "lon": -70.92595,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Ushuaia",
+  "category": "turistico",
+  "province": "Tierra del Fuego",
+  "lat": -54.80722,
+  "lon": -68.30806,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Canal Beagle",
+  "category": "turistico",
+  "province": "Tierra del Fuego",
+  "lat": -54.8074,
+  "lon": -68.3026,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Parque Nacional Tierra del Fuego",
+  "category": "turistico",
+  "province": "Tierra del Fuego",
+  "lat": -54.8373,
+  "lon": -68.562,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Bahía Lapataia",
+  "category": "turistico",
+  "province": "Tierra del Fuego",
+  "lat": -54.8553,
+  "lon": -68.5768,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Tren del Fin del Mundo",
+  "category": "turistico",
+  "province": "Tierra del Fuego",
+  "lat": -54.8331,
+  "lon": -68.4239,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Lago Fagnano y Tolhuin",
+  "category": "turistico",
+  "province": "Tierra del Fuego",
+  "lat": -54.5109,
+  "lon": -67.193,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Estancia Harberton",
+  "category": "turistico",
+  "province": "Tierra del Fuego",
+  "lat": -54.8778,
+  "lon": -67.3294,
+  "attrs": {
+   "tipo": "lugar"
+  }
+ },
+ {
+  "name": "Laguna Esmeralda",
+  "category": "turistico",
+  "province": "Tierra del Fuego",
+  "lat": -54.6904,
+  "lon": -68.1297,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Cabo San Pablo",
+  "category": "turistico",
+  "province": "Tierra del Fuego",
+  "lat": -54.2837,
+  "lon": -66.6944,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Glaciar Vinciguerra y laguna de los Témpanos",
+  "category": "turistico",
+  "province": "Tierra del Fuego",
+  "lat": -54.7231,
+  "lon": -68.3339,
+  "attrs": {
+   "tipo": "secreto"
+  }
+ },
+ {
+  "name": "Zona de acampe libre Laguna Verde",
+  "category": "camping",
+  "province": "Tierra del Fuego",
+  "lat": -54.84408,
+  "lon": -68.57421,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Nacional"
+  }
+ },
+ {
+  "name": "Zona de acampe libre Ensenada",
+  "category": "camping",
+  "province": "Tierra del Fuego",
+  "lat": -54.8466,
+  "lon": -68.4807,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Nacional"
+  }
+ },
+ {
+  "name": "Zona de acampe libre Río Pipo",
+  "category": "camping",
+  "province": "Tierra del Fuego",
+  "lat": -54.8216,
+  "lon": -68.4666,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": "Nacional"
+  }
+ },
+ {
+  "name": "Camping del Centro de Empleados de Comercio",
+  "category": "camping",
+  "province": "Tierra del Fuego",
+  "lat": -54.5201,
+  "lon": -67.2047,
+  "attrs": {
+   "tipo": "camping",
+   "motos": null,
+   "servicios": [],
+   "administracion": null
+  }
+ }
+]

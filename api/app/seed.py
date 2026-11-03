@@ -1,7 +1,9 @@
 """Usuario de demo (F-01). Idempotente: se corre en cada arranque del contenedor."""
 
 import datetime as dt
+import json
 import uuid
+from pathlib import Path
 
 from sqlalchemy import func, select
 
@@ -77,9 +79,32 @@ def seed_community(db):
     print(f"seed: {len(SEED) + 1} datos de la comunidad")
 
 
+GUIDE = Path(__file__).resolve().parent / "data" / "guia_lugares.json"
+
+
+def seed_guide(db):
+    """Lugares, campings y miradores de guías de viaje (scripts/ingest_guides.py): datos, no textos."""
+    author = seed_user(db, "GuiaDeViaje")
+    if db.scalar(select(func.count()).select_from(Place).where(Place.created_by == author.id)) or not GUIDE.exists():
+        return
+    at = dt.datetime.now(dt.UTC) - dt.timedelta(days=1)
+    n = 0
+    for g in json.loads(GUIDE.read_text()):
+        attrs = {k: v for k, v in g["attrs"].items() if v not in (None, [], "")} | {"fuente": "guia", "provincia": g["province"]}
+        try:
+            cm.process_capture(db, author, None, cm.CaptureIn(id=uuid.uuid4(), captured_at=at, lat=g["lat"], lon=g["lon"],
+                                                              category=g["category"], name=g["name"], attrs=attrs))
+            n += 1
+        except cm.CaptureError:
+            pass  # fuera de Argentina u otra validación: se ignora
+    db.commit()
+    print(f"seed: {n} lugares de la guía")
+
+
 def run():
     with SessionLocal() as db:
         seed_community(db)
+        seed_guide(db)
         try:
             from app.tips import embed_missing
 

@@ -10,4 +10,4 @@ dist/
 evals/cache/models/
 
 # guías comerciales de referencia: no se versionan (solo se usan sus datos)
-data/
+/data/
