@@ -101,10 +101,28 @@ def seed_guide(db):
     print(f"seed: {n} lugares de la guía")
 
 
+def seed_no_signal(db):
+    """Tramos sin señal de celular (scripts/build_no_signal.py) como tramos que no vencen."""
+    from app.db import Segment
+
+    path = Path(__file__).resolve().parent / "data" / "sin_senal.json"
+    author = seed_user(db, "GuiaDeViaje")
+    if not path.exists() or db.scalar(select(func.count()).select_from(Segment).where(Segment.category == "sin_senal")):
+        return
+    for t in json.loads(path.read_text()):
+        line = "SRID=4326;LINESTRING(" + ", ".join(f"{lon} {lat}" for lon, lat in t["coords"]) + ")"
+        attrs = {k: v for k, v in t.items() if k != "coords"} | {"fuente": "guia"}
+        db.add(Segment(category="sin_senal", geom=line, attrs=attrs, author_id=author.id, observed_at=dt.datetime.now(dt.UTC),
+                       expires_at=None, status="cerrado"))
+    db.commit()
+    print(f"seed: {len(json.loads(path.read_text()))} tramos sin señal")
+
+
 def run():
     with SessionLocal() as db:
         seed_community(db)
         seed_guide(db)
+        seed_no_signal(db)
         try:
             from app.tips import embed_missing
 

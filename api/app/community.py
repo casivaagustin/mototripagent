@@ -24,7 +24,7 @@ PLACES = {
     "gomeria": YEAR, "turistico": None, "radar_fijo": YEAR, "lomo": YEAR,
 }
 HAZARDS = {"bache": 30 * D, "radar_movil": 6 * H, "control": 6 * H, "peligro": 2 * D}
-SEGMENTS = {"ripio": 60 * D, "obra": 30 * D, "peligroso": YEAR}
+SEGMENTS = {"ripio": 60 * D, "obra": 30 * D, "peligroso": YEAR, "sin_senal": None}
 STATES = {"sin_nafta": 3 * D, "solo_super": 7 * D, "sin_super": 7 * D, "solo_diesel": 3 * D,
           "cerrado": 14 * D, "cerrado_noche": 14 * D, "abierto": 14 * D}
 NEGATIVE_FUEL = {"sin_nafta", "cerrado", "solo_diesel"}  # "solo diésel" = sin nafta para una moto
@@ -291,9 +291,9 @@ def along_route(route: dict, radius_km: float = 2.0, at: dt.datetime | None = No
         for j, item in enumerate(items):
             item["km"] = round(hits[j], 1) if j in hits else None
     for s in out_segments:
-        ends = near_route(coords, cum, [s["coords"][0], s["coords"][-1]], radius_km)
-        kms = sorted(km for _, km, _ in ends)
-        s["from_km"], s["to_km"] = (round(kms[0], 1), round(kms[-1], 1)) if len(kms) == 2 else (None, None)
+        # todos los puntos del tramo que caen sobre la ruta (los extremos pueden ser centros de pueblo, fuera de la ruta)
+        kms = sorted(km for _, km, _ in near_route(coords, cum, s["coords"], radius_km))
+        s["from_km"], s["to_km"] = (round(kms[0], 1), round(kms[-1], 1)) if len(kms) >= 2 and kms[-1] - kms[0] > 10 else (None, None)  # solo tocarse en un pueblo no cuenta
         del s["coords"]
     return {
         "places": [p for p in out_places if p["km"] is not None],

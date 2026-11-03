@@ -52,6 +52,7 @@ def _stations(mtime: float) -> list[dict]:
                 "name": f"{row['empresabandera'].title()} {row['localidad'].title()}".strip(),
                 "address": row["direccion"].title(),
                 "town": row["localidad"].title(),
+                "province": row["provincia"],
                 "lat": float(row["latitud"]),
                 "lon": float(row["longitud"]),
                 "prices": {},
@@ -73,7 +74,7 @@ def along_route(route: dict, radius_km: float = 3) -> list[dict]:
     out = [
         {
             "osm_id": s["id"], "name": s["name"], "type": "fuel", "km": round(km, 1), "off_route_km": round(off, 1),
-            "lat": s["lat"], "lon": s["lon"], "source": "energia", "price_super": s["prices"].get("super"), "town": s["town"],
+            "lat": s["lat"], "lon": s["lon"], "source": "energia", "price_super": s["prices"].get("super"), "town": s["town"], "province": s.get("province"),
         }
         for j, km, off in hits
         for s in [all_st[j]]

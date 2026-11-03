@@ -1,0 +1,1030 @@
+{
+ "Jujuy": {
+  "emergencias": [
+   "100",
+   "103",
+   "107",
+   "911"
+  ],
+  "policia_salud": [
+   {
+    "nombre": "Ministerio de Salud de Jujuy",
+    "telefono": "0800-777-7711",
+    "detalle": "Call Center"
+   }
+  ],
+  "rutas": [
+   {
+    "nombre": "Dirección Provincial de Vialidad de Jujuy",
+    "telefono": "(0388) 422-1281 · 422-1426",
+    "detalle": "Estado de rutas: vialidad.jujuy.gob.ar/dpv-jujuy-informe-de-estado-de-"
+   },
+   {
+    "nombre": "Vialidad Nacional · 6.° Distrito Pasos internacionales",
+    "telefono": "0800-222-6272",
+    "detalle": "También 0800-333-0073 · lunes a viernes · 140 en rutas concesionadas"
+   }
+  ],
+  "parques": [
+   {
+    "nombre": "Parque Nacional Calilegua — Intendencia Natural Laguna de los Pozuelos — Intendencia",
+    "telefono": "03886-578465",
+    "detalle": "Calilegua"
+   }
+  ],
+  "hospitales": [
+   {
+    "nombre": "Hospital Dr. Oscar Orias",
+    "telefono": "(03886) 42-7331",
+    "detalle": "Libertador General San Martín (Ledesma) · RN 34"
+   },
+   {
+    "nombre": "Hospital Dr. Guillermo C. Paterson",
+    "telefono": "(03888) 42-0006",
+    "detalle": "San Pedro de Jujuy · RN 34"
+   }
+  ],
+  "auxilio": [
+   {
+    "nombre": "ACA · auxilio mecánico para socios",
+    "telefono": "0800-777-2894 · *222",
+    "detalle": "Consultá tu cobertura"
+   }
+  ]
+ },
+ "Salta": {
+  "emergencias": [
+   "100",
+   "103",
+   "911"
+  ],
+  "rutas": [
+   {
+    "nombre": "Vialidad de Salta",
+    "telefono": "(0387) 431-0994 · 431-0826",
+    "detalle": "España 721, Salta · Estado de rutas: vialidadsalta.gob.ar"
+   },
+   {
+    "nombre": "Vialidad Nacional · 5.° Distrito Pasos internacionales",
+    "telefono": "0800-222-6272",
+    "detalle": "También 0800-333-0073 · lunes a viernes · 140 en rutas concesionadas"
+   }
+  ],
+  "parques": [
+   {
+    "nombre": "Parque Nacional Los Cardones Intendencia",
+    "telefono": "03868-496-780",
+    "detalle": "RN 40, Payogasta"
+   },
+   {
+    "nombre": "Parque Nacional El Rey — Intendencia",
+    "telefono": "0387-413-6046",
+    "detalle": "Salta"
+   },
+   {
+    "nombre": "Parques Nacionales Dirección Regional Noroeste",
+    "telefono": "(0387) 431-0255 · 422-7093",
+    "detalle": "Salta"
+   }
+  ],
+  "hospitales": [
+   {
+    "nombre": "Hospital Papa Francisco",
+    "telefono": "0387-4385616",
+    "detalle": "Salta capital · Salta capital (accesos RN 9 y RN 51)"
+   },
+   {
+    "nombre": "Hospital Señor del Milagro",
+    "telefono": "0387-4317410",
+    "detalle": "Av. Sarmiento 557 · Salta capital · Salta capital (accesos RN 9 y RN 51)"
+   }
+  ],
+  "auxilio": [
+   {
+    "nombre": "ACA · auxilio mecánico para socios",
+    "telefono": "0800-777-2894 · *222",
+    "detalle": "Consultá tu cobertura"
+   }
+  ]
+ },
+ "Tucumán": {
+  "emergencias": [
+   "100",
+   "103",
+   "107",
+   "911"
+  ],
+  "policia_salud": [
+   {
+    "nombre": "Policía de Tucumán",
+    "telefono": "(0381) 432-3491 · *101",
+    "detalle": "línea fija"
+   },
+   {
+    "nombre": "Emergencia médica / Emergencia 107 · salud",
+    "telefono": "(0381) 421-6307",
+    "detalle": null
+   },
+   {
+    "nombre": "Ministerio de Salud",
+    "telefono": "0800-4444-999",
+    "detalle": "Salud Escucha"
+   }
+  ],
+  "rutas": [
+   {
+    "nombre": "Vialidad Nacional · 3.° Distrito",
+    "telefono": "0800-222-6272",
+    "detalle": "También 0800-333-0073 · lunes a viernes · 140 en rutas concesionadas"
+   }
+  ],
+  "parques": [
+   {
+    "nombre": "Parque Nacional Aconquija — Intendencia",
+    "telefono": "03865-15358562",
+    "detalle": "Concepción"
+   }
+  ],
+  "hospitales": [
+   {
+    "nombre": "Hospital del Este Eva Perón",
+    "telefono": "0381-4268400",
+    "detalle": "Banda del Río Salí · RN 9"
+   },
+   {
+    "nombre": "Hospital Regional de Concepción «Dr. Miguel Belascuain»",
+    "telefono": "03865-421784",
+    "detalle": "Concepción · RN 38"
+   }
+  ],
+  "auxilio": [
+   {
+    "nombre": "ACA · auxilio mecánico para socios",
+    "telefono": "0800-777-2894 · *222",
+    "detalle": "Consultá tu cobertura"
+   }
+  ]
+ },
+ "Catamarca": {
+  "emergencias": [
+   "100",
+   "103",
+   "911"
+  ],
+  "rutas": [
+   {
+    "nombre": "Vialidad Nacional · 11.° Distrito Pasos internacionales",
+    "telefono": "0800-222-6272",
+    "detalle": "También 0800-333-0073 · lunes a viernes · 140 en rutas concesionadas"
+   }
+  ],
+  "auxilio": [
+   {
+    "nombre": "ACA · auxilio mecánico para socios",
+    "telefono": "0800-777-2894 · *222",
+    "detalle": "Consultá tu cobertura"
+   }
+  ]
+ },
+ "Santiago del Estero": {
+  "emergencias": [
+   "100",
+   "101",
+   "103",
+   "107"
+  ],
+  "rutas": [
+   {
+    "nombre": "Vialidad Nacional",
+    "telefono": "0800-222-6272",
+    "detalle": "También 0800-333-0073 · lunes a viernes · 140 en rutas concesionadas"
+   }
+  ],
+  "parques": [
+   {
+    "nombre": "Parque Nacional Copo — Intendencia",
+    "telefono": "03841-400-606",
+    "detalle": "RN 16, Pampa de los Guanacos"
+   }
+  ],
+  "auxilio": [
+   {
+    "nombre": "ACA · auxilio mecánico para socios",
+    "telefono": "0800-777-2894 · *222",
+    "detalle": "Consultá tu cobertura"
+   }
+  ]
+ },
+ "La Rioja": {
+  "emergencias": [
+   "100",
+   "101",
+   "107",
+   "911"
+  ],
+  "policia_salud": [
+   {
+    "nombre": "Gendarmería Nacional",
+    "telefono": "(03825) 422505",
+    "detalle": "Escuadrón 24"
+   },
+   {
+    "nombre": "Gendarmería Nacional",
+    "telefono": "(03825) 470268",
+    "detalle": "Villa Unión"
+   }
+  ],
+  "rutas": [
+   {
+    "nombre": "Vialidad Nacional · 8.° Distrito Pasos internacionales",
+    "telefono": "0800-222-6272",
+    "detalle": "También 0800-333-0073 · lunes a viernes · 140 en rutas concesionadas"
+   }
+  ],
+  "parques": [
+   {
+    "nombre": "Parque Nacional Talampaya",
+    "telefono": "03825-470356",
+    "detalle": "Intendencia"
+   }
+  ],
+  "hospitales": [
+   {
+    "nombre": "Hospital Regional 0800 444 0211 / Enrique Vera Barros",
+    "telefono": "(0380) 442-7782",
+    "detalle": "La Rioja capital · Capital (acceso por RN 38)"
+   }
+  ],
+  "auxilio": [
+   {
+    "nombre": "ACA · auxilio mecánico para socios",
+    "telefono": "0800-777-2894 · *222",
+    "detalle": "Consultá tu cobertura"
+   }
+  ]
+ },
+ "Misiones": {
+  "emergencias": [
+   "100",
+   "103",
+   "911"
+  ],
+  "rutas": [
+   {
+    "nombre": "Vialidad Nacional Pasos internacionales",
+    "telefono": "0800-222-6272",
+    "detalle": "También 0800-333-0073 · lunes a viernes · 140 en rutas concesionadas"
+   }
+  ],
+  "parques": [
+   {
+    "nombre": "Parque Nacional Iguazú Intendencia",
+    "telefono": "(03757) 42-0722 · 42-3915",
+    "detalle": "Puerto Iguazú · WhatsApp Centro Operativo Cataratas: 3757 41-6370"
+   }
+  ],
+  "hospitales": [
+   {
+    "nombre": "Hospital Escuela de Agudos Dr. Ramón Madariaga",
+    "telefono": "(0376) 444-3777 guardia · 444-3700",
+    "detalle": "Posadas · Posadas (acceso por RN 12) — Av. Marconi 3736"
+   },
+   {
+    "nombre": "Hospital Nivel III Oberá",
+    "telefono": "(03755) 42-1226 · 42-1227",
+    "detalle": "Oberá · RN 14 (Av. Pincen y Federación N.º 169)"
+   },
+   {
+    "nombre": "Hospital de Jardín América «Dr. Tadayoshi Kamada»",
+    "telefono": "(03743) 46-0174 · 46-1705",
+    "detalle": "Jardín América · Intersección RN 12 y RP 7"
+   }
+  ],
+  "auxilio": [
+   {
+    "nombre": "ACA · auxilio mecánico para socios",
+    "telefono": "0800-777-2894 · *222",
+    "detalle": "Consultá tu cobertura"
+   }
+  ]
+ },
+ "Corrientes": {
+  "emergencias": [
+   "100",
+   "101",
+   "103",
+   "107",
+   "911"
+  ],
+  "rutas": [
+   {
+    "nombre": "Vialidad Nacional Pasos internacionales",
+    "telefono": "0800-222-6272",
+    "detalle": "También 0800-333-0073 · lunes a viernes · 140 en rutas concesionadas"
+   }
+  ],
+  "parques": [
+   {
+    "nombre": "Parque Nacional Iberá Intendencia",
+    "telefono": "(011) 3985-3800 int. 75001",
+    "detalle": "Mercedes"
+   },
+   {
+    "nombre": "Parque Nacional Mburucuyá — Intendencia",
+    "telefono": "03782-498907",
+    "detalle": "Mburucuyá"
+   }
+  ],
+  "auxilio": [
+   {
+    "nombre": "ACA · auxilio mecánico para socios",
+    "telefono": "0800-777-2894 · *222",
+    "detalle": "Consultá tu cobertura"
+   }
+  ]
+ },
+ "Chaco": {
+  "emergencias": [
+   "100",
+   "103",
+   "911"
+  ],
+  "rutas": [
+   {
+    "nombre": "Dirección de Vialidad Provincial del Chaco",
+    "telefono": "(0362) 446-3691 · 446-3686",
+    "detalle": "Av. 25 de Mayo y Ruta 11, Resistencia · Estado de rutas:"
+   },
+   {
+    "nombre": "Vialidad Nacional",
+    "telefono": "0800-222-6272",
+    "detalle": "También 0800-333-0073 · lunes a viernes · 140 en rutas concesionadas"
+   }
+  ],
+  "parques": [
+   {
+    "nombre": "Parque Nacional Chaco — Intendencia",
+    "telefono": "03725-499-161",
+    "detalle": "Capitán Solari"
+   },
+   {
+    "nombre": "Parque Nacional El Impenetrable Intendencia",
+    "telefono": "(03644) 20-1831",
+    "detalle": "Miraflores"
+   }
+  ],
+  "hospitales": [
+   {
+    "nombre": "Hospital Dr. Julio C. Perrando",
+    "telefono": "(0362) 4456799 (Guardia: interno 1117)",
+    "detalle": "9 de Julio 1099 · Resistencia · RN 11 / RN 16"
+   }
+  ],
+  "auxilio": [
+   {
+    "nombre": "ACA · auxilio mecánico para socios",
+    "telefono": "0800-777-2894 · *222",
+    "detalle": "Consultá tu cobertura"
+   }
+  ]
+ },
+ "Formosa": {
+  "emergencias": [
+   "100",
+   "103",
+   "911"
+  ],
+  "policia_salud": [
+   {
+    "nombre": "Policía de Formosa — (54) Central",
+    "telefono": "0370 - 4429000 / 4426189",
+    "detalle": "Formosa capital"
+   }
+  ],
+  "rutas": [
+   {
+    "nombre": "Dirección Provincial de Vialidad de Formosa",
+    "telefono": "(0370) 443-1922 · 442-6040",
+    "detalle": "Jujuy N.º 599, Formosa · Estado de rutas: formosa.gob.ar/vialidad"
+   },
+   {
+    "nombre": "Vialidad Nacional Pasos internacionales",
+    "telefono": "0800-222-6272",
+    "detalle": "También 0800-333-0073 · lunes a viernes · 140 en rutas concesionadas"
+   }
+  ],
+  "parques": [
+   {
+    "nombre": "Parque Nacional Río Pilcomayo Intendencia",
+    "telefono": "03718-470045",
+    "detalle": "Laguna Blanca"
+   }
+  ],
+  "hospitales": [
+   {
+    "nombre": "Hospital Central (54)",
+    "telefono": "0370 - 4426194",
+    "detalle": "Formosa capital · RN 11"
+   },
+   {
+    "nombre": "Hospital de Alta (54) Complejidad «J. D. Perón»",
+    "telefono": "0370-4436109 / 441 / 442",
+    "detalle": "Formosa capital · RN 11"
+   },
+   {
+    "nombre": "Hospital Provincial de Clorinda «Dr. Cruz Felipe Arnedo»",
+    "telefono": "03718 - 421782",
+    "detalle": "Clorinda · RN 11"
+   }
+  ],
+  "auxilio": [
+   {
+    "nombre": "ACA · auxilio mecánico para socios",
+    "telefono": "0800-777-2894 · *222",
+    "detalle": "Consultá tu cobertura"
+   }
+  ]
+ },
+ "San Juan": {
+  "emergencias": [
+   "100",
+   "103",
+   "107",
+   "911"
+  ],
+  "policia_salud": [
+   {
+    "nombre": "Central de Policía",
+    "telefono": "(0264) 421-4050",
+    "detalle": "Entre Ríos 579, Capital"
+   }
+  ],
+  "rutas": [
+   {
+    "nombre": "Vialidad Nacional Pasos internacionales",
+    "telefono": "0800-222-6272",
+    "detalle": "También 0800-333-0073 · lunes a viernes · 140 en rutas concesionadas"
+   }
+  ],
+  "parques": [
+   {
+    "nombre": "Parque Nacional El Leoncito — Intendencia",
+    "telefono": "(02648) 44-1240 · 264 630-4495",
+    "detalle": "Barreal, Calingasta"
+   }
+  ],
+  "hospitales": [
+   {
+    "nombre": "Hospital Dr. Guillermo Rawson",
+    "telefono": "(0264) 429-4700",
+    "detalle": "San Juan (Capital) · Capital provincial (ruta referencial: accesos RN 40)"
+   },
+   {
+    "nombre": "Hospital Dr. Marcial V. Quiroga",
+    "telefono": "(0264) 432-4700",
+    "detalle": "Av. Libertador Gral. San Martín 5401 oeste · Rivadavia (Gran San Juan) ·"
+   }
+  ],
+  "auxilio": [
+   {
+    "nombre": "ACA · auxilio mecánico para socios",
+    "telefono": "0800-777-2894 · *222",
+    "detalle": "Consultá tu cobertura"
+   }
+  ]
+ },
+ "Mendoza": {
+  "emergencias": [
+   "100",
+   "103",
+   "911"
+  ],
+  "rutas": [
+   {
+    "nombre": "Vialidad Nacional Pasos internacionales",
+    "telefono": "0800-222-6272",
+    "detalle": "También 0800-333-0073 · lunes a viernes · 140 en rutas concesionadas"
+   }
+  ],
+  "hospitales": [
+   {
+    "nombre": "Hospital Teodoro Schestakow",
+    "telefono": "(0260) 424-0300",
+    "detalle": "Cdte. Torres 170 · San Rafael · RN 143 / RN 40 (zona sur, referencial)"
+   },
+   {
+    "nombre": "Hospital Antonio J. Scaravelli",
+    "telefono": "02622 - 422104",
+    "detalle": "Güemes 1441 · Tunuyán · RN 40"
+   }
+  ],
+  "auxilio": [
+   {
+    "nombre": "ACA · auxilio mecánico para socios",
+    "telefono": "0800-777-2894 · *222",
+    "detalle": "Consultá tu cobertura"
+   }
+  ]
+ },
+ "San Luis": {
+  "emergencias": [
+   "100",
+   "101",
+   "103",
+   "107",
+   "911"
+  ],
+  "rutas": [
+   {
+    "nombre": "Vialidad Nacional",
+    "telefono": "0800-222-6272",
+    "detalle": "También 0800-333-0073 · lunes a viernes · 140 en rutas concesionadas"
+   }
+  ],
+  "parques": [
+   {
+    "nombre": "Parque Nacional Sierra de las Quijadas Intendencia",
+    "telefono": "0266-473-2762",
+    "detalle": "Junín 1460, San Luis capital"
+   }
+  ],
+  "auxilio": [
+   {
+    "nombre": "ACA · auxilio mecánico para socios",
+    "telefono": "0800-777-2894 · *222",
+    "detalle": "Consultá tu cobertura"
+   }
+  ]
+ },
+ "Córdoba": {
+  "emergencias": [
+   "100",
+   "103",
+   "107",
+   "911"
+  ],
+  "policia_salud": [
+   {
+    "nombre": "Policía de la Provincia de Córdoba",
+    "telefono": "(0351) 428-7000",
+    "detalle": "Conmutador central"
+   }
+  ],
+  "rutas": [
+   {
+    "nombre": "Vialidad Nacional",
+    "telefono": "0800-222-6272",
+    "detalle": "También 0800-333-0073 · lunes a viernes · 140 en rutas concesionadas"
+   }
+  ],
+  "hospitales": [
+   {
+    "nombre": "Hospital Municipal de Urgencias – Guardia de Urgencias y Emergencias, 24 hs",
+    "telefono": "(0351) 4276200",
+    "detalle": "Catamarca 441 · Córdoba (Capital) · Capital provincial (ruta referencial:"
+   },
+   {
+    "nombre": "Hospital Nuestra Señora de la Misericordia",
+    "telefono": "0351-4344110",
+    "detalle": "Belgrano 1502 · Córdoba (Capital) · Capital provincial (ruta referencial:"
+   }
+  ],
+  "auxilio": [
+   {
+    "nombre": "ACA · auxilio mecánico para socios",
+    "telefono": "0800-777-2894 · *222",
+    "detalle": "Consultá tu cobertura"
+   }
+  ]
+ },
+ "Santa Fe": {
+  "emergencias": [
+   "100",
+   "107",
+   "911"
+  ],
+  "rutas": [
+   {
+    "nombre": "Vialidad Nacional",
+    "telefono": "0800-222-6272",
+    "detalle": "También 0800-333-0073 · lunes a viernes · 140 en rutas concesionadas"
+   }
+  ],
+  "hospitales": [
+   {
+    "nombre": "Nuevo Hospital Central Olga Stucky de Rizzi",
+    "telefono": "03482-489100",
+    "detalle": "Bv. H. Yrigoyen 2051 · Reconquista · RN 11"
+   }
+  ],
+  "auxilio": [
+   {
+    "nombre": "ACA · auxilio mecánico para socios",
+    "telefono": "0800-777-2894 · *222",
+    "detalle": "Consultá tu cobertura"
+   }
+  ]
+ },
+ "Entre Ríos": {
+  "emergencias": [
+   "100",
+   "103",
+   "107",
+   "911"
+  ],
+  "rutas": [
+   {
+    "nombre": "Vialidad Nacional Pasos internacionales",
+    "telefono": "0800-222-6272",
+    "detalle": "También 0800-333-0073 · lunes a viernes · 140 en rutas concesionadas"
+   }
+  ],
+  "hospitales": [
+   {
+    "nombre": "Hospital San Martín",
+    "telefono": "(0343) 423-3707 · 423-5877",
+    "detalle": "Presidente Perón 450 · Paraná · RN 12 / RN 18"
+   },
+   {
+    "nombre": "Hospital Felipe Heras",
+    "telefono": "(0345) 421-2580",
+    "detalle": "Entre Ríos 135 · Concordia · RN 14"
+   },
+   {
+    "nombre": "Hospital Centenario",
+    "telefono": "(03446) 43-3669 · 43-4594",
+    "detalle": "Pasteur 50 · Gualeguaychú · RN 14 / RN 12"
+   }
+  ],
+  "auxilio": [
+   {
+    "nombre": "ACA · auxilio mecánico para socios",
+    "telefono": "0800-777-2894 · *222",
+    "detalle": "Consultá tu cobertura"
+   }
+  ]
+ },
+ "Buenos Aires": {
+  "emergencias": [
+   "100",
+   "103",
+   "107",
+   "911"
+  ],
+  "rutas": [
+   {
+    "nombre": "Vialidad Nacional",
+    "telefono": "0800-222-6272",
+    "detalle": "También 0800-333-0073 · lunes a viernes · 140 en rutas concesionadas"
+   },
+   {
+    "nombre": "Vialidad Nacional",
+    "telefono": "0800-222-6272",
+    "detalle": "También 0800-333-0073 · lunes a viernes · 140 en rutas concesionadas"
+   }
+  ],
+  "auxilio": [
+   {
+    "nombre": "ACA · auxilio mecánico para socios",
+    "telefono": "0800-777-2894 · *222",
+    "detalle": "Consultá tu cobertura"
+   },
+   {
+    "nombre": "ACA · auxilio mecánico para socios",
+    "telefono": "0800-777-2894 · *222",
+    "detalle": "Consultá tu cobertura"
+   }
+  ]
+ },
+ "La Pampa": {
+  "emergencias": [
+   "100",
+   "101",
+   "103",
+   "107",
+   "911"
+  ],
+  "rutas": [
+   {
+    "nombre": "Dirección Provincial de Vialidad de La Pampa — Zona Centro",
+    "telefono": "(02954) 42-4082",
+    "detalle": "Santa Rosa · Estado de rutas: dpv.lapampa.gob.ar"
+   },
+   {
+    "nombre": "Dirección Provincial de Vialidad — Zona Norte",
+    "telefono": "(02302) 42-1352",
+    "detalle": "General Pico · Estado de rutas: dpv.lapampa.gob.ar"
+   },
+   {
+    "nombre": "Vialidad Nacional",
+    "telefono": "0800-222-6272",
+    "detalle": "También 0800-333-0073 · lunes a viernes · 140 en rutas concesionadas"
+   }
+  ],
+  "parques": [
+   {
+    "nombre": "Parque Nacional Lihué Calel",
+    "telefono": "02952-416213",
+    "detalle": "intendencia, Gral. Acha; lun a vie 7:30 a 15:30"
+   }
+  ],
+  "hospitales": [
+   {
+    "nombre": "Establecimiento Asistencial Dr. Lucio Molas",
+    "telefono": "02954-455000",
+    "detalle": "Raúl B. Díaz y Pilcomayo · Santa Rosa · RN 35 / RN 5"
+   }
+  ],
+  "auxilio": [
+   {
+    "nombre": "ACA · auxilio mecánico para socios",
+    "telefono": "0800-777-2894 · *222",
+    "detalle": "Consultá tu cobertura"
+   }
+  ]
+ },
+ "Neuquén": {
+  "emergencias": [
+   "100",
+   "101",
+   "103",
+   "107"
+  ],
+  "rutas": [
+   {
+    "nombre": "Dirección Provincial de Vialidad de Neuquén",
+    "telefono": "(02942) 57-2138 · 43-1527",
+    "detalle": "Mayor Torres 250, Zapala · Estado de rutas: dpvneuquen.gov.ar"
+   },
+   {
+    "nombre": "Vialidad Nacional Pasos internacionales",
+    "telefono": "0800-222-6272",
+    "detalle": "También 0800-333-0073 · lunes a viernes · 140 en rutas concesionadas"
+   }
+  ],
+  "parques": [
+   {
+    "nombre": "Parque Nacional Lanín",
+    "telefono": "(02972) 42-7233 · 42-0664",
+    "detalle": "intendencia, San Martín de los Andes"
+   },
+   {
+    "nombre": "Parque Nacional Nahuel Huapi",
+    "telefono": "(0294) 442-3111 · 442-3121",
+    "detalle": "Intendencia (Bariloche) y emergencias · Emergencias en el parque: 105 ·"
+   }
+  ],
+  "hospitales": [
+   {
+    "nombre": "Hospital Provincial Neuquén Dr. Eduardo Castro Rendón",
+    "telefono": "0299-4490800",
+    "detalle": "Neuquén capital · RN 22 / RN 151"
+   },
+   {
+    "nombre": "Htal. Cutral Co–Plaza Huincul",
+    "telefono": "0299-4962662",
+    "detalle": "Schreiber s/n · Cutral Co · RN 22"
+   },
+   {
+    "nombre": "Htal. San Martín de los Andes Dr. Ramón Carrillo",
+    "telefono": "02972-428542",
+    "detalle": "Av. San Martín 381 · San Martín de los Andes · RN 40 / RN 234"
+   }
+  ],
+  "auxilio": [
+   {
+    "nombre": "ACA · auxilio mecánico para socios",
+    "telefono": "0800-777-2894 · *222",
+    "detalle": "Consultá tu cobertura"
+   }
+  ]
+ },
+ "Río Negro": {
+  "emergencias": [
+   "100",
+   "103",
+   "149",
+   "911"
+  ],
+  "rutas": [
+   {
+    "nombre": "Vialidad Rionegrina",
+    "telefono": "(02920) 42-5490 · 42-3085",
+    "detalle": "Viedma, Winter 70 · Estado de rutas: vialidad.rionegro.gov.ar"
+   },
+   {
+    "nombre": "Agencia Provincial de Seguridad Vial",
+    "telefono": "(02920) 42-3886",
+    "detalle": "25 de Mayo 1127, Viedma · Estado de rutas:"
+   },
+   {
+    "nombre": "Vialidad Nacional Pasos internacionales",
+    "telefono": "0800-222-6272",
+    "detalle": "También 0800-333-0073 · lunes a viernes · 140 en rutas concesionadas"
+   }
+  ],
+  "parques": [
+   {
+    "nombre": "Parque Nacional Nahuel Huapi",
+    "telefono": "(0294) 442-3111 · 442-3121",
+    "detalle": "Intendencia (Av. San Martín 24, Bariloche) y emergencias · Emergencias"
+   },
+   {
+    "nombre": "Parque Nacional Los Arrayanes",
+    "telefono": "(02944) 42-3121 · 42-3111",
+    "detalle": "depende de la intendencia de Nahuel Huapi"
+   }
+  ],
+  "hospitales": [
+   {
+    "nombre": "Hospital Zonal Bariloche Dr. Ramón Carrillo",
+    "telefono": "(0294) 442-6100",
+    "detalle": "San Carlos de Bariloche (Francisco P. Moreno 601) · RN 40 / RN 237"
+   },
+   {
+    "nombre": "Hospital Francisco López Lima",
+    "telefono": "0298-4435852",
+    "detalle": "Gelonch 721 · General Roca · RN 22"
+   },
+   {
+    "nombre": "Hospital Área Programa Viedma Artémides Zatti",
+    "telefono": "(02920) 42-5434",
+    "detalle": "Rivadavia 391 · Viedma · RN 3"
+   }
+  ],
+  "auxilio": [
+   {
+    "nombre": "ACA · auxilio mecánico para socios",
+    "telefono": "0800-777-2894 · *222",
+    "detalle": "Consultá tu cobertura"
+   }
+  ]
+ },
+ "Chubut": {
+  "emergencias": [
+   "100",
+   "101",
+   "103",
+   "107"
+  ],
+  "policia_salud": [
+   {
+    "nombre": "Policía del Chubut teléfonos de contacto publicados en su sitio",
+    "telefono": "(0280) 4482494 / 4482303",
+    "detalle": "sin aclarar la sede"
+   },
+   {
+    "nombre": "Policía — Unidad Regional Trelew",
+    "telefono": "(0280) 442-0891",
+    "detalle": "directorio de la Municipalidad de Trelew"
+   },
+   {
+    "nombre": "Gendarmería Nacional en Trelew",
+    "telefono": "(0280) 448-2654",
+    "detalle": null
+   }
+  ],
+  "rutas": [
+   {
+    "nombre": "Vialidad Nacional Pasos internacionales",
+    "telefono": "0800-222-6272",
+    "detalle": "También 0800-333-0073 · lunes a viernes · 140 en rutas concesionadas"
+   }
+  ],
+  "parques": [
+   {
+    "nombre": "Parque Nacional Los Alerces",
+    "telefono": "+54 9 2945 54-8973",
+    "detalle": "Villa Futalaufquen · También WhatsApp"
+   },
+   {
+    "nombre": "Parque Nacional Lago Puelo",
+    "telefono": "(02944) 49-9232 · 49-9064",
+    "detalle": "intendencia"
+   }
+  ],
+  "auxilio": [
+   {
+    "nombre": "ACA · auxilio mecánico para socios",
+    "telefono": "0800-777-2894 · *222",
+    "detalle": "Consultá tu cobertura"
+   }
+  ]
+ },
+ "Santa Cruz": {
+  "emergencias": [
+   "100",
+   "103",
+   "911"
+  ],
+  "policia_salud": [
+   {
+    "nombre": "Policía de Santa Cruz Piedrabuena 64, Río Gallegos",
+    "telefono": "(02966) 42-2272 · 42-0909",
+    "detalle": "interno 106 Relaciones Públicas"
+   }
+  ],
+  "rutas": [
+   {
+    "nombre": "Administración General de Vialidad Provincial (AGVP)",
+    "telefono": "(02966) 442367 (Int. 241)",
+    "detalle": "Sede Central, Río Gallegos · Estado de rutas: agvp.gob.ar"
+   },
+   {
+    "nombre": "Vialidad Nacional Pasos internacionales",
+    "telefono": "0800-222-6272",
+    "detalle": "También 0800-333-0073 · lunes a viernes · 140 en rutas concesionadas"
+   }
+  ],
+  "parques": [
+   {
+    "nombre": "Parque Nacional Los Glaciares",
+    "telefono": "(02902) 49-1005 · 49-1788",
+    "detalle": "El Calafate; Centro de Informes 02902-492504"
+   },
+   {
+    "nombre": "Parque Nacional Perito Moreno",
+    "telefono": "02962-409358",
+    "detalle": "Gobernador Gregores"
+   },
+   {
+    "nombre": "Parque Nacional Monte León",
+    "telefono": "02962-498184",
+    "detalle": "Puerto Santa Cruz"
+   }
+  ],
+  "hospitales": [
+   {
+    "nombre": "Hospital Regional Río Gallegos",
+    "telefono": "(02966) 42-0641 · 42-6221",
+    "detalle": "Río Gallegos (José Ingenieros 98) · RN 3"
+   },
+   {
+    "nombre": "Hospital Zonal Padre José Tardivo",
+    "telefono": "(0297) 485-1389 · 485-3417",
+    "detalle": "Caleta Olivia · RN 3"
+   },
+   {
+    "nombre": "Hospital Seccional Dr. Oscar H. Natale",
+    "telefono": "(02963) 43-2011",
+    "detalle": "Perito Moreno · RN 40"
+   }
+  ],
+  "auxilio": [
+   {
+    "nombre": "ACA · auxilio mecánico para socios",
+    "telefono": "0800-777-2894 · *222",
+    "detalle": "Consultá tu cobertura"
+   }
+  ]
+ },
+ "Tierra del Fuego": {
+  "emergencias": [
+   "100",
+   "101",
+   "103",
+   "107",
+   "911"
+  ],
+  "policia_salud": [
+   {
+    "nombre": "Jefatura de Policía",
+    "telefono": "+54 2901 421-773",
+    "detalle": "Gobernador E. Deloqui 492"
+   }
+  ],
+  "rutas": [
+   {
+    "nombre": "Vialidad Nacional Pasos internacionales",
+    "telefono": "0800-222-6272",
+    "detalle": "También 0800-333-0073 · lunes a viernes · 140 en rutas concesionadas"
+   }
+  ],
+  "parques": [
+   {
+    "nombre": "Parque Nacional Tierra del Fuego",
+    "telefono": "(02901) 57-7931 · 57-7993",
+    "detalle": "intendencia"
+   }
+  ],
+  "hospitales": [
+   {
+    "nombre": "Hospital Regional Ushuaia Gobernador Ernesto M. Campos",
+    "telefono": "02901 - 441000",
+    "detalle": "Av. 12 de Octubre y Maipú · Ushuaia · RN 3"
+   },
+   {
+    "nombre": "Hospital Regional Río Grande",
+    "telefono": "(02964) 42-2342 · 42-4654",
+    "detalle": "Ameghino 709 · Río Grande · RN 3"
+   }
+  ],
+  "auxilio": [
+   {
+    "nombre": "ACA · auxilio mecánico para socios",
+    "telefono": "0800-777-2894 · *222",
+    "detalle": "Consultá tu cobertura"
+   }
+  ]
+ }
+}

@@ -161,3 +161,69 @@ def main(folder: str):
 
 if __name__ == "__main__":
     main(sys.argv[1] if len(sys.argv) > 1 else "../data")
+
+
+# ------------------------------------------------------------------ teléfonos útiles por provincia
+
+PHONE = re.compile(r"(\+54[\d\s-]{8,}|\(0\d{2,4}\)\s?\d|0\d{2,4}\s?-\s?\d|0\d{3,4}-\d|0800-\d{3}-\d{4}|\*\d{3}\b)")
+SECTIONS = {"POLICÍA": "policia_salud", "RUTAS": "rutas", "PARQUES": "parques", "HOSPITALES": "hospitales", "AUXILIO": "auxilio"}
+
+
+def telefonos(path: Path) -> dict:
+    """{provincia: {emergencias: [...], policia_salud|rutas|parques|hospitales|auxilio: [{nombre, telefono, detalle}]}}"""
+    out: dict[str, dict] = {}
+    with pdfplumber.open(path) as pdf:
+        for page in pdf.pages:
+            words = page.extract_words(extra_attrs=["fontname", "size"])
+            if "TELÉFONOS" not in _text([w for w in words if w["top"] > page.height - 40]):
+                continue
+            heads = sorted(((w["top"], _province(_text([x for x in words if abs(x["top"] - w["top"]) < 3 and "Caveat" in x["fontname"]])))
+                            for w in words if "Caveat" in w["fontname"] and w["size"] >= 20), key=lambda h: h[0])
+            heads = [h for i, h in enumerate(heads) if h[1] and (i == 0 or heads[i - 1][1] != h[1])]
+            mid = page.width / 2
+            for i, (top, prov) in enumerate(heads):
+                bottom = heads[i + 1][0] if i + 1 < len(heads) else page.height - 40
+                data = out.setdefault(prov, {"emergencias": []})
+                region = [w for w in words if top - 2 <= w["top"] < bottom - 2]
+                data["emergencias"] += [w["text"].strip("·") for w in region if "Oswald" in w["fontname"] and w["text"].strip("·").isdigit()]
+                for left in (True, False):
+                    col = [w for w in region if (w["x0"] < mid - 5) == left]
+                    lines: list[list] = []
+                    for w in sorted(col, key=lambda w: (w["top"], w["x0"])):
+                        if lines and abs(lines[-1][0]["top"] - w["top"]) < 2.5:
+                            lines[-1].append(w)
+                        else:
+                            lines.append([w])
+                    section, entry = None, None
+                    for ws in lines:
+                        ws.sort(key=lambda w: w["x0"])
+                        text, size = _text(ws), max(w["size"] for w in ws)
+                        if "Emoji" in ws[0]["fontname"] and size >= 8.5:
+                            section = next((v for k, v in SECTIONS.items() if k in text.upper()), None)
+                            entry = None
+                            continue
+                        if not section or "Caveat" in ws[0]["fontname"]:
+                            continue
+                        m = PHONE.search(text)
+                        if m and size >= 7.5:  # renglón con nombre y teléfono
+                            name, phone = text[: m.start()].strip(" —-"), text[m.start():].strip()
+                            if not name and entry:  # el teléfono vino en un renglón propio, el nombre sigue abajo
+                                entry["telefono"] = phone
+                                continue
+                            entry = {"nombre": name, "telefono": phone, "detalle": None}
+                            data.setdefault(section, []).append(entry)
+                        elif entry and 7.5 <= size < 8.5 and not m:  # nombre en dos renglones
+                            entry["nombre"] = f"{entry['nombre']} {text}".strip()
+                        elif entry and size < 7.5 and not entry["detalle"]:
+                            entry["detalle"] = text
+            for d in out.values():
+                d["emergencias"] = sorted(set(d["emergencias"]), key=lambda x: (len(x), x))
+    return out
+
+
+def main_telefonos(folder: str):
+    pdf = next(p for p in Path(folder).glob("*.pdf") if (pdfplumber.open(p).metadata or {}).get("Title") == "ruta.html")  # «Ruta segura con datos»
+    data = telefonos(pdf)
+    dest = OUT.parent / "telefonos.json"
+    dest.write_text(json.dumps(data, ensure_ascii=False, indent=1))
+    print(f"teléfonos de {len(data)} provincias → {dest}")
