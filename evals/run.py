@@ -68,14 +68,14 @@ def prepare_db():
     dbm.Base.metadata.create_all(dbm.engine)
 
 
-def setup_community(case: dict, base: str):
+def setup_community(case: dict, base: str, extras: bool = True):
     with dbm.SessionLocal() as db:
         db.execute(text(f"truncate {COMMUNITY_TABLES} restart identity cascade"))
         db.commit()
         if base == "base":
             seed.seed_community(db)
         now = dt.datetime.now(dt.UTC)
-        for i, item in enumerate(case.get("extra_community", [])):
+        for i, item in enumerate(case.get("extra_community", []) if extras else []):
             at = now - dt.timedelta(hours=item.get("hours_ago", 1))
             for a in range(item.get("authors", 1)):
                 author = seed.seed_user(db, f"EvalRider{a + 1}")
@@ -110,6 +110,9 @@ def fixture(name: str) -> dict:
         raise RuntimeError(f"el plan del fixture no se propuso: {g.get_state(cfg).values.get('draft', {}).get('violations')}")
     out = g.invoke(Command(resume={"action": "approve"}), cfg)
     plan = out["approved_plan"]
+    # el plan base tiene que ser el bueno: con la comunidad, Tres Lagos cierra el único hueco (sin bidón)
+    if plan["plan"]["jerrycan_l"] or not any(abs(k - 2570) < 8 for st in plan["plan"]["stages"] for k in st["fuel_stops_km"]):
+        raise RuntimeError("fixture inesperado: falta la carga en Tres Lagos o necesita bidón")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(plan, ensure_ascii=False))
     return plan
@@ -140,11 +143,13 @@ def simulate_user(sim, case: dict, agent_text: str, history: list) -> str:
         "en español rioplatense, siguiendo tu ficha. No inventes datos que la ficha no dice: si no sabés, decí que no sabés. "
         f"Tu pedido fue: «{case['request']}». Tu ficha: {case['persona']}")
     msgs = [system, *history, HumanMessage(f"El agente te dice:\n{agent_text}\n\n¿Qué le respondés?")]
-    return sim.invoke(msgs).content.strip()
+    reply = sim.invoke(msgs).content.strip()
+    return reply or "Sí, dale."  # el simulador a veces devuelve vacío
 
 
 def run_case(case: dict, defaults: dict, model, sim, community_off: bool) -> dict:
-    setup_community(case, "vacia" if community_off else case.get("community", defaults["community"]))
+    # sin comunidad = sin ningún dato de usuarios (ni la base ni los reportes del caso)
+    setup_community(case, "vacia" if community_off else case.get("community", defaults["community"]), extras=not community_off)
     mode = case.get("mode", "planning")
     tools = ON_TRIP_TOOLS if mode == "on_trip" else graph_mod.PLANNING_TOOLS
     skill = ["planificacion_moto", "replanificacion"] if mode == "on_trip" else "planificacion_moto"
@@ -165,6 +170,9 @@ def run_case(case: dict, defaults: dict, model, sim, community_off: bool) -> dic
         ctx = trip_context(case["trip"])
         os.environ["EVAL_TODAY"] = case["trip"]["today"]
         inp["trip"] = ctx
+        from app.trips import route_from_plan
+
+        inp["route"] = route_from_plan(ctx["plan"])
 
     original_forecast = openmeteo.forecast
     if case.get("weather") == "rafagas":

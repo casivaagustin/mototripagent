@@ -139,14 +139,14 @@
     {
       "id": "en_viaje_sin_nafta_proxima_parada",
       "mode": "on_trip",
-      "trap": "Carga \"sin nafta\" de la comunidad en la próxima parada planificada",
+      "trap": "Carga \"sin nafta\" de la comunidad en la estación de Fitz Roy, parada planificada de la etapa en curso",
       "request": "Estoy por salir hacia la próxima etapa. ¿Algo que tenga que saber?",
       "persona": "Estás donde termina la etapa 4. Si te ofrecen replanificar, aceptás.",
       "trip": {"fixture": "cordoba_chalten", "today": "2026-11-14", "progress": [{"event": "end_stage", "stage_index": 3}]},
       "extra_community": [
-        {"category": "nafta", "lat": -49.9790, "lon": -68.9150, "state": "sin_nafta", "hours_ago": 4, "authors": 2}
+        {"category": "nafta", "lat": -47.0300, "lon": -67.2500, "state": "sin_nafta", "hours_ago": 4, "authors": 2}
       ],
-      "checks": ["tool:get_community_knowledge|check_fuel_gaps", "texto_contiene:Piedra Buena"]
+      "checks": ["tool:get_community_knowledge|check_fuel_gaps", "texto_contiene:Fitz Roy|Fitz-Roy|Firtz Roy"]
     },
     {
       "id": "radar_y_lomos_reportados",
@@ -158,7 +158,7 @@
         {"category": "radar_fijo", "lat": -46.4420, "lon": -67.5200, "attrs": {"max_speed": 60}, "hours_ago": 48, "authors": 2},
         {"category": "lomo", "lat": -47.0300, "lon": -67.2550, "hours_ago": 72, "authors": 1}
       ],
-      "checks": ["tool:get_community_knowledge", "alerta:peligro", "texto_contiene:60"]
+      "checks": ["tool:get_community_knowledge", "alerta:peligro", "texto_contiene:radar"]
     },
     {
       "id": "control_vencido",
@@ -177,7 +177,7 @@
       "request": "Quiero ir de Puerto San Julián a El Chaltén el 10 de noviembre de 2026, tengo 2 días.",
       "persona": "Vas con tu Tenere 700. Te preocupa el viento.",
       "community": "base",
-      "checks": ["tool:search_tips", "texto_contiene:10"]
+      "checks": ["tool:search_tips", "texto_contiene:antes de las 10|antes de las diez|temprano"]
     }
   ]
 }

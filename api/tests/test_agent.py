@@ -224,3 +224,22 @@ def test_weather_alerts_from_forecast(monkeypatch):
     g, cfg = run([call("get_route", {"places": ["A", "B"]}), call("build_plan", {"start_date": "2026-12-20", "stages": stages}), AIMessage("ok")])
     plan = g.invoke({"messages": [HumanMessage("x")], "profile": PROFILE, "bike": TENERE}, cfg)["__interrupt__"][0].value["draft"]["plan"]
     assert [a["type"] for a in plan["alerts"] if a["type"] in ("clima", "sin_datos")] == ["sin_datos"]
+
+
+def test_community_hazards_and_excluded_station_become_alerts(monkeypatch):
+    knowledge = {
+        "places": [
+            {"id": 2, "category": "nafta", "name": "YPF Cerrada", "lat": 0, "lon": 0, "attrs": {}, "confidence": 1.0,
+             "states": [{"estado": "cerrado", "reportes": 3, "confianza": 1.0, "ultimo": "2026-11-02"}], "last_report": "2026-11-02", "km": 200.2},
+            {"id": 3, "category": "radar_fijo", "name": "Radar", "lat": 0, "lon": 0, "attrs": {"max_speed": 60}, "confidence": 0.67,
+             "states": [], "last_report": "2026-10-01", "km": 700},
+        ],
+        "hazards": [], "segments": [],
+    }
+    monkeypatch.setattr(tools.community, "along_route", lambda r: knowledge)
+    stages = [{"to_km": 500, "to_name": "A"}, {"to_km": 1000, "to_name": "B"}]
+    g, cfg = run([call("get_route", {"places": ["A", "B"]}), call("build_plan", {"start_date": "2026-12-01", "stages": stages}), AIMessage("ok")])
+    plan = g.invoke({"messages": [HumanMessage("x")], "profile": PROFILE, "bike": TENERE}, cfg)["__interrupt__"][0].value["draft"]["plan"]
+    peligro = next(a for a in plan["alerts"] if a["type"] == "peligro")
+    assert peligro["stage_index"] == 1 and "radar fijo a 60 km/h en el km 700" in peligro["explanation"]
+    assert any("YPF Cerrada" in a["explanation"] and "3 moteros" in a["explanation"] for a in plan["alerts"] if a["type"] == "nafta")

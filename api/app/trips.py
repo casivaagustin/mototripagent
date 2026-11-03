@@ -286,7 +286,8 @@ def route_from_plan(plan: dict) -> dict:
     coords = [(lon, lat) for lat, lon in plan.get("geometry") or []]
     total = plan["plan"]["total_km"]
     return {"coords": coords, "cum_km": cumulative_km(coords, total), "total_km": total,
-            "total_hours": sum(s["hours"] for s in plan["plan"]["stages"]), "gravel": [], "places": []}
+            "total_hours": sum(s["hours"] for s in plan["plan"]["stages"]), "gravel": [],
+            "places": [{"name": plan["plan"]["origin"]}, {"name": plan["plan"]["destination"]}]}
 
 
 def trip_context(db: Session, trip: Trip, user: User, stage_index: int | None = None) -> dict:
@@ -383,7 +384,9 @@ def post_live(trip_id: int, data: LiveIn, request: Request, user: User = Depends
     if data.lat is not None and data.lon is not None:
         ctx["position"] = {"lat": data.lat, "lon": data.lon}
         text += f"\n[ubicación actual: {data.lat:.5f},{data.lon:.5f}]"
-    return stream_agent(request, trip.id, user.id, {"messages": [HumanMessage(text)], "trip": ctx, **agent_context(db, trip, user)}, mode="on_trip")
+    # la ruta del plan vigente queda cargada: comunidad y clima de lo que falta sin recalcular nada
+    payload = {"messages": [HumanMessage(text)], "trip": ctx, "route": route_from_plan(ctx["plan"]), "pois": None, **agent_context(db, trip, user)}
+    return stream_agent(request, trip.id, user.id, payload, mode="on_trip")
 
 
 @router.get("/trips/{trip_id}/versions")

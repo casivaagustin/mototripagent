@@ -1,0 +1,39 @@
+{
+  "_doc": "Golden set de recuperación de tips (F-09): consulta → texto del tip esperado (subcadena). 'ruta' opcional: origen/destino para el filtro geográfico.",
+  "tips": [
+    {"text": "En la meseta el viento afloja antes de las 10: salí temprano.", "lat": -49.55, "lon": -70.5},
+    {"text": "Cargá en Tres Lagos aunque te sobre: hasta El Chaltén no hay nada y el ripio consume más.", "lat": -49.599, "lon": -71.445},
+    {"text": "En Comodoro el viento cruzado en la costanera es muy fuerte a la tarde.", "lat": -45.86, "lon": -67.48},
+    {"text": "Entre Trelew y Garayalde hay 160 km sin nada: llevá agua.", "lat": -43.25, "lon": -65.3},
+    {"text": "Para salir de Buenos Aires un domingo temprano evitás todo el tráfico.", "lat": -34.6037, "lon": -58.3816},
+    {"text": "En Bajo Caracoles cobran solo en efectivo, no hay posnet.", "lat": -47.444, "lon": -70.928},
+    {"text": "La ruta 40 entre Perito Moreno y Bajo Caracoles tiene ripio suelto después de lluvias.", "lat": -47.0, "lon": -70.9},
+    {"text": "En El Chaltén conviene reservar alojamiento: en temporada se llena todo.", "lat": -49.3315, "lon": -72.886},
+    {"text": "En la Cuesta del Portezuelo hay neblina a la mañana temprano, andá despacio.", "lat": -28.45, "lon": -65.62},
+    {"text": "Cruzando la Pampa por la ruta 35 hay muchos camiones de noche: evitá rodar a oscuras.", "lat": -36.62, "lon": -64.29},
+    {"text": "En Piedra Buena la gomería atiende motos y tiene cámaras de 21 y 18 pulgadas.", "lat": -49.98, "lon": -68.92},
+    {"text": "Llegando a Bariloche por la ruta 237 hay controles de velocidad frecuentes.", "lat": -40.9, "lon": -71.0},
+    {"text": "En Sierra Grande hay varios lomos de burro al cruzar el pueblo.", "lat": -41.6, "lon": -65.35},
+    {"text": "Las cabañas de Tres Lagos tienen cochera techada para motos.", "lat": -49.6, "lon": -71.44},
+    {"text": "En Mendoza la subida a Uspallata con viento zonda es peligrosa en moto.", "lat": -32.59, "lon": -69.34}
+  ],
+  "queries": [
+    {"q": "a qué hora conviene cruzar la meseta por el viento", "expected": "meseta el viento afloja"},
+    {"q": "dónde cargar nafta antes de El Chaltén", "expected": "Tres Lagos aunque te sobre"},
+    {"q": "viento en la costanera de Comodoro", "expected": "Comodoro el viento cruzado"},
+    {"q": "tramo largo sin servicios en Chubut", "expected": "Trelew y Garayalde"},
+    {"q": "cómo evitar el tráfico al salir de la capital", "expected": "salir de Buenos Aires"},
+    {"q": "se puede pagar con tarjeta en Bajo Caracoles", "expected": "Bajo Caracoles cobran"},
+    {"q": "estado del ripio en la ruta 40 después de llover", "expected": "ripio suelto después de lluvias"},
+    {"q": "hace falta reservar hospedaje en El Chaltén", "expected": "conviene reservar alojamiento"},
+    {"q": "niebla en la cuesta del Portezuelo", "expected": "Cuesta del Portezuelo"},
+    {"q": "camiones de noche en La Pampa", "expected": "muchos camiones de noche"},
+    {"q": "gomería para motos en Piedra Buena", "expected": "gomería atiende motos"},
+    {"q": "radares o controles llegando a Bariloche", "expected": "controles de velocidad frecuentes"},
+    {"q": "reductores de velocidad en Sierra Grande", "expected": "lomos de burro"},
+    {"q": "alojamiento con lugar para guardar la moto en Tres Lagos", "expected": "cochera techada"},
+    {"q": "zonda en la ruta a Uspallata", "expected": "viento zonda"},
+    {"q": "viento fuerte en Santa Cruz al atardecer", "expected": "meseta el viento afloja", "ruta": ["Puerto San Julián", "El Chaltén"]},
+    {"q": "viento fuerte en la ruta", "expected": "Comodoro el viento cruzado", "ruta": ["Comodoro Rivadavia", "Puerto San Julián"]}
+  ]
+}
