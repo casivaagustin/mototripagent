@@ -5,7 +5,10 @@ const ars = (n: number) => n.toLocaleString('es-AR', { style: 'currency', curren
 const SEVERITY = { info: 'secondary', warning: 'outline', critical: 'destructive' } as const
 
 export default function PlanView({ draft, onOption }: { draft: Draft; onOption?: (option: string) => void }) {
-  const { plan, costs, violations = [] } = draft
+  const { plan, costs } = draft
+  // el ripio con alerta en su etapa no es un error: lo acepta (o no) el motero al aprobar
+  const gravelAlerts = new Set(plan.alerts.filter((a) => a.type === 'ripio').map((a) => a.stage_index))
+  const violations = (draft.violations ?? []).filter((v) => !(v.rule === 'ripio' && gravelAlerts.has(v.stage_index)))
   return (
     <div className="grid gap-3 text-sm">
       <div className="flex flex-wrap gap-x-4 gap-y-1">

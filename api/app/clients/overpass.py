@@ -1,5 +1,7 @@
 """Overpass (OSM): estaciones de servicio y alojamiento cerca de la ruta."""
 
+import time
+
 from app import config
 from app.clients.cache import ExternalAPIError, fetch
 from app.geo import near_route
@@ -14,20 +16,40 @@ FILTERS = {
 CHUNK_KM = 150  # bbox chicas: con consultas pesadas Overpass devuelve 0 elementos sin avisar
 
 
+# Overpass es complemento (ADR-0021): nunca puede trabar un turno del agente.
+# Presupuesto total por consulta; si se pasa o falla, circuito abierto por un rato.
+BUDGET_S = 45
+COOLDOWN_S = 600
+_down_until = 0.0
+
+
 def along_route(route: dict, kind: str, radius_km: float = 3) -> list[dict]:
+    global _down_until
+    if time.monotonic() < _down_until:
+        raise ExternalAPIError("Overpass no responde (se reintenta en unos minutos)")
+    try:
+        return _along_route(route, kind, radius_km)
+    except ExternalAPIError:
+        _down_until = time.monotonic() + COOLDOWN_S
+        raise
+
+
+def _along_route(route: dict, kind: str, radius_km: float) -> list[dict]:
     coords, cum = route["coords"], route["cum_km"]
     found: dict[str, dict] = {}
-    start = 0
+    start, t0 = 0, time.monotonic()
     for i, k in enumerate(cum):
         if k - cum[start] < CHUNK_KM and i < len(cum) - 1:
             continue
+        if time.monotonic() - t0 > BUDGET_S:  # lo ya consultado queda en caché para la próxima
+            raise ExternalAPIError("Overpass demasiado lento")
         seg = coords[start : i + 1]
         start = i
         # bbox del tramo + radio (≈ 1° = 111 km): barato para Overpass; el filtro fino por distancia es local
         pad = radius_km / 111 * 1.5
         bbox = f"{min(c[1] for c in seg) - pad:.4f},{min(c[0] for c in seg) - pad:.4f},{max(c[1] for c in seg) + pad:.4f},{max(c[0] for c in seg) + pad:.4f}"
         q = "".join(f"{f}({bbox});" for f in FILTERS[kind])
-        body = fetch("POST", URL, data={"data": f"[out:json][timeout:50];({q});out center tags;"}, timeout=60, min_interval_s=1.0, waits=(5,))
+        body = fetch("POST", URL, data={"data": f"[out:json][timeout:25];({q});out center tags;"}, timeout=30, min_interval_s=1.0, waits=())
         if body.get("remark"):
             raise ExternalAPIError(f"Overpass: {body['remark']}")
         for el in body.get("elements", []):

@@ -410,6 +410,14 @@ def build_plan(start_date: str, stages: list[StageInput], state: State, call_id:
     fuel_price = energia.median_super_price(cache.get("nafta:3") or []) or config.FUEL_PRICE_ARS
     costs = calc.estimate_costs(built, bike.kml, fuel_price, config.LODGING_ARS[profile.lodging_pref])
     violations = calc.validate_plan(plan, profile, bike)
+    # El ripio fuera de tolerancia no lo arregla el LLM: lo acepta (o no) el motero. Si el LLM no puso
+    # la alerta de esa etapa, la pone el código, con evidencia y opciones, así el plan puede proponerse.
+    flagged = {a.stage_index for a in plan.alerts if a.type == "ripio"}
+    for v in violations:
+        if v.rule == "ripio" and v.stage_index not in flagged:
+            plan.alerts.append(Alert(type="ripio", severity="warning", stage_index=v.stage_index, evidence="get_route",
+                                     explanation=f"Etapa {v.stage_index + 1}: {v.detail}.",
+                                     options=["Aceptar el ripio", "Buscar una ruta alternativa por asfalto"]))
     prev = state.get("draft") or {}
     attempt = (0 if prev.get("proposed") else prev.get("attempt") or 0) + 1
     draft = {

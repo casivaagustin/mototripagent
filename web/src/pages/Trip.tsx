@@ -19,6 +19,10 @@ const TOOL_LABEL: Record<string, string> = {
   split_stages: 'Cortando etapas',
   find_along_route: 'Buscando sobre la ruta',
   check_fuel_gaps: 'Revisando la autonomía',
+  get_community_knowledge: 'Consultando a la comunidad',
+  search_tips: 'Buscando consejos de otros moteros',
+  get_trip: 'Leyendo el plan vigente',
+  get_trip_progress: 'Viendo en qué etapa estás',
   get_weather: 'Mirando el clima',
   build_plan: 'Armando y validando el plan',
   propose_plan: 'Presentando el plan',
@@ -41,7 +45,11 @@ export default function TripPage() {
   const messages = [...((onTrip ? trip.data?.live?.messages : trip.data?.messages) ?? []), ...live]
   const [useGps, setUseGps] = useState(true)
   // Llaves: en Chrome reciente scrollIntoView devuelve una Promise y React la trataría como cleanup.
-  useEffect(() => { bottom.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages.length])
+  // Solo el contenedor del chat: scrollIntoView movía toda la página.
+  useEffect(() => {
+    const box = bottom.current?.parentElement
+    box?.scrollTo({ top: box.scrollHeight, behavior: 'smooth' })
+  }, [messages.length])
   // cuando el agente termina de contestar, el foco vuelve al input (deshabilitado mientras piensa)
   useEffect(() => { if (!busy) input.current?.focus() }, [busy, trip.data?.pending_decision])
 
