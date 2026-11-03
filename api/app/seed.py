@@ -74,6 +74,13 @@ def seed_community(db):
 def run():
     with SessionLocal() as db:
         seed_community(db)
+        try:
+            from app.tips import embed_missing
+
+            if n := embed_missing(db):
+                print(f"seed: {n} embeddings de tips calculados")
+        except Exception as e:  # noqa: BLE001 — sin modelo los tips se guardan igual
+            print(f"seed: embeddings pendientes ({e})")
         if db.scalar(select(User).where(User.email == DEMO_EMAIL)):
             return
         user = User(email=DEMO_EMAIL, alias="Demo", password_hash=hasher.hash(DEMO_PASSWORD))

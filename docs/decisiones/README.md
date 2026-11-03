@@ -15,7 +15,7 @@ Registro histórico de decisiones. Una decisión nunca se borra: si cambia, se e
 | [0009](0009-cache-de-apis-externas.md) | Caché de APIs externas para reproducibilidad | 2026-10-12 | Propuesta |
 | [0010](0010-fuentes-de-datos-externas.md) | Fuentes de datos externas | 2026-10-12 | Propuesta |
 | [0011](0011-alcance-v1-ampliado.md) | Alcance v1 ampliado (v2 entra a v1, exportación postergada, bitácora) | 2026-10-12 | Aceptada |
-| [0012](0012-embeddings-para-tips.md) | Embeddings para los tips (sentence-transformers + pgvector) | 2026-10-12 | Propuesta |
+| [0012](0012-embeddings-para-tips.md) | Embeddings para los tips (modelo multilingüe local + pgvector) | 2026-10-12 | Aceptada |
 | [0013](0013-shadcn-ui.md) | shadcn/ui para el frontend | 2026-10-12 | Aceptada |
 | [0014](0014-langgraph.md) | LangGraph para el agente | 2026-10-12 | Aceptada |
 | [0015](0015-modelo-de-datos-de-la-comunidad.md) | Modelo de la comunidad: lugares, estados y tramos | 2026-10-12 | Aceptada |

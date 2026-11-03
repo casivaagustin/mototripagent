@@ -23,3 +23,22 @@ def engine():
     db.Base.metadata.drop_all(db.engine)
     db.Base.metadata.create_all(db.engine)
     return db.engine
+
+
+def fake_embed(text: str) -> list[float]:
+    """Bolsa de palabras hasheada a 384 dimensiones: determinística y sin bajar el modelo."""
+    import hashlib
+    import re
+
+    v = [0.0] * 384
+    for w in re.findall(r"\w+", text.lower()):
+        if len(w) > 3:
+            v[int(hashlib.md5(w.encode()).hexdigest(), 16) % 384] += 1.0
+    return v if any(v) else [1.0] + [0.0] * 383
+
+
+@pytest.fixture(autouse=True)
+def _no_model(monkeypatch):
+    from app import embeddings
+
+    monkeypatch.setattr(embeddings, "embed", fake_embed)

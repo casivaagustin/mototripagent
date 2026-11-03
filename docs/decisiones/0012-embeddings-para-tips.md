@@ -1,7 +1,7 @@
 # ADR-0012 · Embeddings para los tips
 
 - **Fecha:** 2026-10-12
-- **Estado:** Propuesta
+- **Estado:** Aceptada (ver Implementación)
 
 ## Contexto
 
@@ -24,3 +24,10 @@ Modelo multilingüe de `sentence-transformers` corriendo dentro del contenedor d
 - Los tips se indexan al confirmarse (HITL), uno a la vez: el costo de cómputo es despreciable.
 - La imagen de la API es más pesada; el modelo se descarga en el build, no en runtime.
 - Cambiar de modelo obliga a recalcular todos los embeddings (se documenta el modelo usado junto a cada vector).
+
+## Implementación (2026-11-03)
+
+- **Estado:** Aceptada.
+- El mismo modelo (`paraphrase-multilingual-MiniLM-L12-v2`, 384 dimensiones) corre con **fastembed** (ONNX) en lugar de `sentence-transformers`: evita sumar PyTorch (~2 GB) a la imagen. El modelo se baja en el build a `/models` (~240 MB).
+- Búsqueda: similitud coseno en pgvector, filtro `ST_DWithin` a 30 km de la ruta para tips con ubicación (los que no tienen ubicación valen para cualquier ruta), umbral mínimo 0,35 y agrupamiento de casi duplicados (similitud ≥ 0,9) que suman consenso.
+- Los tests usan un embedding falso determinístico (bolsa de palabras hasheada) para no bajar el modelo.

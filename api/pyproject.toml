@@ -5,6 +5,7 @@ requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20.1",
     "fastapi>=0.162.0",
+    "fastembed>=0.9.1",
     "geoalchemy2>=0.20.0",
     "httpx>=0.28.1",
     "langchain-openai>=1.7.3",

@@ -10,7 +10,7 @@ from langchain_core.tools import tool
 from langgraph.types import Command, interrupt
 
 from app import community
-from app.agent.tools import CallId, State, ToolError, _reply, _route, get_community_knowledge, safe
+from app.agent.tools import CallId, State, ToolError, _reply, _route, get_community_knowledge, safe, search_tips
 from app.db import FuelLog, SessionLocal, Tip, Trip, User
 from app.geo import point_at_km
 
@@ -141,4 +141,4 @@ def propose_entries(state: State, call_id: CallId) -> Command:
     return _reply(call_id, text, **updates)
 
 
-LOGBOOK_TOOLS = [get_trip, get_community_knowledge, draft_observation, draft_tip, draft_fuel_log, propose_entries]
+LOGBOOK_TOOLS = [get_trip, get_community_knowledge, search_tips, draft_observation, draft_tip, draft_fuel_log, propose_entries]

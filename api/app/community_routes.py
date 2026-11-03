@@ -119,3 +119,11 @@ def community_map(bbox: str, categories: str | None = Query(None), user: User = 
             out.append({"kind": "nota", "id": t.id, "category": "nota", "lat": shp.y, "lon": shp.x, "note": t.text,
                         "author": aliases.get(t.author_id), "last_report": t.created_at})
     return out
+
+
+@router.get("/community/tips")
+def search_tips(q: str = Query(min_length=3, max_length=300), user: User = Depends(auth.current_user)):
+    """Búsqueda semántica de tips (F-09)."""
+    from app import tips
+
+    return tips.search(q, k=10)
