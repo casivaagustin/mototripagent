@@ -9,7 +9,7 @@ SECRET_KEY = (os.getenv("SECRET_KEY") or "dev-only-secret-not-for-production-use
 if ENV == "prod" and SECRET_KEY.startswith("dev-only"):
     raise RuntimeError("definí SECRET_KEY en producción")
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
-LLM_MODEL = (os.getenv("LLM_MODEL") or "openai/gpt-4.1-mini")
+LLM_MODEL = (os.getenv("LLM_MODEL") or "qwen/qwen3-235b-a22b-2507")  # elegido por la evaluación (06-evaluacion)
 OVERPASS_URL = os.getenv("OVERPASS_URL") or "https://overpass-api.de/api/interpreter"  # mirror: https://overpass.private.coffee/api/interpreter
 CACHE_MODE = (os.getenv("CACHE_MODE") or "cached")  # live | cached | offline (ADR-0009)
 # caché de desarrollo; la evaluación usa evals/cache, versionada (ADR-0009)

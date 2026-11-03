@@ -95,4 +95,4 @@ Entrega final: **domingo 8/11/2026, 23:59**. Parcial 1 sugerido después de la c
 
 ## Preguntas abiertas
 
-- ❓ Modelo concreto en OpenRouter (se decide comparando en la evaluación).
+- ✅ Modelo: `qwen/qwen3-235b-a22b-2507`, elegido comparando tres modelos en la evaluación ([06](06-evaluacion.md)).

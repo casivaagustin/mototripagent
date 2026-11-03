@@ -105,7 +105,7 @@ cp .env.example .env
 | Variable | Para qué | Por defecto |
 |---|---|---|
 | `OPENROUTER_API_KEY` | **Obligatoria** para hablar con el agente | — |
-| `LLM_MODEL` | Modelo de OpenRouter | `openai/gpt-4.1-mini` |
+| `LLM_MODEL` | Modelo de OpenRouter | `qwen/qwen3-235b-a22b-2507` |
 | `CACHE_MODE` | `live` / `cached` / `offline` para las APIs externas | `cached` |
 | `SECRET_KEY` | Firma de la sesión (obligatoria en producción) | clave de desarrollo |
 | `SMTP_*`, `SMTP_FROM`, `APP_URL` | Correos de invitación: Mailpit en local, Resend en producción | Mailpit |
@@ -164,8 +164,8 @@ cd api && uv run python ../evals/run.py --rag                         # recupera
 
 | Modelo | Detección de trampas | Planes válidos | Pasos | Latencia | Costo (19 casos) |
 |---|---|---|---|---|---|
-| qwen3-235b | **0,84** | 5/5 | 13,5 | 94 s | **US$ 0,15** |
-| **gpt-4.1-mini** (elegido) | 0,79 | 4/5 | 7,8 | 25 s | US$ 0,31 |
+| **qwen3-235b** (elegido) | **0,84** | 5/5 | 13,5 | 94 s | **US$ 0,15** |
+| gpt-4.1-mini | 0,79 | 4/5 | 7,8 | 25 s | US$ 0,31 |
 | gemini-2.5-flash | 0,63 | 3/5 | 6,1 | **18 s** | US$ 0,23 |
 
 - **Comunidad**: en los 5 casos que dependen de datos de usuarios, **0/5 sin la base vs. 4/5 con ella**.

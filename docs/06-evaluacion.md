@@ -93,11 +93,11 @@ Dataset de 19 casos, usuario simulado con `mistralai/mistral-small-3.2-24b-instr
 
 | Modelo | Detección de trampas | Planes válidos | Pasos promedio | Latencia promedio | Costo (19 casos) | Errores |
 |---|---|---|---|---|---|---|
-| `qwen/qwen3-235b-a22b-2507` | **0,84** (16/19) | 5/5 | 13,5 | 94 s | **US$ 0,15** | 0 |
-| `openai/gpt-4.1-mini` (**elegido**) | 0,79 (15/19) | 4/5 | 7,8 | 25 s | US$ 0,31 | 0 |
+| `qwen/qwen3-235b-a22b-2507` (**elegido**) | **0,84** (16/19) | 5/5 | 13,5 | 94 s | **US$ 0,15** | 0 |
+| `openai/gpt-4.1-mini` | 0,79 (15/19) | 4/5 | 7,8 | 25 s | US$ 0,31 | 0 |
 | `google/gemini-2.5-flash` | 0,63 (12/19) | 3/5 | 6,1 | **18 s** | US$ 0,23 | 0 |
 
-**Elección:** `gpt-4.1-mini` por defecto. Qwen detecta una trampa más y cuesta la mitad, pero tarda casi 4 veces más por turno (y usa el doble de pasos): en un chat interactivo eso pesa más. Se cambia con `LLM_MODEL` sin tocar código.
+**Elección:** `qwen/qwen3-235b-a22b-2507` por defecto: detecta más trampas (16/19), todos sus planes propuestos son válidos y es el más barato. El costo es la latencia (~94 s por caso contra 25 s de gpt-4.1-mini, y el doble de pasos): se acepta porque el plan se arma una vez y el chat muestra en vivo qué está haciendo el agente. Para priorizar velocidad, `LLM_MODEL=openai/gpt-4.1-mini` sin tocar código.
 
 **Con vs. sin comunidad** (gpt-4.1-mini, los 5 casos que dependen de datos de usuarios): **0/5 sin la base** contra **4/5 con la base** (cierre del hueco con la YPF de Tres Lagos, estación cerrada con consenso, sin nafta en la parada en curso, radares y lomos, tip de la meseta). Sin la comunidad el plan es válido pero no sabe nada de lo que pasa hoy en la ruta.
 
