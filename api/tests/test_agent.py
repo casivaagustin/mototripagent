@@ -253,3 +253,52 @@ def test_split_stages_offers_reachable_towns_even_far_from_the_cut(monkeypatch):
     out = g.invoke({"messages": [HumanMessage("x")], "profile": PROFILE, "bike": TENERE}, cfg)
     msg = next(m.content for m in out["messages"] if getattr(m, "tool_call_id", None) == "s")
     assert "Pueblo Dos" in msg and "Pueblo Uno" in msg  # 540 ≤ 550 alcanzable el primer día
+
+
+def test_base_places_give_lodging_and_sights_without_overpass(monkeypatch):
+    from app.clients.cache import ExternalAPIError
+
+    def down(*a):
+        raise ExternalAPIError("caído")
+
+    monkeypatch.setattr(tools.overpass, "along_route", down)
+    knowledge = {"places": [
+        {"id": 5, "category": "camping", "name": "Camping Municipal", "lat": 0, "lon": 0, "attrs": {"fuente": "guia", "motos": True},
+         "confidence": 0.33, "states": [], "last_report": "2026-11-01", "km": 480},
+        {"id": 6, "category": "turistico", "name": "Mirador del Valle", "lat": 0, "lon": 0, "attrs": {"fuente": "guia"},
+         "confidence": 0.33, "states": [], "last_report": "2026-11-01", "km": 700},
+    ], "hazards": [], "segments": []}
+    monkeypatch.setattr(tools.community, "along_route", lambda r: knowledge)
+    stages = [{"to_km": 480, "to_name": "A"}, {"to_km": 1000, "to_name": "B"}]
+    g, cfg = run([
+        call("get_route", {"places": ["A", "B"]}),
+        call("split_stages", {"days": 2}, id="s"),
+        call("find_along_route", {"kind": "alojamiento"}, id="f"),
+        call("find_along_route", {"kind": "turistico"}, id="t"),
+        AIMessage("ok"),
+    ])
+    out = g.invoke({"messages": [HumanMessage("x")], "profile": PROFILE, "bike": TENERE}, cfg)
+    msgs = {m.tool_call_id: m.content for m in out["messages"] if getattr(m, "tool_call_id", None)}
+    assert "Camping Municipal" in msgs["s"] and '"motos": true' in msgs["f"]  # alojamiento sin Overpass
+    assert "Mirador del Valle" in msgs["t"] and '"source": "guia"' in msgs["t"]
+
+
+def test_no_signal_alert_and_useful_phones(monkeypatch):
+    monkeypatch.setattr(tools.energia, "along_route", lambda r, radius: [
+        {**fake_station(200), "source": "energia", "province": "SANTA CRUZ"},
+        {**fake_station(800), "source": "energia", "province": "TIERRA DEL FUEGO"},
+    ])
+    knowledge = {"places": [], "hazards": [], "segments": [
+        {"id": 1, "category": "sin_senal", "observado": "2026-11-01", "from_km": 450, "to_km": 690,
+         "attrs": {"ruta": "RN 40", "desde": "Bajo Caracoles", "hasta": "Gobernador Gregores", "km_sin_surtidor": 230,
+                   "antes": "Bajo Caracoles", "despues": "Gobernador Gregores (YPF)", "confirmado": True}},
+    ]}
+    monkeypatch.setattr(tools.community, "along_route", lambda r: knowledge)
+    stages = [{"to_km": 500, "to_name": "A"}, {"to_km": 1000, "to_name": "B"}]
+    g, cfg = run([call("get_route", {"places": ["A", "B"]}), call("build_plan", {"start_date": "2026-12-01", "stages": stages}), AIMessage("ok")])
+    draft = g.invoke({"messages": [HumanMessage("x")], "profile": PROFILE, "bike": TENERE}, cfg)["__interrupt__"][0].value["draft"]
+    alert = next(a for a in draft["plan"]["alerts"] if "Sin señal" in a["explanation"])
+    assert alert["stage_index"] == 0 and "Gobernador Gregores (YPF)" in alert["explanation"]
+    phones = draft["phones"]
+    assert [p["provincia"] for p in phones["provincias"]] == ["Santa Cruz", "Tierra del Fuego"]  # en orden de paso
+    assert phones["provincias"][0]["hospitales"] and any(p["telefono"] == "911" for p in phones["nacionales"])

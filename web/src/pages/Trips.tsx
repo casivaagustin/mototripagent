@@ -25,9 +25,13 @@ export default function Trips() {
   })
 
   return (
-    <main className="mx-auto grid max-w-3xl gap-4 p-4">
-      <div className="flex items-center">
-        <h1 className="text-xl font-semibold">Mis viajes</h1>
+    <main className="mx-auto grid max-w-4xl gap-5 px-4 py-8 sm:px-6 sm:py-10">
+      <div className="flex flex-wrap items-end gap-4">
+        <div>
+          <p className="mb-1 text-xs font-semibold tracking-[0.16em] text-primary uppercase">Tu próxima aventura</p>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Mis viajes</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Rutas, planes y recuerdos sobre dos ruedas.</p>
+        </div>
         <Button className="ml-auto" onClick={() => create.mutate()} disabled={create.isPending}>Planificar un viaje</Button>
       </div>
       {invites.data?.map((i) => (
@@ -43,7 +47,10 @@ export default function Trips() {
           </CardContent>
         </Card>
       ))}
-      {trips.data?.length === 0 && <p className="text-muted-foreground">Todavía no tenés viajes. ¡Arrancá uno!</p>}
+      {trips.data?.length === 0 && <Card className="border-dashed bg-card/70"><CardContent className="py-8 text-center">
+        <p className="text-lg font-medium">Todavía no tenés viajes</p>
+        <p className="mt-1 text-sm text-muted-foreground">Armá tu primera ruta y empezá a planear la salida.</p>
+      </CardContent></Card>}
       {trips.data?.map((t) => (
         <Link key={t.id} to={`/viajes/${t.id}`}>
           <Card className="hover:bg-muted/50">

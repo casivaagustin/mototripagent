@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
+import Phones from '@/components/Phones'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { api } from '@/lib/api'
+import { api, type Phones as PhonesData, type Trip } from '@/lib/api'
 import { CATALOG, LABEL, type Cat } from '@/lib/catalog'
 import { queue, sync, uuid, type Capture } from '@/lib/queue'
 
@@ -44,6 +45,23 @@ export default function OnTrip() {
       return {}
     }
   })
+
+  // teléfonos útiles del plan: se guardan en el celular para tenerlos sin señal
+  const phonesKey = `phones:${tripId}`
+  const [phones, setPhones] = useState<PhonesData | null>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(phonesKey) ?? 'null')
+    } catch {
+      return null
+    }
+  })
+  useEffect(() => {
+    api.get<Trip>(`/trips/${tripId}`).then((t) => {
+      if (!t.plan?.phones) return
+      setPhones(t.plan.phones)
+      try { localStorage.setItem(phonesKey, JSON.stringify(t.plan.phones)) } catch { /* sin storage: se ven solo con señal */ }
+    }).catch(() => { /* sin señal: quedan los guardados */ })
+  }, [tripId, phonesKey])
 
   const refresh = useCallback(async () => setPending((await queue.all()).filter((c) => c.trip_id === tripId).length), [tripId])
   const doSync = useCallback(async () => {
@@ -181,6 +199,7 @@ export default function OnTrip() {
           <Button onClick={() => { setStep({ s: 'home' }); doSync() }}>Listo</Button>
         </div>
       )}
+      {phones && <Phones phones={phones} />}
     </main>
   )
 }

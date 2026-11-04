@@ -8,6 +8,7 @@ dist/
 # caché de desarrollo (la de la evaluación, evals/cache, se versiona: ADR-0009)
 .cache/
 evals/cache/models/
+evals/cache
 
 # guías comerciales de referencia: no se versionan (solo se usan sus datos)
 /data/

@@ -13,7 +13,7 @@ export default function Shared() {
   return (
     <main className="mx-auto grid max-w-3xl gap-4 p-4">
       <h1 className="text-xl font-semibold">🏍️ {t.origin} → {t.destination}</h1>
-      <RouteMap geometry={t.plan?.geometry} />
+      <RouteMap geometry={t.plan?.geometry} stages={t.plan?.plan.stages} fuelStations={t.plan?.fuel_stations} />
       {t.plan ? <PlanView draft={t.plan} /> : <p>Este viaje todavía no tiene plan aprobado.</p>}
     </main>
   )

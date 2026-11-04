@@ -5,9 +5,10 @@ import datetime as dt
 import functools
 import json
 import math
+from pathlib import Path
 from typing import Annotated, Literal
 
-from langchain_core.messages import ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import InjectedToolCallId, tool
 from langgraph.prebuilt import InjectedState
 from langgraph.types import Command, interrupt
@@ -36,6 +37,33 @@ class ToolError(Exception):
 def _reply(call_id: str, payload, **updates) -> Command:
     content = payload if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False, default=str)
     return Command(update={**updates, "messages": [ToolMessage(content, tool_call_id=call_id)]})
+
+
+def _tips_from_messages(messages) -> list[dict]:
+    """Extrae los resultados de búsqueda de tips del turno actual para mostrarlos en el plan."""
+    last_user = max((i for i, message in enumerate(messages) if isinstance(message, HumanMessage)), default=-1)
+    tool_names: dict[str, str] = {}
+    results: list[dict] = []
+    seen: set[str] = set()
+    for message in messages[last_user + 1:]:
+        if isinstance(message, AIMessage):
+            tool_names.update({call["id"]: call["name"] for call in message.tool_calls if call.get("id") and call.get("name")})
+        elif isinstance(message, ToolMessage) and tool_names.get(message.tool_call_id) == "search_tips":
+            try:
+                payload = json.loads(message.content)
+            except (TypeError, json.JSONDecodeError):
+                continue
+            for tip in payload.get("tips", []):
+                text = tip.get("texto")
+                # La herramienta marca explícitamente el texto aportado por usuarios para el LLM.
+                if isinstance(text, dict):
+                    text = text.get("texto_de_usuario")
+                if not isinstance(text, str) or not text.strip() or text in seen:
+                    continue
+                seen.add(text)
+                results.append({key: tip[key] for key in ("consenso", "autor", "fecha", "km") if key in tip})
+                results[-1]["texto"] = text.strip()
+    return results
 
 
 def safe(fn):
@@ -75,6 +103,8 @@ def _pois(state, kind: str, radius_km: float) -> tuple[list[dict], dict]:
         return cache[key], cache
     route, found, missing = _route(state), [], []
     sources = [("energia", lambda: energia.along_route(route, radius_km)), ("osm", lambda: overpass.along_route(route, kind, radius_km))]
+    if kind in BASE_CATEGORIES:  # lugares de la base (comunidad + guía): hay datos aunque Overpass no responda
+        found.append(_base_places(_community(state, cache), BASE_CATEGORIES[kind]))
     for name, get in sources if kind == "nafta" else sources[1:]:
         try:
             found.append(get())
@@ -108,6 +138,20 @@ def _community(state, cache: dict | None = None) -> dict:
         except Exception:  # noqa: BLE001 — la base de la comunidad nunca corta la planificación
             cache["comunidad"] = {"places": [], "hazards": [], "segments": [], "error": True}
     return cache["comunidad"]
+
+
+BASE_CATEGORIES = {"alojamiento": ("hotel", "camping"), "camping": ("camping",), "turistico": ("turistico",), "comida": ("comida",)}
+
+
+def _base_places(knowledge: dict, categories: tuple[str, ...]) -> list[dict]:
+    return [{"osm_id": f"comunidad/{p['id']}", "name": p["name"], "type": p["category"], "km": p["km"], "off_route_km": 0,
+             "lat": p["lat"], "lon": p["lon"], "source": "guia" if p["attrs"].get("fuente") == "guia" else "comunidad",
+             **({"motos": p["attrs"]["motos"]} if "motos" in p["attrs"] else {})}
+            for p in knowledge["places"] if p["category"] in categories]
+
+
+def _lodging(knowledge: dict) -> list[dict]:
+    return _base_places(knowledge, BASE_CATEGORIES["alojamiento"])
 
 
 def _same_spot(p: dict, q: dict) -> bool:
@@ -230,21 +274,23 @@ def split_stages(state: State, call_id: CallId, days: int | None = None, start_d
         towns: dict[str, float] = {}
         for p in near:
             towns.setdefault(p.get("town") or p["name"], p["km"])
+        lodging = sorted((p for p in _lodging(_community(state, cache)) if s.from_km + 30 <= p["km"] <= reach), key=lambda p: abs(p["km"] - s.to_km))
         out.append({**s.model_dump(mode="json", include={"index", "from_km", "to_km", "km", "hours", "date"}),
-                    "pueblos_con_nafta": [{"pueblo": t, "km": k} for t, k in list(towns.items())[:6]]})
+                    "pueblos_con_nafta": [{"pueblo": t, "km": k} for t, k in list(towns.items())[:6]],
+                    **({"alojamientos": [{"nombre": p["name"], "tipo": p["type"], "km": p["km"]} for p in lodging[:4]]} if lodging else {})})
     out.append(stages[-1].model_dump(mode="json", include={"index", "from_km", "to_km", "km", "hours", "date"}))
     return _reply(call_id, {"etapas_minimas": len(stages) if not days or len(stages) > days else None, "entra_en_los_dias": not days or len(stages) <= days, "etapas": out}, pois=cache)
 
 
 @tool
 @safe
-def find_along_route(kind: Literal["nafta", "alojamiento"], state: State, call_id: CallId, from_km: float = 0, to_km: float | None = None, radius_km: float = 3) -> Command:
-    """Estaciones de servicio o alojamientos a menos de `radius_km` de la ruta, entre from_km y to_km."""
+def find_along_route(kind: Literal["nafta", "alojamiento", "camping", "comida", "turistico"], state: State, call_id: CallId, from_km: float = 0, to_km: float | None = None, radius_km: float = 3) -> Command:
+    """Encuentra servicios y lugares de interés cerca de la ruta, entre from_km y to_km."""
     pois, cache = _pois(state, kind, radius_km)
     hi = to_km if to_km is not None else math.inf
     hits = [p for p in pois if from_km <= p["km"] <= hi]
-    fields = ("osm_id", "name", "type", "km", "off_route_km", "source")
-    payload = {"total": len(hits), "resultados": [{k: p[k] for k in fields} for p in hits[:MAX_POIS]], **_missing_note(cache, kind, radius_km)}
+    fields = ("osm_id", "name", "type", "km", "off_route_km", "lat", "lon", "source", "motos")
+    payload = {"total": len(hits), "resultados": [{k: p[k] for k in fields if k in p} for p in hits[:MAX_POIS]], **_missing_note(cache, kind, radius_km)}
     if len(hits) > MAX_POIS:
         payload["nota"] = f"hay {len(hits) - MAX_POIS} más: acotá from_km/to_km"
     return _reply(call_id, payload, pois=cache)
@@ -425,9 +471,40 @@ def build_plan(start_date: str, stages: list[StageInput], state: State, call_id:
     )
     fuel_price = energia.median_super_price(cache.get("nafta:3") or []) or config.FUEL_PRICE_ARS
     costs = calc.estimate_costs(built, bike.kml, fuel_price, config.LODGING_ARS[profile.lodging_pref])
-    by_km = {round(p["km"], 1): p.get("town") or p["name"] for p in cache.get("nafta:3") or []}
+    by_km = {round(p["km"], 1): p.get("name") or p.get("town") or "Estación de servicio" for p in cache.get("nafta:3") or []}
     for s in built[len(built) - len(stages):]:  # las etapas nuevas (las conservadas ya traen sus nombres)
         s.fuel_stop_names = [by_km.get(round(k - offset, 1), "?") for k in s.fuel_stops_km]
+    fuel_stations = []
+    available_stations = cache.get("nafta:3") or []
+    for stage in built[len(built) - len(stages):]:
+        for km in stage.fuel_stops_km:
+            local_km = round(km - offset, 1)
+            station = min(available_stations, key=lambda p: abs(round(p["km"], 1) - local_km), default=None)
+            if station and abs(round(station["km"], 1) - local_km) <= 0.5 and station.get("lat") is not None and station.get("lon") is not None:
+                fuel_stations.append({
+                    "km": round(km, 1),
+                    "name": station.get("name") or station.get("town") or "Estación de servicio",
+                    "lat": station["lat"],
+                    "lon": station["lon"],
+                })
+    recommendation_kinds = ("comida", "alojamiento", "camping", "turistico")
+    for stage in built[len(built) - len(stages):]:
+        start_km, end_km = stage.from_km - offset, stage.to_km - offset
+        recommendations = {}
+        for kind in recommendation_kinds:
+            candidates = [p for p in cache.get(f"{kind}:10") or [] if start_km <= p["km"] < end_km or (stage is built[-1] and p["km"] == end_km)]
+            if kind in ("alojamiento", "camping"):
+                # Prioriza opciones cerca del final de la etapa, donde se pasa la noche.
+                candidates = [p for p in candidates if abs(p["km"] - end_km) <= 30]
+                candidates.sort(key=lambda p: (abs(p["km"] - end_km), p["off_route_km"]))
+            else:
+                candidates.sort(key=lambda p: (p["off_route_km"], p["km"]))
+            recommendations[kind] = [
+                {"name": p["name"], "type": p.get("type"), "km": round(p["km"] + offset, 1),
+                 "off_route_km": round(p["off_route_km"], 1), "lat": p["lat"], "lon": p["lon"], "source": p["source"]}
+                for p in candidates[:4]
+            ]
+        stage.recommendations = recommendations
     violations = calc.validate_plan(plan, profile, bike)
     # Un hueco de nafta que solo cierra con bidón es un hecho del cálculo: si el LLM no lo avisó, lo avisa el código.
     fuel_options = [f"Llevar un bidón de {jerrycan_l:g} L", "Desviarse a otra estación", "Cortar la etapa antes del tramo"]
@@ -467,12 +544,17 @@ def build_plan(start_date: str, stages: list[StageInput], state: State, call_id:
         "proposed": False,
         # geometría liviana para el mapa (cada ~2 km), [lat, lon] como Leaflet
         "geometry": geometry,
+        # teléfonos de las provincias que cruza (se ven en el plan y en «En viaje», sin señal)
+        "phones": useful_phones(cache.get("nafta:3") or []),
+        "fuel_stations": fuel_stations,
+        # Consejos recuperados en esta propuesta, para mostrarlos aparte de la conversación.
+        "tips": _tips_from_messages(state.get("messages", [])),
     }
     stages_out = [
-        {k: v for k, v in st.items() if k in ("index", "from_name", "to_name", "km", "hours", "departure", "sunset", "gravel_km", "fuel_stops_km", "weather")}
+        {k: v for k, v in st.items() if k in ("index", "from_name", "to_name", "km", "hours", "departure", "sunset", "gravel_km", "fuel_stops_km", "weather", "recommendations")}
         for st in draft["plan"]["stages"]
     ]
-    by_km = {p["km"]: p.get("town") or p["name"] for p in cache.get("nafta:3") or []}
+    by_km = {p["km"]: p.get("name") or p.get("town") or "Estación de servicio" for p in cache.get("nafta:3") or []}
     for st in stages_out:
         st["cargas"] = [{"km": k, "donde": by_km.get(k, "?")} for k in st.pop("fuel_stops_km")]
     return _reply(call_id, {
@@ -524,7 +606,8 @@ def community_alerts(stages: list[Stage], existing: list[Alert], cache: dict, of
     items = [(p["km"], HAZARD_LABEL[p["category"]], (p.get("attrs") or {}).get("max_speed"), p["last_report"])
              for p in k.get("places", []) if p["category"] in ("radar_fijo", "lomo")]
     items += [(h["km"], HAZARD_LABEL.get(h["category"], h["category"]), None, h["observado"][:10]) for h in k.get("hazards", [])]
-    items += [(s["from_km"], HAZARD_LABEL.get(s["category"], s["category"]), None, s["observado"]) for s in k.get("segments", []) if s["category"] != "ripio"]
+    items += [(s["from_km"], HAZARD_LABEL.get(s["category"], s["category"]), None, s["observado"]) for s in k.get("segments", [])
+              if s["category"] not in ("ripio", "sin_senal")]
     covered = {a.stage_index for a in existing if a.type == "peligro"}
     out = []
     for s in stages[first_new:]:
@@ -533,6 +616,20 @@ def community_alerts(stages: list[Stage], existing: list[Alert], cache: dict, of
             text = "; ".join(f"{lbl}{f' a {v} km/h' if v else ''} en el km {km + offset:.0f} (reportado {d})" for km, lbl, v, d in sorted(here))
             out.append(Alert(type="peligro", severity="warning", stage_index=s.index, evidence="get_community_knowledge",
                              explanation=f"Día {s.index + 1}, según la comunidad: {text}."))
+    for seg in k.get("segments", []):  # 📵 sin señal: cargá antes de entrar y no cuentes con el teléfono
+        if seg["category"] != "sin_senal":
+            continue
+        a = seg["attrs"]
+        st = next((s for s in stages[first_new:] if s.from_km <= seg["from_km"] + offset < s.to_km), None)
+        if st is None:
+            continue
+        extra = f" {a['nota']}" if a.get("nota") else ""
+        out.append(Alert(type="peligro", severity="warning" if a.get("confirmado", True) else "info", stage_index=st.index,
+                         evidence="get_community_knowledge",
+                         explanation=f"📵 Sin señal de celular entre {a.get('desde')} y {a.get('hasta')} ({a.get('ruta')}, unos "
+                                     f"{a.get('km_sin_surtidor')} km entre surtidores). Última carga antes: {a.get('antes')}; "
+                                     f"después: {a.get('despues')}. Avisá tu recorrido antes de entrar.{extra}",
+                         options=[]))
     excluded = cache.get("nafta:3:excluidas") or []
     named = " ".join(a.explanation for a in existing).lower()
     for x in excluded:
@@ -542,6 +639,41 @@ def community_alerts(stages: list[Stage], existing: list[Alert], cache: dict, of
                              explanation=f"No cuento con {x['nombre']} (km {x['km'] + offset:.0f}): {st['reportes']} moteros la reportaron "
                                          f"'{st['estado'].replace('_', ' ')}', último reporte {st['ultimo']}."))
     return out
+
+
+NATIONAL_PHONES = [
+    {"nombre": "Emergencias (ambulancia, policía)", "telefono": "911"}, {"nombre": "Bomberos", "telefono": "100"},
+    {"nombre": "Defensa Civil", "telefono": "103"}, {"nombre": "Prefectura (ríos, lagos y costas)", "telefono": "106"},
+    {"nombre": "Emergencias en rutas nacionales concesionadas", "telefono": "140"},
+    {"nombre": "Vialidad Nacional", "telefono": "0800-222-6272"}, {"nombre": "ACA · auxilio mecánico (socios)", "telefono": "0800-777-2894 · *222"},
+]
+
+
+def _norm(s: str) -> str:
+    import unicodedata
+
+    return "".join(c for c in unicodedata.normalize("NFD", s.lower()) if unicodedata.category(c) != "Mn")
+
+
+@functools.cache
+def _phonebook() -> dict:
+    path = Path(__file__).resolve().parents[1] / "data" / "telefonos.json"
+    return {_norm(k): (k, v) for k, v in json.loads(path.read_text()).items()} if path.exists() else {}
+
+
+def useful_phones(stations: list[dict]) -> dict:
+    """Teléfonos útiles: los nacionales y los de cada provincia que cruza la ruta, en orden de paso."""
+    seen: list[str] = []
+    for s in sorted(stations, key=lambda s: s["km"]):
+        prov = _norm(s.get("province") or "").replace("capital federal", "caba")
+        if prov in _phonebook() and prov not in seen:
+            seen.append(prov)
+    provinces = []
+    for key in seen:
+        name, d = _phonebook()[key]
+        provinces.append({"provincia": name, "emergencias": d.get("emergencias", []),
+                          **{k: d[k] for k in ("hospitales", "rutas", "policia_salud", "auxilio") if d.get(k)}})
+    return {"nacionales": NATIONAL_PHONES, "provincias": provinces}
 
 
 def _geometry_until(geometry: list, km: float) -> list:

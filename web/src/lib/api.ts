@@ -86,10 +86,22 @@ export type Alert = {
   evidence: string
   options: string[]
 }
+export type RecommendationCategory = 'comida' | 'alojamiento' | 'camping' | 'turistico'
+export type Recommendation = {
+  name: string
+  type: string | null
+  km: number
+  off_route_km: number
+  lat: number
+  lon: number
+  source: string
+}
 export type Stage = {
   index: number
   from_name: string
   to_name: string
+  from_km?: number
+  to_km?: number
   km: number
   hours: number
   date: string | null
@@ -98,13 +110,19 @@ export type Stage = {
   gravel_km: number
   fuel_stops_km: number[]
   fuel_stop_names?: string[]
+  recommendations?: Partial<Record<RecommendationCategory, Recommendation[]>>
   weather: Record<string, number | string | boolean> | null
 }
+export type FuelStation = { km: number; name: string; lat: number; lon: number }
+export type PlanTip = { texto: string; consenso?: number; autor?: string; fecha?: string; km?: number }
 export type Draft = {
   plan: { origin: string; destination: string; start_date: string | null; total_km: number; stages: Stage[]; alerts: Alert[]; jerrycan_l: number }
   costs?: { total: number; fuel_l: number; personas?: number; stages: { stage_index: number; total: number }[] }
   violations?: { rule: string; stage_index: number | null; detail: string }[]
   geometry?: [number, number][]
+  phones?: Phones
+  fuel_stations?: FuelStation[]
+  tips?: PlanTip[]
 }
 export type ChatMsg = { role: 'user' | 'assistant' | 'tool'; text?: string; name?: string }
 export type Trip = {
@@ -132,4 +150,10 @@ export const STATUS_LABEL: Record<string, string> = {
   aprobado: 'Aprobado',
   en_curso: 'En curso',
   realizado: 'Realizado',
+}
+
+export type PhoneEntry = { nombre: string; telefono: string; detalle?: string | null }
+export type Phones = {
+  nacionales: PhoneEntry[]
+  provincias: ({ provincia: string; emergencias: string[] } & Partial<Record<'hospitales' | 'policia_salud' | 'rutas' | 'auxilio', PhoneEntry[]>>)[]
 }

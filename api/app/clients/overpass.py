@@ -1,4 +1,4 @@
-"""Overpass (OSM): estaciones de servicio y alojamiento cerca de la ruta."""
+"""Overpass (OSM): puntos de interés y servicios cerca de la ruta."""
 
 import time
 
@@ -9,7 +9,14 @@ from app.geo import near_route
 URL = config.OVERPASS_URL
 FILTERS = {
     "nafta": ['nwr["amenity"="fuel"]'],
-    "alojamiento": ['nwr["tourism"~"^(hotel|hostel|motel|guest_house|camp_site)$"]'],
+    "alojamiento": ['nwr["tourism"~"^(hotel|hostel|motel|guest_house|apartment|chalet|alpine_hut)$"]'],
+    "camping": ['nwr["tourism"~"^(camp_site|caravan_site)$"]'],
+    "comida": ['nwr["amenity"~"^(restaurant|cafe|fast_food|food_court)$"]'],
+    "turistico": [
+        'nwr["tourism"~"^(attraction|viewpoint|museum|gallery|zoo|theme_park|aquarium)$"]',
+        'nwr["historic"~"^(monument|memorial|castle|ruins|archaeological_site|fort)$"]',
+        'nwr["natural"~"^(waterfall|peak|cave_entrance|hot_spring)$"]',
+    ],
 }
 
 
@@ -63,7 +70,7 @@ def _along_route(route: dict, kind: str, radius_km: float) -> list[dict]:
         out.append({
             "osm_id": f"{el['type']}/{el['id']}",
             "name": tags.get("name") or tags.get("brand") or ("Estación" if kind == "nafta" else "Alojamiento"),
-            "type": tags.get("tourism") or tags.get("amenity"),
+            "type": tags.get("tourism") or tags.get("amenity") or tags.get("historic") or tags.get("natural"),
             "km": round(km, 1),
             "off_route_km": round(off, 1),
             "lat": lat,

@@ -69,6 +69,7 @@ class Stage(BaseModel):
     gravel_km: float = 0
     fuel_stops_km: list[float] = []  # posiciones absolutas sobre la ruta
     fuel_stop_names: list[str] = []  # pueblo o estación de cada carga (mismo orden)
+    recommendations: dict[str, list[dict]] = Field(default_factory=dict)
     weather: dict | None = None  # resumen de get_weather para la ventana de manejo
 
 

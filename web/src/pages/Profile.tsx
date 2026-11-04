@@ -17,6 +17,8 @@ export default function ProfilePage() {
   const qc = useQueryClient()
   const me = useQuery({ queryKey: ['me'], queryFn: () => api.get<Me>('/me') })
   const [msg, setMsg] = useState('')
+  const [bikeMsg, setBikeMsg] = useState('')
+  const [editingBike, setEditingBike] = useState<number | null>(null)
   const refresh = () => qc.invalidateQueries({ queryKey: ['me'] })
 
   const saveProfile = useMutation({
@@ -37,6 +39,14 @@ export default function ProfilePage() {
       gravel_ok: f.get('gravel_ok') === 'on', is_primary: f.get('is_primary') === 'on',
     }),
     onSuccess: refresh,
+  })
+  const updateBike = useMutation({
+    mutationFn: ({ id, form }: { id: number; form: FormData }) => api.put(`/me/bikes/${id}`, {
+      model: form.get('model'), tank_l: Number(form.get('tank_l')), declared_kml: Number(form.get('declared_kml')),
+      gravel_ok: form.get('gravel_ok') === 'on', is_primary: form.get('is_primary') === 'on',
+    }),
+    onSuccess: () => { setBikeMsg('Moto actualizada'); setEditingBike(null); refresh() },
+    onError: (e) => setBikeMsg(e.message),
   })
   const setPrimary = (b: Bike) => api.put(`/me/bikes/${b.id}`, { ...b, is_primary: true }).then(refresh)
   const delBike = (b: Bike) => api.del(`/me/bikes/${b.id}`).then(refresh)
@@ -79,17 +89,38 @@ export default function ProfilePage() {
         <CardHeader><CardTitle>Mis motos</CardTitle></CardHeader>
         <CardContent className="grid gap-3">
           {me.data.bikes.map((b) => (
-            <div key={b.id} className="flex flex-wrap items-center gap-2 rounded-md border p-2 text-sm">
-              <strong>{b.model}</strong>
-              {b.is_primary && <Badge>Principal</Badge>}
-              <span className="text-muted-foreground">
-                {b.tank_l} L · {b.declared_kml} km/L{b.real_kml && b.fuel_logs >= 3 ? ` (real ${b.real_kml})` : ''}
-                {!b.gravel_ok && ' · no apta ripio'}
-              </span>
-              <span className="ml-auto flex gap-2">
-                {!b.is_primary && <Button size="sm" variant="outline" onClick={() => setPrimary(b)}>Hacer principal</Button>}
-                <Button size="sm" variant="ghost" onClick={() => delBike(b)}>Borrar</Button>
-              </span>
+            <div key={b.id} className="grid gap-3 rounded-md border p-3 text-sm">
+              {editingBike === b.id ? (
+                <form className="grid gap-3 sm:grid-cols-3" onSubmit={(e) => {
+                  e.preventDefault()
+                  setBikeMsg('')
+                  updateBike.mutate({ id: b.id, form: new FormData(e.currentTarget) })
+                }}>
+                  <Field label="Marca y modelo"><Input name="model" required maxLength={100} defaultValue={b.model} /></Field>
+                  <Field label="Tanque (L)"><Input name="tank_l" type="number" step="0.1" min={0.1} max={60} required defaultValue={b.tank_l} /></Field>
+                  <Field label="Consumo declarado (km/L)"><Input name="declared_kml" type="number" step="0.1" min={0.1} max={80} required defaultValue={b.declared_kml} /></Field>
+                  <Label className="flex items-center gap-2 font-normal"><input type="checkbox" name="gravel_ok" defaultChecked={b.gravel_ok} /> Apta ripio</Label>
+                  <Label className="flex items-center gap-2 font-normal"><input type="checkbox" name="is_primary" defaultChecked={b.is_primary} /> Moto principal</Label>
+                  <div className="flex gap-2 sm:justify-end">
+                    <Button type="button" size="sm" variant="ghost" onClick={() => { setEditingBike(null); setBikeMsg('') }}>Cancelar</Button>
+                    <Button type="submit" size="sm" disabled={updateBike.isPending}>{updateBike.isPending ? 'Guardando…' : 'Guardar cambios'}</Button>
+                  </div>
+                </form>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2">
+                  <strong>{b.model}</strong>
+                  {b.is_primary && <Badge>Principal</Badge>}
+                  <span className="text-muted-foreground">
+                    {b.tank_l} L · {b.declared_kml} km/L{b.real_kml && b.fuel_logs >= 3 ? ` (real ${b.real_kml})` : ''}
+                    {!b.gravel_ok && ' · no apta ripio'}
+                  </span>
+                  <span className="ml-auto flex gap-2">
+                    <Button size="sm" variant="outline" onClick={() => { setBikeMsg(''); setEditingBike(b.id) }}>Editar</Button>
+                    {!b.is_primary && <Button size="sm" variant="outline" onClick={() => setPrimary(b)}>Hacer principal</Button>}
+                    <Button size="sm" variant="ghost" onClick={() => delBike(b)}>Borrar</Button>
+                  </span>
+                </div>
+              )}
             </div>
           ))}
           <form className="grid gap-2 sm:grid-cols-3" onSubmit={(e) => { e.preventDefault(); addBike.mutate(new FormData(e.currentTarget)); e.currentTarget.reset() }}>
@@ -100,6 +131,7 @@ export default function ProfilePage() {
             <Label className="flex items-center gap-2 font-normal"><input type="checkbox" name="is_primary" /> Principal</Label>
             <Button type="submit" variant="outline">Agregar moto</Button>
           </form>
+          {bikeMsg && <p className="text-sm text-muted-foreground" role="status">{bikeMsg}</p>}
         </CardContent>
       </Card>
     </main>

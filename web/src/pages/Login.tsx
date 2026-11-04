@@ -1,12 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { Moon, Sun } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { api } from '@/lib/api'
 
-export default function Login() {
+export default function Login({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: () => void }) {
   const qc = useQueryClient()
   const [mode, setMode] = useState<'login' | 'register'>('login')
   const [error, setError] = useState('')
@@ -24,10 +25,15 @@ export default function Login() {
   }
 
   return (
-    <div className="grid min-h-svh place-items-center p-4">
-      <Card className="w-full max-w-sm">
+    <div className="relative grid min-h-svh place-items-center overflow-hidden p-4">
+      <div className="login-glow pointer-events-none absolute inset-0" />
+      <Button className="absolute right-5 top-5" variant="outline" size="icon" aria-label={dark ? 'Activar modo claro' : 'Activar modo oscuro'} onClick={onToggleTheme}>
+        {dark ? <Sun /> : <Moon />}
+      </Button>
+      <Card className="relative w-full max-w-sm border-border/70 shadow-2xl shadow-black/10">
         <CardHeader>
-          <CardTitle>🏍️ MotoTripAgent</CardTitle>
+          <div className="mb-2 grid size-12 place-items-center rounded-2xl bg-primary text-xl text-primary-foreground">🏍️</div>
+          <CardTitle className="text-xl tracking-tight">MotoTripAgent</CardTitle>
           <p className="text-sm text-muted-foreground">Planificá tu viaje en moto pensando como motero.</p>
         </CardHeader>
         <CardContent>

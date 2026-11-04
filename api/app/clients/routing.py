@@ -10,8 +10,16 @@ VALHALLA = "https://valhalla1.openstreetmap.de"
 TRACE_CHUNK_KM = 300  # el Valhalla público limita la distancia por pedido
 
 
-def geocode(text: str) -> dict:
-    body = fetch("GET", NOMINATIM, params={"q": text, "countrycodes": "ar", "format": "jsonv2", "limit": 1}, min_interval_s=1.1)
+def geocode(text: str, near: tuple[float, float] | None = None, radius_deg: float = 4) -> dict:
+    """Lugar por nombre. Con `near` (lon, lat) se prefiere el homónimo cercano: hay varias «Mercedes» en el país."""
+    params = {"q": text, "countrycodes": "ar", "format": "jsonv2", "limit": 1}
+    body = None
+    if near:
+        lon, lat = near
+        box = f"{lon - radius_deg},{lat + radius_deg},{lon + radius_deg},{lat - radius_deg}"
+        body = fetch("GET", NOMINATIM, params={**params, "viewbox": box, "bounded": 1}, min_interval_s=1.1)
+    if not body:
+        body = fetch("GET", NOMINATIM, params=params, min_interval_s=1.1)
     if not body:
         raise ExternalAPIError(f"no encontré '{text}'")
     hit = body[0]

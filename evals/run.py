@@ -334,6 +334,54 @@ def run_rag(k: int = 3) -> dict:
     return {"tabla": rows, "otra_region_excluida": not any("meseta" in r["texto"] for r in other)}
 
 
+# ------------------------------------------------------------------ itinerarios de expertos
+
+
+def run_itineraries() -> dict:
+    """Compara km, horas y ripio de nuestro cálculo con los de itinerarios armados por expertos (sin LLM)."""
+    import statistics
+
+    from app.clients import routing
+    from app.clients.cache import ExternalAPIError
+    from app.tools.calc import riding_hours
+
+    data = json.loads((EVALS / "dataset" / "itinerarios_guia.json").read_text())
+    rows, skipped = [], 0
+    for it in data:
+        for e in it["etapas"]:
+            if not (e["tramo"] and e["km"] and e["horas"]) or e["km"] < 20:  # km < 20: mal leído de la guía
+                continue
+            towns = [t.strip() for t in e["tramo"].split("→")]
+            if len(towns) < 2 or towns[0] == towns[-1]:  # vueltas en el día: no son un tramo A → B
+                skipped += 1
+                continue
+            try:
+                pts = []
+                for t in towns:  # cada pueblo cerca del anterior (homónimos)
+                    pts.append(routing.geocode(f"{t}, Argentina", near=(pts[-1]["lon"], pts[-1]["lat"]) if pts else None))
+                r = routing.route([(p["lon"], p["lat"]) for p in pts])
+            except ExternalAPIError:
+                skipped += 1
+                continue
+            gravel = sum(b - a for a, b in r["gravel"])
+            print(f"  {e['tramo'][:60]}: guía {e['km']} km / {e['horas']} h · nuestro {round(r['total_km'])} km", flush=True)
+            rows.append({"region": it["region"], "tramo": e["tramo"], "km_guia": e["km"], "km_nuestro": round(r["total_km"]),
+                         "horas_guia": e["horas"], "horas_nuestras": round(riding_hours(r["total_km"], gravel), 1),
+                         "ripio_guia": e["ripio_km"], "ripio_nuestro": round(gravel)})
+    err_km = [abs(x["km_nuestro"] - x["km_guia"]) / x["km_guia"] for x in rows]
+    err_h = [abs(x["horas_nuestras"] - x["horas_guia"]) for x in rows]
+    gravel_ok = [(x["ripio_guia"] > 10) == (x["ripio_nuestro"] > 10) for x in rows]
+    return {
+        "dias_comparados": len(rows), "dias_salteados": skipped,
+        "km_error_mediano_pct": round(100 * statistics.median(err_km), 1),
+        "km_dentro_del_15pct": round(sum(e <= 0.15 for e in err_km) / len(rows), 2),
+        "horas_error_mediano": round(statistics.median(err_h), 2),
+        "horas_dentro_de_1h": round(sum(e <= 1 for e in err_h) / len(rows), 2),
+        "ripio_coincide": round(sum(gravel_ok) / len(rows), 2),
+        "detalle": rows,
+    }
+
+
 # ------------------------------------------------------------------ main
 
 
@@ -361,11 +409,18 @@ def main():
     ap.add_argument("--cases", help="ids separados por coma")
     ap.add_argument("--sin-comunidad", action="store_true", help="experimento: base de la comunidad vacía")
     ap.add_argument("--rag", action="store_true", help="solo el experimento de recuperación de tips")
+    ap.add_argument("--itinerarios", action="store_true", help="km, horas y ripio contra itinerarios de expertos (sin LLM)")
     args = ap.parse_args()
     prepare_db()
     stamp = dt.datetime.now().strftime("%Y-%m-%d_%H%M")
     out_dir = EVALS / "results"
     out_dir.mkdir(exist_ok=True)
+
+    if args.itinerarios:
+        res = run_itineraries()
+        (out_dir / f"{stamp}_itinerarios.json").write_text(json.dumps(res, ensure_ascii=False, indent=1))
+        print(json.dumps({k: v for k, v in res.items() if k != "detalle"}, ensure_ascii=False, indent=1))
+        return
 
     if args.rag:
         res = run_rag()
