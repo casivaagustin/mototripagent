@@ -11,6 +11,7 @@ Resultados en evals/results/<fecha>_<modelo>.json y .md.
 import argparse
 import datetime as dt
 import json
+import re
 import os
 import sys
 import time
@@ -348,17 +349,20 @@ def run_itineraries() -> dict:
     data = json.loads((EVALS / "dataset" / "itinerarios_guia.json").read_text())
     rows, skipped = [], 0
     for it in data:
+        prev = None  # donde terminó el día anterior: ancla el primer pueblo del día
         for e in it["etapas"]:
             if not (e["tramo"] and e["km"] and e["horas"]) or e["km"] < 20:  # km < 20: mal leído de la guía
                 continue
-            towns = [t.strip() for t in e["tramo"].split("→")]
+            towns = [re.sub(r"^PN ", "Parque Nacional ", t.strip()) for t in e["tramo"].split("→")]
             if len(towns) < 2 or towns[0] == towns[-1]:  # vueltas en el día: no son un tramo A → B
                 skipped += 1
                 continue
             try:
                 pts = []
                 for t in towns:  # cada pueblo cerca del anterior (homónimos)
-                    pts.append(routing.geocode(f"{t}, Argentina", near=(pts[-1]["lon"], pts[-1]["lat"]) if pts else None))
+                    anchor = pts[-1] if pts else prev
+                    pts.append(routing.geocode(f"{t}, Argentina", near=(anchor["lon"], anchor["lat"]) if anchor else None))
+                prev = pts[-1]
                 r = routing.route([(p["lon"], p["lat"]) for p in pts])
             except ExternalAPIError:
                 skipped += 1

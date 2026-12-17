@@ -39,7 +39,6 @@ export default function TripPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [text, setText] = useState('')
-  const [comment, setComment] = useState('')
   const [tab, setTab] = useState<Tab>('plan')
   const bottom = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
@@ -91,15 +90,21 @@ export default function TripPage() {
     if (!text.trim()) return
     const msg = text
     setText('')
+    // con un plan propuesto, lo que escribís en el chat es un pedido de cambios
+    if (pending) return decide('edit', msg)
     if (!onTrip) return run(`/trips/${id}/messages`, { text: msg }, msg)
     // en viaje: replanificación con la ubicación actual si el motero la comparte
     const pos = useGps ? await new Promise<GeolocationCoordinates | null>((ok) =>
       navigator.geolocation ? navigator.geolocation.getCurrentPosition((p) => ok(p.coords), () => ok(null), { timeout: 10000, maximumAge: 120000 }) : ok(null)) : null
     run(`/trips/${id}/live/messages`, { text: msg, lat: pos?.latitude ?? null, lon: pos?.longitude ?? null }, msg)
   }
-  const decide = (action: 'approve' | 'edit' | 'reject', extra: object = {}) => {
-    run(`/trips/${id}/decision`, { action, comment: comment || null, ...extra })
-    setComment('')
+  const decide = (action: 'approve' | 'edit' | 'reject', comment = '', extra: { option_id?: string } = {}) => {
+    // mismo texto que guarda el backend (ask_approval) para el historial
+    const shown = action === 'approve' ? 'Apruebo el plan.'
+      : action === 'reject' ? `Rechazo el plan. ${comment}`.trim()
+      : [extra.option_id, comment].filter(Boolean).join(' — ')
+    setText('')
+    run(`/trips/${id}/decision`, { action, comment: comment || null, ...extra }, shown)
   }
 
   if (trip.isPending) return <p className="p-8 text-muted-foreground">Cargando…</p>
@@ -151,10 +156,11 @@ export default function TripPage() {
           </div>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           {!isOwner && <p className="text-xs text-muted-foreground">Solo el organizador conversa con el agente.</p>}
-          {pending && isOwner && <p className="text-xs text-muted-foreground">Hay un plan esperando tu decisión: revisalo a la derecha.</p>}
-          {!pending && isOwner && (
+          {pending && isOwner && <p className="text-xs text-muted-foreground">Hay un plan propuesto: aprobalo a la derecha o escribí acá qué querés cambiar.</p>}
+          {isOwner && (
             <form onSubmit={send} className="flex gap-2">
-              <Textarea ref={input} value={text} onChange={(e) => setText(e.target.value)} placeholder="Escribí tu mensaje…" rows={2}
+              <Textarea ref={input} value={text} onChange={(e) => setText(e.target.value)} rows={2}
+                placeholder={pending ? '¿Qué querés cambiar del plan?' : 'Escribí tu mensaje…'}
                 aria-label="Mensaje para el agente"
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) send(e) }} disabled={busy} />
               <Button type="submit" disabled={busy || !text.trim()}>Enviar</Button>
@@ -183,7 +189,7 @@ export default function TripPage() {
           </div>
           <div role="tabpanel" className="min-h-0 flex-1 overflow-y-auto p-3">
             {active === 'plan' && (pending
-              ? <PlanView draft={pending} onOption={isOwner ? (o) => decide('edit', { option_id: o }) : undefined} />
+              ? <PlanView draft={pending} onOption={isOwner ? (o) => decide('edit', '', { option_id: o }) : undefined} />
               : t.plan
                 ? <PlanView draft={t.plan} />
                 : <p className="text-sm text-muted-foreground">Todavía no hay plan. Contale el viaje al agente en el chat.</p>)}
@@ -193,14 +199,11 @@ export default function TripPage() {
           </div>
           {pending && isOwner && (
             // decisión siempre a la vista, aunque el plan sea largo
-            <div className="grid shrink-0 gap-2 border-t bg-background p-3">
-              <Textarea value={comment} onChange={(e) => setComment(e.target.value)} rows={1}
-                placeholder="¿Querés cambiar algo? Escribilo y tocá “Pedir cambios” (o elegí una opción de una alerta)" aria-label="Cambios al plan" />
-              <div className="flex flex-wrap gap-2">
-                <Button onClick={() => decide('approve')} disabled={busy}>Aprobar</Button>
-                <Button variant="outline" onClick={() => decide('edit')} disabled={busy || !comment.trim()}>Pedir cambios</Button>
-                <Button variant="destructive" onClick={() => decide('reject')} disabled={busy}>Rechazar</Button>
-              </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-2 border-t bg-background p-3">
+              <Button onClick={() => decide('approve')} disabled={busy}>Aprobar</Button>
+              {/* rechazar usa como motivo lo que haya escrito en el chat */}
+              <Button variant="destructive" onClick={() => decide('reject', text.trim())} disabled={busy}>Rechazar</Button>
+              <p className="text-xs text-muted-foreground">Para ajustarlo, escribí en el chat o elegí una opción de una alerta.</p>
             </div>
           )}
         </Card>

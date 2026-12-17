@@ -10,13 +10,14 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
-from langchain_core.messages import AIMessage, AIMessageChunk, HumanMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.types import Command
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app import auth, config
+from app.agent.graph import _contains_code
 from app.db import Bike, LogbookEntry, PlanVersion, SessionLocal, Trace, Trip, TripEvent, TripMember, TripShare, User, get_db
 
 log = logging.getLogger(__name__)
@@ -142,9 +143,8 @@ def stream_agent(request: Request, trip_id: int, user_id: int, graph_input, mode
         try:
             async for kind, data in graph.astream(graph_input, cfg, stream_mode=["messages", "updates"]):
                 if kind == "messages":
-                    chunk, meta = data
-                    if meta.get("langgraph_node") == "agent" and isinstance(chunk, (AIMessage, AIMessageChunk)) and isinstance(chunk.content, str) and chunk.content:
-                        yield sse("token", {"text": chunk.content})
+                    # No exponer tokens antes de que el nodo termine: el agente
+                    # aplica sus filtros de alcance y contenido en su respuesta final.
                     continue
                 for node, upd in data.items():
                     for m in _messages(upd):
@@ -152,6 +152,8 @@ def stream_agent(request: Request, trip_id: int, user_id: int, graph_input, mode
                             usage = m.usage_metadata or {}
                             tok_in += usage.get("input_tokens", 0)
                             tok_out += usage.get("output_tokens", 0)
+                            if isinstance(m.content, str) and m.content:
+                                yield sse("token", {"text": m.content})
                             for tc in m.tool_calls:
                                 tool_calls.append({"name": tc["name"], "args": tc["args"]})
                                 yield sse("tool_call", {"name": tc["name"], "args": tc["args"]})
@@ -233,11 +235,18 @@ async def get_trip(trip_id: int, request: Request, user: User = Depends(auth.cur
 def chat_messages(state) -> list[dict]:
     messages = []
     for m in (state.values or {}).get("messages", []):
-        if isinstance(m, HumanMessage):
-            messages.append({"role": "user", "text": m.content})
+        # decisiones sobre el plan: se muestran como lo que dijo el motero, no como el texto para el agente
+        if shown := m.additional_kwargs.get("shown"):
+            messages.append({"role": "user", "text": shown})
+        elif isinstance(m, HumanMessage):
+            if not str(m.content).startswith(("[decisión sobre el plan]", "[decisión sobre los borradores]")):
+                messages.append({"role": "user", "text": m.content})
         elif isinstance(m, AIMessage):
             if m.content:
-                messages.append({"role": "assistant", "text": m.content})
+                text = m.content
+                if _contains_code(text):
+                    text = "Puedo ayudarte con tu viaje en moto por Argentina. ¿Qué ruta o aspecto del viaje querés planificar?"
+                messages.append({"role": "assistant", "text": text})
             messages.extend({"role": "tool", "name": tc["name"]} for tc in m.tool_calls)
     return messages
 

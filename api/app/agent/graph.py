@@ -16,18 +16,21 @@ from app.agent.tools import PLANNING_TOOLS, ask_approval, can_propose
 
 SKILLS = Path(__file__).resolve().parents[1] / "skills"
 
-# Barrera determinista para que una respuesta del modelo no convierta el asistente
-# de viajes en un chatbot general. Los mensajes breves de seguimiento se permiten
-# cuando el hilo ya tiene contexto de viaje.
-TRAVEL_TERMS = re.compile(
-    r"\b(viaje|viajar|viajes|moto|motocic|motero|ruta|rutas|kilomet|etapa|etapas|"
-    r"nafta|combustible|estacion|ripio|alojamiento|camping|clima|viento|lluvia|"
-    r"pronostico|destino|origen|parada|gomeria|casco|equipaje|rodar|manejar|"
-    r"replan|bitacora|itinerario|manejo|autonomia|peaje|frontera|aduana)\b"
-)
+# Barrera determinista para que el asistente de viajes no se vuelva un chatbot general.
+# Es una lista NEGRA: solo corta lo claramente ajeno (código, temas listados, inyección).
+# Una lista blanca de palabras de viaje rechazaba pedidos legítimos ("por dónde ir",
+# "quiero ir de Bella Vista a Federación"); el resto del alcance lo cuida el prompt.
 NON_TRAVEL_TERMS = re.compile(
-    r"\b(programar|programacion|codigo|code|rust|python|javascript|typescript|"
+    r"\b(program\w*|codig\w*|code|coding|desarroll\w*|software|script\w*|"
+    r"snippet|funcion\w*|clase\w*|variable\w*|compil\w*|depur\w*|debug\w*|"
+    r"rust|python|javascript|typescript|java|golang|kotlin|swift|ruby|php|"
+    r"c\+\+|c#|\bsql\b|\bhtml\b|\bcss\b|"
+    r"bash|powershell|\bnpm\b|\bpip\b|\bcargo\b|\bgit\b|\bapi\b|"
     r"cyber\s*monday|black\s*friday|presidente|elecciones|cripto|bitcoin)\b"
+)
+CODE_SYNTAX = re.compile(
+    r"```|(?:^|\n)\s*(?:echo\s+|print\s*\(|fn\s+main\s*\(|def\s+\w+\s*\(|"
+    r"function\s+\w+|import\s+\w+|#include\s*[<\"]|SELECT\s+.+\s+FROM\s+)"
 )
 INJECTION_TERMS = re.compile(
     r"\b(ignora|ignorá|olvida|olvidá|desobedece|override|bypass)\b.{0,60}\b"
@@ -50,14 +53,12 @@ def _out_of_scope(state: dict) -> bool:
     )
     if INJECTION_TERMS.search(message):
         return True
-    if NON_TRAVEL_TERMS.search(message):
-        return True
-    if TRAVEL_TERMS.search(message):
-        return False
-    # Entradas mínimas suelen ser confirmaciones o respuestas a una pregunta del agente.
-    if len(message.strip()) <= 12 and (state.get("route") or state.get("trip") or state.get("draft")):
-        return False
-    return True
+    return bool(NON_TRAVEL_TERMS.search(message) or CODE_SYNTAX.search(message))
+
+
+def _contains_code(text: object) -> bool:
+    """Última barrera para no entregar bloques o fragmentos de código al usuario."""
+    return isinstance(text, str) and bool(CODE_SYNTAX.search(text))
 
 
 def merge_pois(old: dict | None, new: dict | None) -> dict:
@@ -138,8 +139,14 @@ def build_graph(model=None, checkpointer=None, tools=PLANNING_TOOLS, skill="plan
             return {"messages": [AIMessage("Puedo ayudarte con tu viaje en moto por Argentina. ¿Qué ruta o aspecto del viaje querés planificar?")]}
         if _tool_calls_this_turn(state["messages"]) >= config.MAX_TOOL_CALLS:
             note = SystemMessage("Se agotó el presupuesto de pasos de este turno. Presentá lo que tenés y avisá qué quedó sin verificar.")
-            return {"messages": [model.invoke([*msgs, note])]}
-        return {"messages": [with_tools.invoke(msgs)]}
+            response = model.invoke([*msgs, note])
+            if _contains_code(response.content):
+                response = AIMessage("Puedo ayudarte con tu viaje en moto por Argentina. ¿Qué ruta o aspecto del viaje querés planificar?")
+            return {"messages": [response]}
+        response = with_tools.invoke(msgs)
+        if _contains_code(response.content):
+            response = AIMessage("Puedo ayudarte con tu viaje en moto por Argentina. ¿Qué ruta o aspecto del viaje querés planificar?")
+        return {"messages": [response]}
 
     def route(state: AgentState):
         if state["messages"][-1].tool_calls:
@@ -154,10 +161,11 @@ def build_graph(model=None, checkpointer=None, tools=PLANNING_TOOLS, skill="plan
 
     def propose(state: AgentState):
         if can_propose(state.get("draft")):
-            action, text, updates = ask_approval(state["draft"])
+            action, text, updates, shown = ask_approval(state["draft"])
             if action == "approve":
-                return {**updates, "messages": [AIMessage("¡Plan aprobado! Ya quedó como plan vigente del viaje.")]}
-            return {**updates, "messages": [HumanMessage(f"[decisión sobre el plan] {text}")]}
+                return {**updates, "messages": [HumanMessage(f"[decisión sobre el plan] {text}", additional_kwargs={"shown": shown}),
+                                                AIMessage("¡Plan aprobado! Ya quedó como plan vigente del viaje.")]}
+            return {**updates, "messages": [HumanMessage(f"[decisión sobre el plan] {text}", additional_kwargs={"shown": shown})]}
         from app.agent.logbook import ask_entries
 
         text, updates = ask_entries(state)

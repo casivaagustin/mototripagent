@@ -1,0 +1,1331 @@
+{
+ "dias_comparados": 132,
+ "dias_salteados": 7,
+ "km_error_mediano_pct": 5.6,
+ "km_dentro_del_15pct": 0.64,
+ "horas_error_mediano": 0.8,
+ "horas_dentro_de_1h": 0.67,
+ "ripio_coincide": 0.87,
+ "detalle": [
+  {
+   "region": "Centro",
+   "tramo": "Córdoba → Capilla del Monte",
+   "km_guia": 100,
+   "km_nuestro": 102,
+   "horas_guia": 2,
+   "horas_nuestras": 1.4,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Centro",
+   "tramo": "Capilla del Monte → Ongamira",
+   "km_guia": 50,
+   "km_nuestro": 25,
+   "horas_guia": 1.5,
+   "horas_nuestras": 0.5,
+   "ripio_guia": 30,
+   "ripio_nuestro": 17
+  },
+  {
+   "region": "Centro",
+   "tramo": "Capilla del Monte → Los Reartes",
+   "km_guia": 170,
+   "km_nuestro": 155,
+   "horas_guia": 3,
+   "horas_nuestras": 2.1,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Centro",
+   "tramo": "Los Reartes → Altas Cumbres → Quebrada del Condorito",
+   "km_guia": 140,
+   "km_nuestro": 156,
+   "horas_guia": 2.5,
+   "horas_nuestras": 2.1,
+   "ripio_guia": 0,
+   "ripio_nuestro": 2
+  },
+  {
+   "region": "Centro",
+   "tramo": "Condorito → Mina Clavero",
+   "km_guia": 60,
+   "km_nuestro": 80,
+   "horas_guia": 1,
+   "horas_nuestras": 1.4,
+   "ripio_guia": 0,
+   "ripio_nuestro": 31
+  },
+  {
+   "region": "Centro",
+   "tramo": "Mina Clavero → Córdoba",
+   "km_guia": 140,
+   "km_nuestro": 144,
+   "horas_guia": 2.5,
+   "horas_nuestras": 1.9,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Centro",
+   "tramo": "Rosario → Esperanza → Santa Fe",
+   "km_guia": 240,
+   "km_nuestro": 235,
+   "horas_guia": 3,
+   "horas_nuestras": 3.1,
+   "ripio_guia": 0,
+   "ripio_nuestro": 1
+  },
+  {
+   "region": "Centro",
+   "tramo": "Santa Fe → Cayastá",
+   "km_guia": 80,
+   "km_nuestro": 81,
+   "horas_guia": 1.5,
+   "horas_nuestras": 1.1,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Centro",
+   "tramo": "Cayastá → Paraná → Pre-Delta",
+   "km_guia": 150,
+   "km_nuestro": 109,
+   "horas_guia": 2.5,
+   "horas_nuestras": 1.5,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Centro",
+   "tramo": "Pre-Delta → Villaguay → El Palmar",
+   "km_guia": 290,
+   "km_nuestro": 549,
+   "horas_guia": 4.5,
+   "horas_nuestras": 7.3,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Centro",
+   "tramo": "El Palmar → Villa Elisa → Colón",
+   "km_guia": 100,
+   "km_nuestro": 438,
+   "horas_guia": 1.5,
+   "horas_nuestras": 5.8,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Centro",
+   "tramo": "Colón → Palacio San José → Gualeguaychú",
+   "km_guia": 190,
+   "km_nuestro": 154,
+   "horas_guia": 3,
+   "horas_nuestras": 2.1,
+   "ripio_guia": 0,
+   "ripio_nuestro": 4
+  },
+  {
+   "region": "Centro",
+   "tramo": "Gualeguaychú → Victoria → Rosario",
+   "km_guia": 280,
+   "km_nuestro": 489,
+   "horas_guia": 4.5,
+   "horas_nuestras": 6.5,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Centro",
+   "tramo": "Rosario → Salto del Pavón → Melincué",
+   "km_guia": 190,
+   "km_nuestro": 186,
+   "horas_guia": 3,
+   "horas_nuestras": 2.5,
+   "ripio_guia": 0,
+   "ripio_nuestro": 2
+  },
+  {
+   "region": "Centro",
+   "tramo": "Córdoba → Capilla del Monte",
+   "km_guia": 100,
+   "km_nuestro": 102,
+   "horas_guia": 2,
+   "horas_nuestras": 1.4,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Centro",
+   "tramo": "Capilla del Monte → Ongamira",
+   "km_guia": 50,
+   "km_nuestro": 25,
+   "horas_guia": 1.5,
+   "horas_nuestras": 0.5,
+   "ripio_guia": 30,
+   "ripio_nuestro": 17
+  },
+  {
+   "region": "Centro",
+   "tramo": "Capilla del Monte → Córdoba → San Francisco",
+   "km_guia": 310,
+   "km_nuestro": 311,
+   "horas_guia": 5,
+   "horas_nuestras": 4.2,
+   "ripio_guia": 0,
+   "ripio_nuestro": 8
+  },
+  {
+   "region": "Centro",
+   "tramo": "San Francisco → Esperanza → Santa Fe",
+   "km_guia": 190,
+   "km_nuestro": 172,
+   "horas_guia": 3,
+   "horas_nuestras": 2.3,
+   "ripio_guia": 0,
+   "ripio_nuestro": 1
+  },
+  {
+   "region": "Centro",
+   "tramo": "Santa Fe → Cayastá",
+   "km_guia": 80,
+   "km_nuestro": 81,
+   "horas_guia": 1.5,
+   "horas_nuestras": 1.1,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Centro",
+   "tramo": "Cayastá → Paraná → Pre-Delta",
+   "km_guia": 150,
+   "km_nuestro": 109,
+   "horas_guia": 2.5,
+   "horas_nuestras": 1.5,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Centro",
+   "tramo": "Pre-Delta → El Palmar",
+   "km_guia": 290,
+   "km_nuestro": 475,
+   "horas_guia": 4.5,
+   "horas_nuestras": 6.3,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Centro",
+   "tramo": "El Palmar → Colón",
+   "km_guia": 100,
+   "km_nuestro": 337,
+   "horas_guia": 1.5,
+   "horas_nuestras": 4.5,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Centro",
+   "tramo": "Colón → Gualeguaychú",
+   "km_guia": 190,
+   "km_nuestro": 105,
+   "horas_guia": 3,
+   "horas_nuestras": 1.4,
+   "ripio_guia": 0,
+   "ripio_nuestro": 2
+  },
+  {
+   "region": "Centro",
+   "tramo": "Rosario → Melincué",
+   "km_guia": 190,
+   "km_nuestro": 126,
+   "horas_guia": 3,
+   "horas_nuestras": 1.7,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Cuyo",
+   "tramo": "Mendoza → Potrerillos → Uspallata",
+   "km_guia": 120,
+   "km_nuestro": 118,
+   "horas_guia": 2,
+   "horas_nuestras": 1.6,
+   "ripio_guia": 0,
+   "ripio_nuestro": 1
+  },
+  {
+   "region": "Cuyo",
+   "tramo": "Uspallata → Puente del Inca → Aconcagua",
+   "km_guia": 180,
+   "km_nuestro": 88,
+   "horas_guia": 3,
+   "horas_nuestras": 1.2,
+   "ripio_guia": 0,
+   "ripio_nuestro": 1
+  },
+  {
+   "region": "Cuyo",
+   "tramo": "Uspallata → Potrerillos",
+   "km_guia": 50,
+   "km_nuestro": 53,
+   "horas_guia": 1,
+   "horas_nuestras": 0.7,
+   "ripio_guia": 0,
+   "ripio_nuestro": 1
+  },
+  {
+   "region": "Cuyo",
+   "tramo": "Potrerillos → Tupungato → San Rafael → Cañón del Atuel",
+   "km_guia": 330,
+   "km_nuestro": 355,
+   "horas_guia": 5.5,
+   "horas_nuestras": 4.9,
+   "ripio_guia": 0,
+   "ripio_nuestro": 13
+  },
+  {
+   "region": "Cuyo",
+   "tramo": "Valle Grande → Tupungato",
+   "km_guia": 250,
+   "km_nuestro": 260,
+   "horas_guia": 4.5,
+   "horas_nuestras": 3.5,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Cuyo",
+   "tramo": "Tupungato → Mendoza",
+   "km_guia": 70,
+   "km_nuestro": 96,
+   "horas_guia": 1.5,
+   "horas_nuestras": 1.3,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Cuyo",
+   "tramo": "Mendoza → Uspallata",
+   "km_guia": 120,
+   "km_nuestro": 116,
+   "horas_guia": 2,
+   "horas_nuestras": 1.6,
+   "ripio_guia": 0,
+   "ripio_nuestro": 1
+  },
+  {
+   "region": "Cuyo",
+   "tramo": "Uspallata → Barreal",
+   "km_guia": 110,
+   "km_nuestro": 115,
+   "horas_guia": 2,
+   "horas_nuestras": 2.0,
+   "ripio_guia": 37,
+   "ripio_nuestro": 36
+  },
+  {
+   "region": "Cuyo",
+   "tramo": "El Leoncito → Calingasta → San Juan",
+   "km_guia": 290,
+   "km_nuestro": 247,
+   "horas_guia": 5,
+   "horas_nuestras": 3.6,
+   "ripio_guia": 0,
+   "ripio_nuestro": 28
+  },
+  {
+   "region": "Cuyo",
+   "tramo": "San Juan → Difunta Correa → Valle Fértil",
+   "km_guia": 280,
+   "km_nuestro": 374,
+   "horas_guia": 5,
+   "horas_nuestras": 5.4,
+   "ripio_guia": 0,
+   "ripio_nuestro": 40
+  },
+  {
+   "region": "Cuyo",
+   "tramo": "Valle Fértil → Ischigualasto",
+   "km_guia": 140,
+   "km_nuestro": 80,
+   "horas_guia": 2.5,
+   "horas_nuestras": 1.3,
+   "ripio_guia": 0,
+   "ripio_nuestro": 16
+  },
+  {
+   "region": "Cuyo",
+   "tramo": "Valle Fértil → San Juan",
+   "km_guia": 250,
+   "km_nuestro": 257,
+   "horas_guia": 4.5,
+   "horas_nuestras": 3.4,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Cuyo",
+   "tramo": "San Juan → Mendoza",
+   "km_guia": 170,
+   "km_nuestro": 167,
+   "horas_guia": 3,
+   "horas_nuestras": 2.3,
+   "ripio_guia": 0,
+   "ripio_nuestro": 2
+  },
+  {
+   "region": "Cuyo",
+   "tramo": "Mendoza → Uspallata",
+   "km_guia": 120,
+   "km_nuestro": 116,
+   "horas_guia": 2,
+   "horas_nuestras": 1.6,
+   "ripio_guia": 0,
+   "ripio_nuestro": 1
+  },
+  {
+   "region": "Cuyo",
+   "tramo": "Uspallata → Barreal → El Leoncito",
+   "km_guia": 160,
+   "km_nuestro": 228,
+   "horas_guia": 3.5,
+   "horas_nuestras": 3.8,
+   "ripio_guia": 37,
+   "ripio_nuestro": 64
+  },
+  {
+   "region": "Cuyo",
+   "tramo": "El Leoncito → San Juan",
+   "km_guia": 290,
+   "km_nuestro": 202,
+   "horas_guia": 5,
+   "horas_nuestras": 2.7,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Cuyo",
+   "tramo": "San Juan → Valle Fértil",
+   "km_guia": 280,
+   "km_nuestro": 257,
+   "horas_guia": 5,
+   "horas_nuestras": 3.4,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Cuyo",
+   "tramo": "Valle Fértil → Ischigualasto",
+   "km_guia": 140,
+   "km_nuestro": 80,
+   "horas_guia": 2.5,
+   "horas_nuestras": 1.3,
+   "ripio_guia": 0,
+   "ripio_nuestro": 16
+  },
+  {
+   "region": "Cuyo",
+   "tramo": "Valle Fértil → San Juan",
+   "km_guia": 250,
+   "km_nuestro": 257,
+   "horas_guia": 4.5,
+   "horas_nuestras": 3.4,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Cuyo",
+   "tramo": "San Juan → Sierra de las Quijadas → Potrero de los Funes",
+   "km_guia": 350,
+   "km_nuestro": 362,
+   "horas_guia": 5.5,
+   "horas_nuestras": 5.0,
+   "ripio_guia": 0,
+   "ripio_nuestro": 14
+  },
+  {
+   "region": "Cuyo",
+   "tramo": "Potrero de los Funes → La Carolina → Merlo",
+   "km_guia": 330,
+   "km_nuestro": 270,
+   "horas_guia": 6,
+   "horas_nuestras": 3.6,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Cuyo",
+   "tramo": "San Luis → San Rafael → Cañón del Atuel",
+   "km_guia": 330,
+   "km_nuestro": 361,
+   "horas_guia": 6,
+   "horas_nuestras": 5.0,
+   "ripio_guia": 50,
+   "ripio_nuestro": 13
+  },
+  {
+   "region": "Noreste Y Litoral",
+   "tramo": "Posadas → San Ignacio",
+   "km_guia": 70,
+   "km_nuestro": 63,
+   "horas_guia": 1,
+   "horas_nuestras": 0.8,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noreste Y Litoral",
+   "tramo": "San Ignacio → Saltos del Tabay → Puerto Iguazú",
+   "km_guia": 250,
+   "km_nuestro": 248,
+   "horas_guia": 4.5,
+   "horas_nuestras": 3.3,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noreste Y Litoral",
+   "tramo": "Puerto Iguazú → Salto Encantado",
+   "km_guia": 210,
+   "km_nuestro": 205,
+   "horas_guia": 3.5,
+   "horas_nuestras": 2.7,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noreste Y Litoral",
+   "tramo": "Aristóbulo del Valle → El Soberbio",
+   "km_guia": 100,
+   "km_nuestro": 97,
+   "horas_guia": 1.5,
+   "horas_nuestras": 1.3,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noreste Y Litoral",
+   "tramo": "El Soberbio → Posadas",
+   "km_guia": 230,
+   "km_nuestro": 224,
+   "horas_guia": 4,
+   "horas_nuestras": 3.0,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noreste Y Litoral",
+   "tramo": "Corrientes → Mercedes",
+   "km_guia": 250,
+   "km_nuestro": 244,
+   "horas_guia": 3.5,
+   "horas_nuestras": 3.3,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noreste Y Litoral",
+   "tramo": "Mercedes → Colonia Carlos Pellegrini",
+   "km_guia": 120,
+   "km_nuestro": 120,
+   "horas_guia": 3,
+   "horas_nuestras": 2.4,
+   "ripio_guia": 80,
+   "ripio_nuestro": 71
+  },
+  {
+   "region": "Noreste Y Litoral",
+   "tramo": "Colonia Carlos Pellegrini → Mercedes",
+   "km_guia": 120,
+   "km_nuestro": 120,
+   "horas_guia": 3,
+   "horas_nuestras": 2.4,
+   "ripio_guia": 80,
+   "ripio_nuestro": 71
+  },
+  {
+   "region": "Noreste Y Litoral",
+   "tramo": "Mercedes → Yapeyú",
+   "km_guia": 200,
+   "km_nuestro": 157,
+   "horas_guia": 3,
+   "horas_nuestras": 2.1,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noreste Y Litoral",
+   "tramo": "Yapeyú → San Ignacio",
+   "km_guia": 340,
+   "km_nuestro": 326,
+   "horas_guia": 5.5,
+   "horas_nuestras": 4.3,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noreste Y Litoral",
+   "tramo": "San Ignacio → Puerto Iguazú",
+   "km_guia": 250,
+   "km_nuestro": 244,
+   "horas_guia": 4.5,
+   "horas_nuestras": 3.2,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noreste Y Litoral",
+   "tramo": "Puerto Iguazú → Ituzaingó",
+   "km_guia": 400,
+   "km_nuestro": 385,
+   "horas_guia": 7,
+   "horas_nuestras": 5.1,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noreste Y Litoral",
+   "tramo": "Resistencia → Parque Nacional Chaco",
+   "km_guia": 130,
+   "km_nuestro": 109,
+   "horas_guia": 2,
+   "horas_nuestras": 1.5,
+   "ripio_guia": 0,
+   "ripio_nuestro": 5
+  },
+  {
+   "region": "Noreste Y Litoral",
+   "tramo": "PN Chaco → Sáenz Peña → Miraflores",
+   "km_guia": 290,
+   "km_nuestro": 289,
+   "horas_guia": 4.5,
+   "horas_nuestras": 3.9,
+   "ripio_guia": 0,
+   "ripio_nuestro": 7
+  },
+  {
+   "region": "Noreste Y Litoral",
+   "tramo": "Miraflores → El Impenetrable",
+   "km_guia": 90,
+   "km_nuestro": 153,
+   "horas_guia": 3,
+   "horas_nuestras": 3.8,
+   "ripio_guia": 0,
+   "ripio_nuestro": 151
+  },
+  {
+   "region": "Noreste Y Litoral",
+   "tramo": "El Impenetrable → Sáenz Peña",
+   "km_guia": 260,
+   "km_nuestro": 612,
+   "horas_guia": 6,
+   "horas_nuestras": 8.2,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noreste Y Litoral",
+   "tramo": "Sáenz Peña → Formosa",
+   "km_guia": 400,
+   "km_nuestro": 564,
+   "horas_guia": 6,
+   "horas_nuestras": 7.5,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noreste Y Litoral",
+   "tramo": "Formosa → Ibarreta → Las Lomitas",
+   "km_guia": 310,
+   "km_nuestro": 1342,
+   "horas_guia": 4.5,
+   "horas_nuestras": 17.9,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noreste Y Litoral",
+   "tramo": "Las Lomitas → Laguna Blanca",
+   "km_guia": 330,
+   "km_nuestro": 311,
+   "horas_guia": 5.5,
+   "horas_nuestras": 4.2,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noreste Y Litoral",
+   "tramo": "Formosa → Corrientes",
+   "km_guia": 190,
+   "km_nuestro": 188,
+   "horas_guia": 2.5,
+   "horas_nuestras": 2.5,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noroeste",
+   "tramo": "Salta → Cachi",
+   "km_guia": 160,
+   "km_nuestro": 155,
+   "horas_guia": 3,
+   "horas_nuestras": 2.2,
+   "ripio_guia": 15,
+   "ripio_nuestro": 16
+  },
+  {
+   "region": "Noroeste",
+   "tramo": "Cachi → Molinos → Cafayate",
+   "km_guia": 160,
+   "km_nuestro": 159,
+   "horas_guia": 4.5,
+   "horas_nuestras": 3.6,
+   "ripio_guia": 130,
+   "ripio_nuestro": 128
+  },
+  {
+   "region": "Noroeste",
+   "tramo": "Cafayate → Quebrada de las Conchas → Salta",
+   "km_guia": 190,
+   "km_nuestro": 189,
+   "horas_guia": 3,
+   "horas_nuestras": 2.5,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noroeste",
+   "tramo": "Salta → Purmamarca",
+   "km_guia": 190,
+   "km_nuestro": 183,
+   "horas_guia": 3,
+   "horas_nuestras": 2.4,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noroeste",
+   "tramo": "Purmamarca → Salinas Grandes → Tilcara",
+   "km_guia": 160,
+   "km_nuestro": 163,
+   "horas_guia": 3,
+   "horas_nuestras": 2.2,
+   "ripio_guia": 0,
+   "ripio_nuestro": 5
+  },
+  {
+   "region": "Noroeste",
+   "tramo": "Tilcara → Humahuaca → Hornocal",
+   "km_guia": 120,
+   "km_nuestro": 79,
+   "horas_guia": 2.5,
+   "horas_nuestras": 1.4,
+   "ripio_guia": 50,
+   "ripio_nuestro": 34
+  },
+  {
+   "region": "Noroeste",
+   "tramo": "Humahuaca → Salta",
+   "km_guia": 250,
+   "km_nuestro": 243,
+   "horas_guia": 4,
+   "horas_nuestras": 3.2,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noroeste",
+   "tramo": "Salta → Cachi",
+   "km_guia": 160,
+   "km_nuestro": 155,
+   "horas_guia": 3,
+   "horas_nuestras": 2.2,
+   "ripio_guia": 15,
+   "ripio_nuestro": 16
+  },
+  {
+   "region": "Noroeste",
+   "tramo": "Cachi → Cafayate",
+   "km_guia": 160,
+   "km_nuestro": 156,
+   "horas_guia": 4.5,
+   "horas_nuestras": 3.5,
+   "ripio_guia": 130,
+   "ripio_nuestro": 126
+  },
+  {
+   "region": "Noroeste",
+   "tramo": "Cafayate → Quilmes → Tafí del Valle",
+   "km_guia": 130,
+   "km_nuestro": 124,
+   "horas_guia": 2,
+   "horas_nuestras": 1.7,
+   "ripio_guia": 0,
+   "ripio_nuestro": 6
+  },
+  {
+   "region": "Noroeste",
+   "tramo": "Tafí del Valle → Cafayate → Salta",
+   "km_guia": 330,
+   "km_nuestro": 306,
+   "horas_guia": 6,
+   "horas_nuestras": 4.1,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noroeste",
+   "tramo": "Salta → Purmamarca",
+   "km_guia": 190,
+   "km_nuestro": 183,
+   "horas_guia": 3,
+   "horas_nuestras": 2.4,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noroeste",
+   "tramo": "Purmamarca → Salinas Grandes → Tilcara",
+   "km_guia": 160,
+   "km_nuestro": 163,
+   "horas_guia": 3,
+   "horas_nuestras": 2.2,
+   "ripio_guia": 0,
+   "ripio_nuestro": 5
+  },
+  {
+   "region": "Noroeste",
+   "tramo": "Tilcara → Humahuaca → Iruya",
+   "km_guia": 120,
+   "km_nuestro": 117,
+   "horas_guia": 2.5,
+   "horas_nuestras": 2.1,
+   "ripio_guia": 50,
+   "ripio_nuestro": 46
+  },
+  {
+   "region": "Noroeste",
+   "tramo": "Iruya → Humahuaca → Hornocal",
+   "km_guia": 150,
+   "km_nuestro": 107,
+   "horas_guia": 4,
+   "horas_nuestras": 2.4,
+   "ripio_guia": 90,
+   "ripio_nuestro": 80
+  },
+  {
+   "region": "Noroeste",
+   "tramo": "Humahuaca → Parque Nacional Calilegua",
+   "km_guia": 250,
+   "km_nuestro": 259,
+   "horas_guia": 4,
+   "horas_nuestras": 3.4,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noroeste",
+   "tramo": "Salta → Cafayate",
+   "km_guia": 190,
+   "km_nuestro": 189,
+   "horas_guia": 3.5,
+   "horas_nuestras": 2.5,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noroeste",
+   "tramo": "Cafayate → Quilmes → Tafí del Valle",
+   "km_guia": 130,
+   "km_nuestro": 124,
+   "horas_guia": 2,
+   "horas_nuestras": 1.7,
+   "ripio_guia": 0,
+   "ripio_nuestro": 6
+  },
+  {
+   "region": "Noroeste",
+   "tramo": "Tafí del Valle → Santa María → Belén",
+   "km_guia": 250,
+   "km_nuestro": 246,
+   "horas_guia": 4,
+   "horas_nuestras": 3.3,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noroeste",
+   "tramo": "Belén → Tinogasta → Fiambalá",
+   "km_guia": 200,
+   "km_nuestro": 201,
+   "horas_guia": 3,
+   "horas_nuestras": 2.7,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noroeste",
+   "tramo": "Fiambalá → Chilecito",
+   "km_guia": 210,
+   "km_nuestro": 191,
+   "horas_guia": 3.5,
+   "horas_nuestras": 2.5,
+   "ripio_guia": 40,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noroeste",
+   "tramo": "Chilecito → Cuesta de Miranda → Villa Unión",
+   "km_guia": 110,
+   "km_nuestro": 601,
+   "horas_guia": 1.5,
+   "horas_nuestras": 8.0,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noroeste",
+   "tramo": "Villa Unión → Parque Nacional Talampaya",
+   "km_guia": 70,
+   "km_nuestro": 701,
+   "horas_guia": 1,
+   "horas_nuestras": 9.3,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Noroeste",
+   "tramo": "La Rioja → Catamarca",
+   "km_guia": 180,
+   "km_nuestro": 157,
+   "horas_guia": 2.5,
+   "horas_nuestras": 2.1,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Pampeana",
+   "tramo": "Buenos Aires → Chascomús",
+   "km_guia": 140,
+   "km_nuestro": 126,
+   "horas_guia": 2,
+   "horas_nuestras": 1.7,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Pampeana",
+   "tramo": "Chascomús → San Clemente del Tuyú",
+   "km_guia": 200,
+   "km_nuestro": 206,
+   "horas_guia": 3,
+   "horas_nuestras": 2.7,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Pampeana",
+   "tramo": "San Clemente → Villa Gesell",
+   "km_guia": 110,
+   "km_nuestro": 342,
+   "horas_guia": 1.5,
+   "horas_nuestras": 4.6,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Pampeana",
+   "tramo": "Villa Gesell → Mar del Plata",
+   "km_guia": 220,
+   "km_nuestro": 221,
+   "horas_guia": 3.5,
+   "horas_nuestras": 2.9,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Pampeana",
+   "tramo": "Mar del Plata → Tandil",
+   "km_guia": 170,
+   "km_nuestro": 172,
+   "horas_guia": 2.5,
+   "horas_nuestras": 2.3,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Pampeana",
+   "tramo": "Tandil → Buenos Aires",
+   "km_guia": 410,
+   "km_nuestro": 351,
+   "horas_guia": 5.5,
+   "horas_nuestras": 4.7,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Pampeana",
+   "tramo": "Buenos Aires → Tigre → San Antonio de Areco",
+   "km_guia": 130,
+   "km_nuestro": 130,
+   "horas_guia": 2,
+   "horas_nuestras": 1.8,
+   "ripio_guia": 0,
+   "ripio_nuestro": 2
+  },
+  {
+   "region": "Pampeana",
+   "tramo": "San Antonio de Areco → Trenque Lauquen",
+   "km_guia": 420,
+   "km_nuestro": 411,
+   "horas_guia": 6,
+   "horas_nuestras": 5.5,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Pampeana",
+   "tramo": "Trenque Lauquen → Santa Rosa → Parque Luro",
+   "km_guia": 200,
+   "km_nuestro": 202,
+   "horas_guia": 3,
+   "horas_nuestras": 2.7,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Pampeana",
+   "tramo": "Parque Luro → General Acha → Lihué Calel",
+   "km_guia": 220,
+   "km_nuestro": 199,
+   "horas_guia": 3.5,
+   "horas_nuestras": 2.7,
+   "ripio_guia": 0,
+   "ripio_nuestro": 2
+  },
+  {
+   "region": "Pampeana",
+   "tramo": "Carhué → Sierra de la Ventana",
+   "km_guia": 150,
+   "km_nuestro": 176,
+   "horas_guia": 2,
+   "horas_nuestras": 2.3,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Pampeana",
+   "tramo": "Sierra de la Ventana → Tandil",
+   "km_guia": 330,
+   "km_nuestro": 330,
+   "horas_guia": 4.5,
+   "horas_nuestras": 4.4,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Pampeana",
+   "tramo": "Buenos Aires → Tigre → San Antonio de Areco",
+   "km_guia": 130,
+   "km_nuestro": 130,
+   "horas_guia": 2,
+   "horas_nuestras": 1.8,
+   "ripio_guia": 0,
+   "ripio_nuestro": 2
+  },
+  {
+   "region": "Pampeana",
+   "tramo": "Areco → Trenque Lauquen",
+   "km_guia": 420,
+   "km_nuestro": 21,
+   "horas_guia": 6,
+   "horas_nuestras": 0.3,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Pampeana",
+   "tramo": "Trenque Lauquen → Victorica",
+   "km_guia": 320,
+   "km_nuestro": 28,
+   "horas_guia": 4.5,
+   "horas_nuestras": 0.4,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Pampeana",
+   "tramo": "Victorica → Parque Luro",
+   "km_guia": 180,
+   "km_nuestro": 396,
+   "horas_guia": 2.5,
+   "horas_nuestras": 5.3,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Pampeana",
+   "tramo": "Parque Luro → Lihué Calel",
+   "km_guia": 200,
+   "km_nuestro": 843,
+   "horas_guia": 3,
+   "horas_nuestras": 11.2,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Pampeana",
+   "tramo": "Carhué → Sierra de la Ventana",
+   "km_guia": 150,
+   "km_nuestro": 176,
+   "horas_guia": 2,
+   "horas_nuestras": 2.3,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Pampeana",
+   "tramo": "Sierra de la Ventana → Tandil",
+   "km_guia": 330,
+   "km_nuestro": 330,
+   "horas_guia": 4.5,
+   "horas_nuestras": 4.4,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Pampeana",
+   "tramo": "Tandil → Mar del Plata",
+   "km_guia": 170,
+   "km_nuestro": 172,
+   "horas_guia": 2.5,
+   "horas_nuestras": 2.3,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Patagonia",
+   "tramo": "Bariloche → Circuito Chico → Villa La Angostura",
+   "km_guia": 130,
+   "km_nuestro": 137,
+   "horas_guia": 2,
+   "horas_nuestras": 2.2,
+   "ripio_guia": 0,
+   "ripio_nuestro": 29
+  },
+  {
+   "region": "Patagonia",
+   "tramo": "Villa La Angostura → Siete Lagos → San Martín de los Andes",
+   "km_guia": 120,
+   "km_nuestro": 109,
+   "horas_guia": 2,
+   "horas_nuestras": 1.5,
+   "ripio_guia": 0,
+   "ripio_nuestro": 1
+  },
+  {
+   "region": "Patagonia",
+   "tramo": "San Martín de los Andes → Volcán Lanín",
+   "km_guia": 240,
+   "km_nuestro": 126,
+   "horas_guia": 4.5,
+   "horas_nuestras": 2.0,
+   "ripio_guia": 30,
+   "ripio_nuestro": 27
+  },
+  {
+   "region": "Patagonia",
+   "tramo": "San Martín de los Andes → Valle Encantado → Bariloche",
+   "km_guia": 260,
+   "km_nuestro": 822,
+   "horas_guia": 4,
+   "horas_nuestras": 11.0,
+   "ripio_guia": 0,
+   "ripio_nuestro": 1
+  },
+  {
+   "region": "Patagonia",
+   "tramo": "Bariloche → Mascardi → Tronador",
+   "km_guia": 80,
+   "km_nuestro": 973,
+   "horas_guia": 2,
+   "horas_nuestras": 13.0,
+   "ripio_guia": 0,
+   "ripio_nuestro": 1
+  },
+  {
+   "region": "Patagonia",
+   "tramo": "Mascardi → El Bolsón",
+   "km_guia": 100,
+   "km_nuestro": 607,
+   "horas_guia": 1.5,
+   "horas_nuestras": 8.1,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Patagonia",
+   "tramo": "El Bolsón → Bariloche",
+   "km_guia": 120,
+   "km_nuestro": 121,
+   "horas_guia": 2,
+   "horas_nuestras": 1.6,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Patagonia",
+   "tramo": "Bariloche → El Bolsón → Lago Puelo",
+   "km_guia": 140,
+   "km_nuestro": 137,
+   "horas_guia": 2,
+   "horas_nuestras": 1.8,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Patagonia",
+   "tramo": "Lago Puelo → Cholila → Los Alerces",
+   "km_guia": 120,
+   "km_nuestro": 709,
+   "horas_guia": 2.5,
+   "horas_nuestras": 9.5,
+   "ripio_guia": 40,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Patagonia",
+   "tramo": "Los Alerces → Esquel",
+   "km_guia": 80,
+   "km_nuestro": 720,
+   "horas_guia": 2,
+   "horas_nuestras": 9.6,
+   "ripio_guia": 30,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Patagonia",
+   "tramo": "Esquel → Tecka → Paso de Indios",
+   "km_guia": 260,
+   "km_nuestro": 260,
+   "horas_guia": 3.5,
+   "horas_nuestras": 3.5,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Patagonia",
+   "tramo": "Paso de Indios → Gaiman → Puerto Madryn",
+   "km_guia": 420,
+   "km_nuestro": 410,
+   "horas_guia": 5.5,
+   "horas_nuestras": 5.5,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Patagonia",
+   "tramo": "Puerto Madryn → Península Valdés",
+   "km_guia": 100,
+   "km_nuestro": 109,
+   "horas_guia": 1.5,
+   "horas_nuestras": 1.7,
+   "ripio_guia": 0,
+   "ripio_nuestro": 19
+  },
+  {
+   "region": "Patagonia",
+   "tramo": "Península Valdés → Las Grutas",
+   "km_guia": 320,
+   "km_nuestro": 334,
+   "horas_guia": 4.5,
+   "horas_nuestras": 4.5,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Patagonia",
+   "tramo": "Las Grutas → Valcheta → Los Menucos",
+   "km_guia": 300,
+   "km_nuestro": 302,
+   "horas_guia": 4.5,
+   "horas_nuestras": 4.0,
+   "ripio_guia": 0,
+   "ripio_nuestro": 1
+  },
+  {
+   "region": "Patagonia",
+   "tramo": "El Calafate → Glaciar Perito Moreno → Lago Roca",
+   "km_guia": 140,
+   "km_nuestro": 453,
+   "horas_guia": 3,
+   "horas_nuestras": 6.0,
+   "ripio_guia": 30,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Patagonia",
+   "tramo": "Lago Roca → El Chaltén",
+   "km_guia": 270,
+   "km_nuestro": 452,
+   "horas_guia": 5.5,
+   "horas_nuestras": 6.0,
+   "ripio_guia": 50,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Patagonia",
+   "tramo": "El Chaltén → Tres Lagos → Gobernador Gregores",
+   "km_guia": 300,
+   "km_nuestro": 297,
+   "horas_guia": 5,
+   "horas_nuestras": 4.8,
+   "ripio_guia": 0,
+   "ripio_nuestro": 73
+  },
+  {
+   "region": "Patagonia",
+   "tramo": "Gobernador Gregores → Bajo Caracoles",
+   "km_guia": 230,
+   "km_nuestro": 227,
+   "horas_guia": 3,
+   "horas_nuestras": 3.0,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Patagonia",
+   "tramo": "Bajo Caracoles → Cueva de las Manos → Los Antiguos",
+   "km_guia": 220,
+   "km_nuestro": 223,
+   "horas_guia": 4,
+   "horas_nuestras": 3.8,
+   "ripio_guia": 50,
+   "ripio_nuestro": 72
+  },
+  {
+   "region": "Patagonia",
+   "tramo": "Los Antiguos → Fitz Roy",
+   "km_guia": 370,
+   "km_nuestro": 227,
+   "horas_guia": 5,
+   "horas_nuestras": 3.0,
+   "ripio_guia": 0,
+   "ripio_nuestro": 0
+  },
+  {
+   "region": "Patagonia",
+   "tramo": "Fitz Roy → Bosques Petrificados",
+   "km_guia": 280,
+   "km_nuestro": 166,
+   "horas_guia": 5,
+   "horas_nuestras": 2.2,
+   "ripio_guia": 100,
+   "ripio_nuestro": 0
+  }
+ ]
+}

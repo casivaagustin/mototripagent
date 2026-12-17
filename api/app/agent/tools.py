@@ -34,9 +34,11 @@ class ToolError(Exception):
         self.code = code
 
 
-def _reply(call_id: str, payload, **updates) -> Command:
+def _reply(call_id: str, payload, shown: str | None = None, **updates) -> Command:
+    """`shown`: texto para el chat del motero (no se manda al LLM), ej. su pedido de cambios."""
     content = payload if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False, default=str)
-    return Command(update={**updates, "messages": [ToolMessage(content, tool_call_id=call_id)]})
+    extra = {"shown": shown} if shown else {}
+    return Command(update={**updates, "messages": [ToolMessage(content, tool_call_id=call_id, additional_kwargs=extra)]})
 
 
 def _tips_from_messages(messages) -> list[dict]:
@@ -697,21 +699,25 @@ def can_propose(draft: dict | None) -> bool:
     return bool(draft) and not draft.get("proposed") and (not blocking_violations(draft) or draft["attempt"] >= MAX_PLAN_ATTEMPTS)
 
 
-def ask_approval(draft: dict) -> tuple[str, str, dict]:
-    """Pausa el grafo (interrupt) hasta la decisión. Devuelve (acción, texto para el agente, updates de estado)."""
+def ask_approval(draft: dict) -> tuple[str, str, dict, str]:
+    """Pausa el grafo (interrupt) hasta la decisión.
+    Devuelve (acción, texto para el agente, updates de estado, texto para el chat del motero)."""
     decision = interrupt({"kind": "plan", "draft": draft})
     action = decision.get("action")
+    comment = decision.get("comment") or ""
     done = {**draft, "proposed": True}
     if action == "approve":
         plan = {**draft["plan"], "alerts": [{**a, "accepted": a["accepted"] or a["type"] == "ripio"} for a in draft["plan"]["alerts"]]}
         approved = {**done, "plan": plan, "violations": blocking_violations(draft)}
-        return action, "El motero APROBÓ el plan.", {"approved_plan": approved, "draft": done}
+        return action, "El motero APROBÓ el plan.", {"approved_plan": approved, "draft": done}, "Apruebo el plan."
     if action == "reject":
-        return action, f"El motero RECHAZÓ el plan. Comentario: {decision.get('comment') or '-'}. Preguntá qué quiere cambiar.", {"draft": None}
-    change = decision.get("comment") or ""
+        return (action, f"El motero RECHAZÓ el plan. Comentario: {comment or '-'}. Preguntá qué quiere cambiar.",
+                {"draft": None}, f"Rechazo el plan. {comment}".strip())
+    change = comment
     if decision.get("option_id"):
         change = f"Eligió la opción: {decision['option_id']}. {change}"
-    return action, f"El motero pide cambios al plan: {change}. Replanificá con build_plan.", {"draft": done}
+    shown = " — ".join(x for x in (decision.get("option_id"), comment) if x)
+    return action, f"El motero pide cambios al plan: {change}. Replanificá con build_plan.", {"draft": done}, shown
 
 
 @tool
@@ -726,8 +732,8 @@ def propose_plan(state: State, call_id: CallId) -> Command:
             raise ToolError("ya_propuesto", "ese plan ya fue presentado; armá uno nuevo con build_plan")
         hint = "; ripio: agregá una alerta tipo 'ripio' con stage_index y opciones" if any(v["rule"] == "ripio" for v in blocking_violations(draft)) else ""
         raise ToolError("plan_invalido", f"el plan tiene violaciones: corregilas con build_plan antes de proponerlo{hint}")
-    action, text, updates = ask_approval(draft)
-    return _reply(call_id, text + (" Confirmá en una línea y terminá." if action == "approve" else ""), **updates)
+    action, text, updates, shown = ask_approval(draft)
+    return _reply(call_id, text + (" Confirmá en una línea y terminá." if action == "approve" else ""), shown=shown, **updates)
 
 
 PLANNING_TOOLS = [get_rider_profile, geocode, get_route, split_stages, find_along_route, check_fuel_gaps, get_community_knowledge, search_tips, get_weather, build_plan, propose_plan]

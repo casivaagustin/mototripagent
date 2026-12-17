@@ -10,19 +10,23 @@ VALHALLA = "https://valhalla1.openstreetmap.de"
 TRACE_CHUNK_KM = 300  # el Valhalla público limita la distancia por pedido
 
 
+SETTLEMENTS = {"city", "town", "village", "hamlet", "locality", "suburb", "neighbourhood"}
+
+
 def geocode(text: str, near: tuple[float, float] | None = None, radius_deg: float = 4) -> dict:
     """Lugar por nombre. Con `near` (lon, lat) se prefiere el homónimo cercano: hay varias «Mercedes» en el país."""
-    params = {"q": text, "countrycodes": "ar", "format": "jsonv2", "limit": 1}
+    base = {"q": text, "countrycodes": "ar", "format": "jsonv2", "limit": 10}
     body = None
     if near:
         lon, lat = near
         box = f"{lon - radius_deg},{lat + radius_deg},{lon + radius_deg},{lat - radius_deg}"
-        body = fetch("GET", NOMINATIM, params={**params, "viewbox": box, "bounded": 1}, min_interval_s=1.1)
+        body = fetch("GET", NOMINATIM, params={**base, "viewbox": box, "bounded": 1}, min_interval_s=1.1)
     if not body:
-        body = fetch("GET", NOMINATIM, params=params, min_interval_s=1.1)
+        body = fetch("GET", NOMINATIM, params=base, min_interval_s=1.1)
     if not body:
         raise ExternalAPIError(f"no encontré '{text}'")
-    hit = body[0]
+    # «Corrientes» es la ciudad, no la provincia ni una calle: primero lo que sea un pueblo o ciudad
+    hit = next((h for h in body if h.get("addresstype") in SETTLEMENTS), body[0])
     return {"name": hit.get("name") or hit["display_name"].split(",")[0], "lat": float(hit["lat"]), "lon": float(hit["lon"])}
 
 
