@@ -14,12 +14,44 @@ from app import config
 from app.clients.cache import USER_AGENT, ExternalAPIError
 from app.geo import near_route
 
-URL = "http://datos.energia.gob.ar/dataset/1c181390-5045-475e-94dc-410429be4b17/resource/80ac25de-a44a-4445-9215-090cf55cfda5/download/precios-en-surtidor-resolucin-3142016.csv"
+# el archivo cambia de nombre y de dirección en cada publicación: la vigente se pide al catálogo
+CATALOG = "https://datos.energia.gob.ar/api/3/action/package_show?id=precios-en-surtidor"
+TIMEOUT = httpx.Timeout(60, connect=10)  # desde afuera del país el sitio no responde: no trabar el turno del agente
 PRODUCTS = {"2": "super", "3": "premium", "19": "gasoil"}
 
 
 def _path():
     return config.CACHE_DIR / "energia-surtidor.csv"
+
+
+def csv_url(catalog: dict) -> str:
+    """Dirección del CSV de precios vigentes (el paquete trae también los históricos)."""
+    for r in catalog["result"]["resources"]:
+        if r["name"].lower().startswith("precios en surtidor"):
+            return r["url"]
+    raise ExternalAPIError("el catálogo de Energía ya no trae los precios en surtidor")
+
+
+def check(content: bytes) -> None:
+    """Un archivo cortado o con otro formato no puede pisar al bueno."""
+    rows = list(csv.DictReader(content.decode("utf-8-sig").splitlines()))
+    ok = [r for r in rows if r.get("idproducto") in PRODUCTS and r.get("tipohorario") and r.get("precio") and r.get("latitud") and r.get("longitud")]
+    if len({r.get("idempresa") for r in ok}) < 3000:  # hay unas 4600 estaciones
+        raise ExternalAPIError("el dataset de Energía vino incompleto o cambió de formato")
+
+
+def download(path) -> None:
+    try:
+        with httpx.Client(headers={"User-Agent": USER_AGENT}, timeout=TIMEOUT, follow_redirects=True) as c:
+            catalog = c.get(CATALOG).raise_for_status().json()
+            content = c.get(csv_url(catalog)).raise_for_status().content
+        check(content)
+    except (httpx.HTTPError, ValueError, KeyError) as e:
+        raise ExternalAPIError(f"dataset de Energía: {e}") from e
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_bytes(content)
+    tmp.replace(path)
 
 
 def _download_if_needed():
@@ -30,14 +62,10 @@ def _download_if_needed():
     if config.CACHE_MODE == "offline":
         raise ExternalAPIError("sin caché del dataset de Energía (modo offline)")
     try:
-        r = httpx.get(URL, headers={"User-Agent": USER_AGENT}, timeout=120, follow_redirects=True)
-        r.raise_for_status()
-    except httpx.HTTPError as e:
-        if path.exists():
-            return  # mejor datos de ayer que nada
-        raise ExternalAPIError(f"dataset de Energía: {e}") from e
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(r.content)
+        download(path)
+    except ExternalAPIError:
+        if not path.exists():  # si hay datos de ayer, mejor eso que nada
+            raise
 
 
 @functools.cache

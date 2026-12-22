@@ -1,6 +1,6 @@
 # 01 · Requisitos del TFI
 
-Fuente: [consigna-tfi.pdf](consigna-tfi.pdf). Entrega: **8/11/2026 23:59**.
+Fuente: consigna del TFI (ITBA, no se publica). Entrega: **8/11/2026 23:59**.
 
 > Prioridad declarada en la consigna: _"Una solución acotada, estable y bien evaluada vale más que una arquitectura ambiciosa pero incompleta."_
 > Criterio: _"No se valorará agregar agentes, frameworks o componentes únicamente para aumentar la complejidad."_

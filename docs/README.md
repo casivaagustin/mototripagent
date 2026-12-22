@@ -13,7 +13,6 @@
 | [06 · Evaluación](06-evaluacion.md) | Dataset, métricas, experimentos y trazabilidad |
 | [07 · Documento ejecutivo](07-documento-ejecutivo.md) | Resumen de la propuesta para el docente: idea, arquitectura, temas del curso cubiertos, evaluación y plan |
 | [Decisiones (ADRs)](decisiones/README.md) | Histórico de decisiones: contexto, alternativas, decisión y consecuencias |
-| [Consigna del TFI](consigna-tfi.pdf) | El PDF original de ITBA |
 
 ## Cómo mantener esto
 

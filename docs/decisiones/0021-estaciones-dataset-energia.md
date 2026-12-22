@@ -26,3 +26,4 @@
 
 - Los huecos de nafta pueden **sobreestimarse** si Overpass no respondió y la estación remota no está en el dataset oficial. Es el lado seguro: el agente avisa de más, nunca cuenta con una estación que no existe. Las cargas de la comunidad (F-10) cierran estos huecos.
 - Córdoba → El Chaltén (Tenere 700, 282 km útiles): con datos de Energía aparece un hueco de 340 km entre Piedra Buena y El Chaltén, así que la demo de F-03 muestra la alerta de nafta.
+- **Actualización (2026-12-22):** la dirección del CSV cambia en cada publicación, así que se pide al catálogo de datos.energia.gob.ar. El sitio no responde desde afuera del país: en producción, `python -m scripts.precios_nafta` corre una vez por semana en una máquina en Argentina y copia el archivo al servidor.
