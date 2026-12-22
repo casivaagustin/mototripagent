@@ -14,6 +14,7 @@ import { api, STATUS_LABEL, streamPost, type ChatMsg, type Me, type Trip } from 
 
 const TOOL_LABEL: Record<string, string> = {
   get_rider_profile: 'Leyendo tu perfil',
+  save_rider_data: 'Guardando tus datos',
   geocode: 'Buscando el lugar',
   get_route: 'Calculando la ruta',
   split_stages: 'Cortando etapas',
@@ -80,6 +81,7 @@ export default function TripPage() {
     } finally {
       await qc.invalidateQueries({ queryKey: ['trip', id] })
       qc.invalidateQueries({ queryKey: ['trips'] })
+      qc.invalidateQueries({ queryKey: ['me'] }) // el agente puede haber completado el perfil
       setLive([])
       setBusy(false)
     }

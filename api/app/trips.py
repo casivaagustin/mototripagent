@@ -137,6 +137,7 @@ def _messages(update) -> list:
 def stream_agent(request: Request, trip_id: int, user_id: int, graph_input, mode: str = "planning") -> StreamingResponse:
     graph = request.app.state.graphs[mode]
     cfg = thread(trip_id, mode)
+    cfg["configurable"] |= {"user_id": user_id, "trip_id": trip_id}  # para las tools que guardan datos del motero
 
     async def gen():
         t0, tool_calls, tok_in, tok_out = time.monotonic(), [], 0, 0

@@ -34,11 +34,12 @@ Que el agente conozca al motero y su moto sin preguntarle lo mismo en cada viaje
 ## Reglas
 
 - El consumo real necesita al menos 3 cargas reportadas para reemplazar al declarado.
-- El agente lee el perfil con la tool `get_rider_profile` (solo lectura); los cambios los hace el usuario desde la UI.
+- El agente lee el perfil con `get_rider_profile` y **lo completa desde el chat** con `save_rider_data`: si falta la moto, la pregunta ahí mismo ([ADR-0025](../decisiones/0025-perfil-desde-el-chat.md)). El formulario sigue disponible.
 
 ## Criterios de aceptación
 
 - [ ] El usuario crea, edita y borra motos; puede marcar una como principal.
+- [ ] Un usuario nuevo planifica su primer viaje sin pasar por el formulario, y sus datos quedan guardados.
 - [ ] Al planificar sin indicar moto, el agente usa la principal.
 - [ ] Con 3 o más cargas reportadas, la autonomía usa el consumo real.
 

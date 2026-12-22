@@ -28,3 +28,4 @@ Registro histórico de decisiones. Una decisión nunca se borra: si cambia, se e
 | [0022](0022-alertas-de-hechos-garantizadas.md) | Las alertas que salen de hechos calculados las garantiza el código | 2026-11-03 | Aceptada |
 | [0023](0023-aprobacion-de-cuentas.md) | Las cuentas nuevas las aprueba el administrador por correo | 2026-12-22 | Aceptada |
 | [0024](0024-recupero-de-contrasena.md) | Recupero y cambio de contraseña sin guardar tokens | 2026-12-22 | Aceptada |
+| [0025](0025-perfil-desde-el-chat.md) | El agente completa el perfil desde el chat | 2026-12-22 | Aceptada |

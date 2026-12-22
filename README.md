@@ -68,7 +68,7 @@ flowchart TB
 |---|---|
 | **LLM** | OpenRouter (SDK de OpenAI con otra `base_url`), modelo por variable de entorno; temperatura 0 |
 | **Agente** | **Uno solo** (ADR-0002) en LangGraph con tres modos: `planning`, `on_trip` (replanificación) y `logbook` (bitácora), cada uno con su skill y sus tools |
-| **Tools** | `get_rider_profile`, `geocode`, `get_route`, `split_stages`, `find_along_route`, `check_fuel_gaps`, `get_community_knowledge`, `search_tips`, `get_weather`, `build_plan`, `propose_plan` · en viaje: `get_trip`, `get_trip_progress` · bitácora: `draft_observation`, `draft_tip`, `draft_fuel_log`, `propose_entries`. Entradas y salidas en Pydantic, errores tipados (`ToolError`) en vez de excepciones |
+| **Tools** | `get_rider_profile`, `save_rider_data`, `geocode`, `get_route`, `split_stages`, `find_along_route`, `check_fuel_gaps`, `get_community_knowledge`, `search_tips`, `get_weather`, `build_plan`, `propose_plan` · en viaje: `get_trip`, `get_trip_progress` · bitácora: `draft_observation`, `draft_tip`, `draft_fuel_log`, `propose_entries`. Entradas y salidas en Pydantic, errores tipados (`ToolError`) en vez de excepciones |
 | **Skills** | `api/app/skills/`: **planificación de viajes en moto** (reglas de motero, umbrales de clima, cuándo preguntar), **replanificación** y **bitácora** (hecho vs. consejo vs. nada) |
 | **Estado y memoria** | Checkpoints de LangGraph en Postgres por viaje y modo (cerrar el navegador no pierde nada). Memoria personal: perfil, motos y **consumo real** calculado de las cargas. Memoria colectiva: la base de la comunidad |
 | **HITL** | (a) aprobar/editar/rechazar el plan; (b) aprobar cada replanificación en viaje; (c) confirmar/corregir/descartar cada dato de la bitácora antes de guardarlo. **Garantizado por el grafo**: un plan válido siempre pasa por la aprobación aunque el LLM no llame a `propose_plan` |
@@ -135,7 +135,7 @@ cd api && uv run pytest -q
 
 ## 11. Uso (ejemplo reproducible)
 
-1. Entrá con tu cuenta, cargá tu moto en **Perfil y motos** y tocá **Planificar un viaje**.
+1. Entrá con tu cuenta y tocá **Planificar un viaje**.
 2. Escribí: _"Quiero ir de Córdoba a El Chaltén, salgo el 10 de noviembre de 2026 y tengo 6 días"_.
 3. Mirá al agente trabajar (eventos de tools en vivo): ruta, cortes en pueblos reales, estaciones, comunidad, tips, clima.
 4. Se abre **Revisá el plan propuesto**: etapas con km, horas, salida, cargas y clima; alertas con evidencia y opciones; costo con el precio real de la nafta. La YPF de Tres Lagos, cargada por la comunidad, cierra el hueco de nafta de 340 km entre Piedra Buena y El Chaltén.

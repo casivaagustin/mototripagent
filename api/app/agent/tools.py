@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import InjectedToolCallId, tool
 from langgraph.prebuilt import InjectedState
 from langgraph.types import Command, interrupt
@@ -93,7 +94,7 @@ def _route(state) -> dict:
 
 def _profile_bike(state) -> tuple[RiderProfile, Bike]:
     if not state.get("profile") or not state.get("bike"):
-        raise ToolError("sin_perfil", "el motero no tiene perfil o moto cargados; pedile los datos")
+        raise ToolError("sin_perfil", "falta la moto: pedile por chat modelo, litros de tanque y km/L (o km por tanque), y guardalos con save_rider_data")
     return RiderProfile(**state["profile"]), Bike(**state["bike"])
 
 
@@ -202,12 +203,51 @@ def _weather_window(lat, lon, day: dt.date | None, start: dt.time, hours: float)
 @safe
 def get_rider_profile(state: State, call_id: CallId) -> Command:
     """Preferencias del motero y su moto, con la autonomía útil (ya con 20% de reserva)."""
+    if state.get("profile") and not state.get("bike"):
+        return _reply(call_id, {"profile": state["profile"], "bike": None, "falta": "la moto: pedísela por chat y guardala con save_rider_data"})
     profile, bike = _profile_bike(state)
     out = {"profile": profile.model_dump(), "bike": {**bike.model_dump(), "kml_usado": bike.kml, "autonomia_util_km": round(bike.useful_range_km)}}
     if state["profile"].get("grupo"):  # F-12: restricciones del grupo y quién define cada una
         out["grupo"] = state["profile"]["grupo"]
         out["nota"] = "Es un viaje en grupo: el perfil y la moto son los más restrictivos. Explicá qué restricción de quién manda."
     return _reply(call_id, out)
+
+
+@tool
+@safe
+def save_rider_data(
+    state: State, call_id: CallId, run: RunnableConfig,
+    bike_model: Annotated[str | None, Field(description="marca y modelo")] = None,
+    tank_l: Annotated[float | None, Field(description="litros del tanque")] = None,
+    declared_kml: Annotated[float | None, Field(description="consumo en km por litro")] = None,
+    km_per_tank: Annotated[float | None, Field(gt=0, le=2000, description="km que hace con un tanque lleno, si no sabe el consumo: el código calcula los km/L")] = None,
+    gravel_ok: Annotated[bool | None, Field(description="si la moto es apta para ripio")] = None,
+    max_km_day: Annotated[float | None, Field(description="km por día cómodos")] = None,
+    max_hours_day: Annotated[float | None, Field(description="horas máximas de manejo por día")] = None,
+    gravel_tolerance: Literal["ninguna", "tramos_cortos", "sin_problema"] | None = None,
+    night_riding: Annotated[bool | None, Field(description="si acepta rodar de noche")] = None,
+    lodging_pref: Literal["camping", "hostel", "hotel"] | None = None,
+    daily_budget: Annotated[float | None, Field(description="presupuesto por día en ARS")] = None,
+) -> Command:
+    """Guarda en el perfil del motero lo que él dijo en el chat sobre su moto y sus preferencias (sirve también para
+    los próximos viajes). Pasá SOLO lo que dijo, nunca valores tuyos; lo demás dejalo vacío. Una moto nueva necesita
+    modelo, tanque y consumo (o km por tanque)."""
+    bike = {k: v for k, v in {"model": bike_model, "tank_l": tank_l, "declared_kml": declared_kml, "gravel_ok": gravel_ok,
+                              "km_per_tank": km_per_tank}.items() if v is not None}
+    prefs = {k: v for k, v in {"max_km_day": max_km_day, "max_hours_day": max_hours_day, "gravel_tolerance": gravel_tolerance,
+                               "night_riding": night_riding, "lodging_pref": lodging_pref, "daily_budget": daily_budget}.items() if v is not None}
+    if not bike and not prefs:
+        raise ToolError("sin_datos", "no pasaste ningún dato para guardar")
+    from app import rider
+
+    ids = run.get("configurable", {})
+    if ids.get("user_id"):  # el dueño de los datos lo pone el backend, nunca el LLM
+        ctx = rider.save(ids["user_id"], ids["trip_id"], prefs, bike)
+    else:  # sin base (evaluación, terminal): vale para esta conversación
+        ctx = rider.merge(state.get("profile"), state.get("bike"), prefs, bike)
+    # un borrador armado con los datos viejos ya no vale
+    return _reply(call_id, {"guardado": {**prefs, **({"moto": bike} if bike else {})}, "perfil": ctx["profile"], "moto": ctx["bike"],
+                            "nota": "si ya habías cortado etapas o armado el plan, rehacelo con estos datos"}, draft=None, **ctx)
 
 
 @tool
@@ -736,4 +776,4 @@ def propose_plan(state: State, call_id: CallId) -> Command:
     return _reply(call_id, text + (" Confirmá en una línea y terminá." if action == "approve" else ""), shown=shown, **updates)
 
 
-PLANNING_TOOLS = [get_rider_profile, geocode, get_route, split_stages, find_along_route, check_fuel_gaps, get_community_knowledge, search_tips, get_weather, build_plan, propose_plan]
+PLANNING_TOOLS = [get_rider_profile, save_rider_data, geocode, get_route, split_stages, find_along_route, check_fuel_gaps, get_community_knowledge, search_tips, get_weather, build_plan, propose_plan]

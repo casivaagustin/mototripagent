@@ -79,6 +79,7 @@ Archivos Markdown en `app/skills/`, cargados en el prompt de sistema según el m
 | Tool | Familia | Entrada → salida | Fuente |
 |---|---|---|---|
 | `get_rider_profile` | conocimiento | — → preferencias, motos, autonomía útil. En grupo: de todos los miembros y la restricción efectiva | DB |
+| `save_rider_data` | conocimiento | moto y preferencias que dijo el motero → perfil y moto efectivos. El usuario lo pone el backend | DB |
 | `geocode` | externa | texto → lugar con coordenadas | Nominatim |
 | `get_route` | externa | puntos, preferencias → geometría, km, tiempo, **superficie por tramo** | OSRM + Valhalla ([ADR-0020](decisiones/0020-ruteo-sin-openrouteservice.md)) |
 | `split_stages` | cálculo | ruta, km/h máximas, fecha → etapas candidatas | — |

@@ -436,3 +436,38 @@ def test_group_invites_permissions_and_constraints(make_client, engine, monkeypa
     # cambiar de moto con plan aprobado → a revisar (sin plan todavía: no)
     assert ana.put(f"/trips/{tid}/me/bike", json={"bike_id": None}).json() == {"bike_id": None}
     assert owner.get(f"/trips/{tid}").json()["plan_to_review"] is False
+
+
+def test_agent_completes_rider_data_from_chat(make_client):
+    c = make_client([
+        AIMessage("¿Qué moto usás?"),
+        call("save_rider_data", {"bike_model": "Yamaha Tenere 700", "tank_l": 16, "declared_kml": 22, "lodging_pref": "camping"}),
+        AIMessage("Listo, guardé tu moto."),
+        call("save_rider_data", {"bike_model": "tenere 700", "tank_l": 18}, id="b"),  # corrige la que ya tiene
+        AIMessage("Corregido."),
+        call("save_rider_data", {"bike_model": "Honda XR 150"}, id="c"),  # nueva e incompleta
+        AIMessage("¿Cuántos litros y qué consumo?"),
+        call("save_rider_data", {"bike_model": "Honda XR 150", "tank_l": 500, "declared_kml": 30}, id="d"),  # fuera de rango
+        AIMessage("Ese tanque no puede ser."),
+        call("save_rider_data", {"bike_model": "Honda XR 150", "tank_l": 12, "km_per_tank": 360}, id="e"),
+        AIMessage("Guardada."),
+    ])
+    register(c)
+    other = TestClient(c.app)
+    register(other)
+    tid = c.post("/trips", json={}).json()["id"]
+    say = lambda t: events(c.post(f"/trips/{tid}/messages", json={"text": t}))  # noqa: E731
+    say("Quiero ir a Bariloche")
+    assert any(e == "tool_result" and '"ok": true' in d for e, d in say("Una Tenere 700, 16 litros, 22 km/L, duermo en camping"))
+    me = c.get("/me").json()
+    assert [(b["model"], b["tank_l"], b["is_primary"]) for b in me["bikes"]] == [("Yamaha Tenere 700", 16, True)]
+    assert me["profile"]["lodging_pref"] == "camping" and me["profile"]["max_km_day"] == 500  # el resto no cambia
+    say("Perdón, el tanque es de 18")
+    for text_ in ("Voy con la XR 150", "500 litros y 30 km/L"):
+        assert any(e == "tool_result" and '"ok": false' in d for e, d in say(text_))
+    assert [(b["model"], b["tank_l"], b["declared_kml"]) for b in c.get("/me").json()["bikes"]] == [("Yamaha Tenere 700", 18, 22)]
+    say("12 litros y hago 360 km por tanque")
+    xr = c.get("/me").json()["bikes"][1]
+    assert (xr["model"], xr["tank_l"], xr["declared_kml"], xr["is_primary"]) == ("Honda XR 150", 12, 30, False)
+    assert c.get(f"/trips/{tid}").json()["members"][0]["bike_id"] == xr["id"]  # el viaje va con la que nombró
+    assert other.get("/me").json()["bikes"] == []  # solo la cuenta del dueño del viaje

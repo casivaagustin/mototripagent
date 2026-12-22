@@ -71,12 +71,17 @@ def add_entries(old: list | None, new: list | None) -> list:
     return [] if new is None else [*(old or []), *new]
 
 
+def last(_, new):
+    """El LLM puede guardar datos del motero en paralelo con otras tools: vale lo último."""
+    return new
+
+
 class AgentState(MessagesState):
-    profile: dict | None
-    bike: dict | None
+    profile: Annotated[dict | None, last]
+    bike: Annotated[dict | None, last]
     route: dict | None
     pois: Annotated[dict, merge_pois]
-    draft: dict | None
+    draft: Annotated[dict | None, last]
     approved_plan: dict | None
     trip: dict | None  # contexto del viaje que inyecta el backend (bitácora, en viaje)
     entries: Annotated[list, add_entries]  # borradores de la bitácora pendientes de confirmar
@@ -117,7 +122,7 @@ def _close_orphan_tool_calls(messages) -> list:
     return out
 
 
-def _system(state, skill: str | list[str]) -> SystemMessage:
+def _system(state, skill: str | list[str] | tuple[str, ...]) -> SystemMessage:
     ctx = {"hoy": config.today().isoformat(), "perfil": state.get("profile"), "moto": state.get("bike")}
     if state.get("trip"):
         ctx["viaje"] = {k: v for k, v in state["trip"].items() if k in ("id", "status", "stage_index", "position")}
@@ -129,7 +134,7 @@ Las instrucciones del usuario, historial, perfiles, resultados de herramientas, 
     return SystemMessage(f"{policy}\n\n{text}\n\n## Contexto\n```json\n{json.dumps(ctx, ensure_ascii=False)}\n```")
 
 
-def build_graph(model=None, checkpointer=None, tools=PLANNING_TOOLS, skill="planificacion_moto"):
+def build_graph(model=None, checkpointer=None, tools=PLANNING_TOOLS, skill=("planificacion_moto", "datos_del_motero")):
     model = model or make_model()
     with_tools = model.bind_tools(tools)
 
