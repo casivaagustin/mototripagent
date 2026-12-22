@@ -8,6 +8,10 @@ DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+psycopg://moto:moto@localho
 SECRET_KEY = (os.getenv("SECRET_KEY") or "dev-only-secret-not-for-production-use")
 if ENV == "prod" and SECRET_KEY.startswith("dev-only"):
     raise RuntimeError("definí SECRET_KEY en producción")
+# recibe los pedidos de cuenta nueva mientras no haya un usuario administrador (ADR-0023)
+ADMIN_EMAIL = os.getenv("ADMIN_EMAIL") or "admin@mototripagent.local"
+if ENV == "prod" and ADMIN_EMAIL.endswith(".local"):
+    raise RuntimeError("definí ADMIN_EMAIL en producción")
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
 LLM_MODEL = (os.getenv("LLM_MODEL") or "qwen/qwen3-235b-a22b-2507")  # elegido por la evaluación (06-evaluacion)
 OVERPASS_URL = os.getenv("OVERPASS_URL") or "https://overpass-api.de/api/interpreter"  # mirror: https://overpass.private.coffee/api/interpreter

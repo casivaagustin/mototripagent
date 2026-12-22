@@ -18,7 +18,7 @@ Cada usuario necesita su cuenta. Los docentes tienen que poder correr el proyect
 
 ## Decisión
 
-Registro e inicio de sesión internos: contraseñas con argon2, JWT firmado en cookie `httpOnly` / `SameSite=Lax` / `Secure` en producción, límite de intentos de login, mensajes genéricos. Usuarios de demo por seed.
+Registro e inicio de sesión internos: contraseñas con argon2, JWT firmado en cookie `httpOnly` / `SameSite=Lax` / `Secure` en producción, límite de intentos de login, mensajes genéricos. Usuarios de demo por seed (eliminados en [ADR-0023](0023-aprobacion-de-cuentas.md)).
 
 ## Consecuencias
 

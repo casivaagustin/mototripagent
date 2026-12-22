@@ -117,7 +117,7 @@ El proyecto aplica 15 de las 16 clases; la única que no se implementa (multiage
 | 4 | Human-in-the-Loop | Aprobar el plan, aprobar cada replanificación y confirmar cada aporte a la comunidad |
 | 5 | Integración externa | 4 APIs de datos + email; sin ellas no hay plan |
 | 6 | Interfaz accesible | Web app con chat en streaming, mapa y panel del plan |
-| 7 | Ejecución reproducible | Docker Compose, `.env.example`, usuarios de demo y caché de APIs para correr offline |
+| 7 | Ejecución reproducible | Docker Compose, `.env.example`, aprobación de cuentas por Mailpit y caché de APIs para correr offline |
 | 8 | Evidencia de calidad | Tests de tools y del recorrido principal, dataset de evaluación y trazabilidad |
 
 ## Evaluación y entregables

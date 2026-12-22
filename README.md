@@ -125,7 +125,7 @@ docker compose up --build
 | API (OpenAPI) | http://localhost:8090/api/docs |
 | Mailpit (correos enviados) | http://localhost:8026 |
 
-Al arrancar se aplican las migraciones y se cargan el **usuario demo** (`demo@mototripagent.local` / `demo-moto-2026`, con perfil y una Tenere 700) y la **base inicial de la comunidad** (datos reales de la ruta Córdoba → El Chaltén).
+Al arrancar se aplican las migraciones y se carga la **base inicial de la comunidad** (datos reales de la ruta Córdoba → El Chaltén). Para entrar, pedí una cuenta en el login y aprobala con el link que llega a Mailpit.
 
 Tests (con la base de compose levantada):
 
@@ -135,7 +135,7 @@ cd api && uv run pytest -q
 
 ## 11. Uso (ejemplo reproducible)
 
-1. Entrá con el usuario demo y tocá **Planificar un viaje**.
+1. Entrá con tu cuenta, cargá tu moto en **Perfil y motos** y tocá **Planificar un viaje**.
 2. Escribí: _"Quiero ir de Córdoba a El Chaltén, salgo el 10 de noviembre de 2026 y tengo 6 días"_.
 3. Mirá al agente trabajar (eventos de tools en vivo): ruta, cortes en pueblos reales, estaciones, comunidad, tips, clima.
 4. Se abre **Revisá el plan propuesto**: etapas con km, horas, salida, cargas y clima; alertas con evidencia y opciones; costo con el precio real de la nafta. La YPF de Tres Lagos, cargada por la comunidad, cierra el hueco de nafta de 340 km entre Piedra Buena y El Chaltén.

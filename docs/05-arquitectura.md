@@ -121,7 +121,7 @@ Todas las tools reciben y devuelven modelos Pydantic y devuelven errores tipados
 ## Modelo de datos (preliminar)
 
 ```
-users           id, email, alias, password_hash, created_at
+users           id, email, alias, password_hash, created_at, approved_at?, is_admin
 rider_profiles  user_id, max_km_day, max_hours_day, gravel_tolerance,
                 night_riding, lodging_pref, daily_budget
 bikes           id, user_id, model, tank_l, declared_kml, real_kml,
@@ -161,8 +161,11 @@ traces          id, trip_id, run_id, model, steps, tokens_in, tokens_out,
 
 | Método y ruta | Qué hace |
 |---|---|
-| `POST /auth/register` · `/auth/login` · `/auth/logout` | Auth |
+| `POST /auth/register` · `/auth/login` · `/auth/logout` | Auth (el registro deja la cuenta pendiente) |
+| `POST /auth/approve/{token}` | Aprueba una cuenta desde el link del correo al administrador (ADR-0023) |
+| `POST /auth/forgot` · `/auth/reset` | Recupero de contraseña por correo (ADR-0024) |
 | `GET /me` · `PUT /me/profile` | Perfil |
+| `PUT /me/account` · `POST /me/password` | Alias y cambio de contraseña |
 | `GET/POST/PUT/DELETE /me/bikes` | Motos |
 | `GET/POST /trips` · `GET /trips/{id}` | Viajes propios y de los que soy miembro |
 | `POST /trips/{id}/start` · `/finish` | "Arranco el viaje" (→ *en curso*) / terminar (→ *realizado*) |

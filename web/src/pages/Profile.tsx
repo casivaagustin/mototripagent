@@ -19,8 +19,26 @@ export default function ProfilePage() {
   const [msg, setMsg] = useState('')
   const [bikeMsg, setBikeMsg] = useState('')
   const [editingBike, setEditingBike] = useState<number | null>(null)
+  const [accountMsg, setAccountMsg] = useState('')
+  const [passwordMsg, setPasswordMsg] = useState('')
   const refresh = () => qc.invalidateQueries({ queryKey: ['me'] })
 
+  const saveAccount = useMutation({
+    mutationFn: (f: FormData) => api.put('/me/account', { alias: f.get('alias') }),
+    onSuccess: () => { setAccountMsg('Alias guardado'); refresh() },
+    onError: (e) => setAccountMsg(e.message),
+  })
+  const changePassword = async (form: HTMLFormElement) => {
+    const f = new FormData(form)
+    if (f.get('password') !== f.get('repeat')) return setPasswordMsg('Las contraseñas no coinciden')
+    try {
+      await api.post('/me/password', { current: f.get('current'), password: f.get('password') })
+      form.reset()
+      setPasswordMsg('Contraseña cambiada. Cerramos tus otras sesiones.')
+    } catch (e) {
+      setPasswordMsg((e as Error).message)
+    }
+  }
   const saveProfile = useMutation({
     mutationFn: (f: FormData) => api.put('/me/profile', {
       max_km_day: Number(f.get('max_km_day')),
@@ -55,6 +73,29 @@ export default function ProfilePage() {
   const p = me.data.profile
   return (
     <main className="mx-auto grid max-w-3xl gap-4 p-4">
+      <Card>
+        <CardHeader><CardTitle>Mi cuenta</CardTitle></CardHeader>
+        <CardContent className="grid gap-6">
+          <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); saveAccount.mutate(new FormData(e.currentTarget)) }}>
+            <Field label="Alias (lo que ve la comunidad)"><Input name="alias" required minLength={2} maxLength={40} defaultValue={me.data.alias} /></Field>
+            <Field label="Email"><Input value={me.data.email} autoComplete="username" disabled /></Field>
+            <div className="flex items-center gap-3 sm:col-span-2">
+              <Button type="submit">Guardar alias</Button>
+              {accountMsg && <span className="text-sm text-muted-foreground" role="status">{accountMsg}</span>}
+            </div>
+          </form>
+          <form className="grid gap-3 sm:grid-cols-3" onSubmit={(e) => { e.preventDefault(); changePassword(e.currentTarget) }}>
+            <Field label="Contraseña actual"><Input name="current" type="password" required autoComplete="current-password" /></Field>
+            <Field label="Nueva (10 o más)"><Input name="password" type="password" required minLength={10} maxLength={200} autoComplete="new-password" /></Field>
+            <Field label="Repetí la nueva"><Input name="repeat" type="password" required autoComplete="new-password" /></Field>
+            <div className="flex items-center gap-3 sm:col-span-3">
+              <Button type="submit">Cambiar contraseña</Button>
+              {passwordMsg && <span className="text-sm text-muted-foreground" role="status">{passwordMsg}</span>}
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
       <Card>
         <CardHeader><CardTitle>Cómo viajás</CardTitle></CardHeader>
         <CardContent>

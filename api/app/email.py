@@ -16,7 +16,7 @@ def send(to: str, subject: str, body: str) -> None:
     msg = EmailMessage()
     msg["From"], msg["To"], msg["Subject"] = FROM, to, subject
     msg.set_content(body)
-    smtp = smtplib.SMTP_SSL(HOST, PORT, timeout=20) if PORT == 465 else smtplib.SMTP(HOST, PORT, timeout=20)
+    smtp = smtplib.SMTP_SSL(HOST, PORT, timeout=20) if PORT in (465, 2465) else smtplib.SMTP(HOST, PORT, timeout=20)
     with smtp as s:
         if USER:
             s.login(USER, PASSWORD)

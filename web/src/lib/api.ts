@@ -76,7 +76,7 @@ export type Bike = {
   gravel_ok: boolean
   is_primary: boolean
 }
-export type Me = { id: number; email: string; alias: string; profile: Profile | null; bikes: Bike[] }
+export type Me = { id: number; email: string; alias: string; is_admin: boolean; profile: Profile | null; bikes: Bike[] }
 
 export type Alert = {
   type: string

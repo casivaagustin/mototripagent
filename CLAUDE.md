@@ -10,7 +10,7 @@ MotoTripAgent is an ITBA "AI Agent Developer" final project (TFI): an AI agent t
 
 Full stack (`db` Postgres+PostGIS+pgvector on host port 5442, `api`, `web` nginx on 8090, `mailpit` on 8026; dev API cache in `.cache/`):
 
-- `docker compose up -d --build` — app at http://localhost:8090, demo user `demo@mototripagent.local` / `demo-moto-2026` (seeded by `app/seed.py` on API start)
+- `docker compose up -d --build` — app at http://localhost:8090, no demo user: register and approve the account from the link in Mailpit (ADR-0023)
 
 API (`cd api`, uses uv; tests need the compose `db` running — they create a `moto_test` database):
 
@@ -32,6 +32,7 @@ Web (`cd web`): `npm run dev` (Vite proxies `/api` → :8000, stripping the pref
   - The thread id is `"{trip_id}:{mode}"`.
   - State keys written by parallel tool calls (`pois`, `entries`) use reducers. A new key written that way needs one too, or LangGraph raises `InvalidUpdateError`.
 - **Graph** (`app/agent/graph.py`): agent ⇄ ToolNode loop. When the LLM stops with a valid unproposed draft (or pending logbook entries and no question), the `propose` node interrupts on its own, so HITL doesn't depend on the model calling `propose_plan`. The system prompt is `app/skills/planificacion_moto.md` plus a JSON context (today, profile, bike). There's a per-turn tool-call budget (`MAX_TOOL_CALLS`). The backend injects `profile`/`bike` into state from the DB, so the LLM never chooses user ids.
+- **Accounts** (ADR-0023, ADR-0024: session and reset JWTs carry a fingerprint of the password hash, so changing the password revokes them): registering leaves `users.approved_at` empty and emails every `users.is_admin` (fallback: `ADMIN_EMAIL`) a one-time approval link; `python -m scripts.admin <email> <alias>` creates an admin or resets its password; `python -m scripts.pendientes [email]` lists or resends.
 - **API** (`app/main.py` auth/profile/bikes, `app/trips.py` trips/agent). The checkpointer is `AsyncPostgresSaver` with `thread_id = "{trip_id}:planning"`. `POST /trips/{id}/messages` and `/decision` stream SSE events (`token`, `tool_call`, `tool_result`, `pending_decision`, `error`, `done`). After each run, `stream_agent` persists an approved plan as a new `PlanVersion`, updates the trip status and writes a `Trace`. Trip access is via `TripMember`, and non-members get 404.
 - **External clients** (`app/clients/`): `routing.py` (Nominatim geocode, OSRM route, Valhalla `trace_attributes` for unpaved stretches; ADR-0020; ORS is out), `energia.py` (official national fuel-station CSV with prices; the base fuel source, filtered locally via `geo.near_route`), Overpass (bbox queries in ~150 km chunks, fails fast; it complements fuel and is the only lodging source; ADR-0021), Open-Meteo (16-day horizon). All of them go through `cache.fetch`, a disk cache keyed by request hash. It also handles the User-Agent, per-URL throttling and retries, and it doesn't cache error bodies. `CACHE_MODE` is `live|cached|offline`, and tests run offline.
 - **Community** (`app/community.py`, ADR-0015):

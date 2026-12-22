@@ -4,11 +4,13 @@ import pytest
 from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessage
 from langgraph.checkpoint.memory import InMemorySaver
-from sqlalchemy import text
+from sqlalchemy import select, text
 
+from app import auth, config
 from app.agent.graph import build_graph
 from app.agent.logbook import LOGBOOK_TOOLS
 from app.agent.on_trip import ON_TRIP_TOOLS
+from app.db import SessionLocal, User
 from tests.fakes import ScriptedModel, call
 from tests.test_agent import no_network  # noqa: F401  (fixture autouse)
 
@@ -35,7 +37,11 @@ def make_client(engine):
 def register(c, email=None):
     email = email or f"u{next(_n)}@test.local"
     r = c.post("/auth/register", json={"email": email, "alias": "Moto", "password": "una-clave-larga"})
-    assert r.status_code == 201, r.text
+    assert r.status_code == 202, r.text
+    with SessionLocal() as db:  # aprobación directa; el flujo por correo tiene su test
+        uid = db.scalar(select(User.id).where(User.email == email))
+    assert c.post(f"/auth/approve/{auth.make_approval_token(uid)}").status_code == 200
+    assert c.post("/auth/login", json={"email": email, "password": "una-clave-larga"}).status_code == 200
     return email
 
 
@@ -63,6 +69,99 @@ def test_register_logout_login_and_401(make_client, engine):
     with engine.connect() as conn:
         stored = conn.execute(text("select password_hash from users where email=:e"), {"e": email}).scalar()
     assert stored.startswith("$argon2")
+
+
+def test_account_needs_admin_approval(make_client, outbox):
+    c = make_client()
+    cred = {"email": "nueva@test.local", "password": "una-clave-larga"}
+    assert c.post("/auth/register", json={**cred, "alias": "Nueva"}).status_code == 202
+    assert c.get("/me").status_code == 401  # registrarse no abre sesión
+    assert c.post("/auth/login", json=cred).status_code == 403
+    assert c.post("/auth/login", json={**cred, "password": "mala-clave-xx"}).status_code == 401  # no revela que existe
+
+    (to, _, body), = outbox
+    assert to == config.ADMIN_EMAIL and "nueva@test.local" in body
+    token = body.split("/aprobar/")[1].split()[0]
+    outsider = TestClient(c.app, cookies={"session": token})
+    assert outsider.get("/me").status_code == 401  # el link no sirve como sesión
+    with SessionLocal() as db:
+        session = auth.make_token(db.scalar(select(User).where(User.email == cred["email"])))
+    assert c.post(f"/auth/approve/{session}").status_code == 404  # ni la sesión como link
+
+    assert c.get(f"/auth/approve/{token}").status_code == 405  # abrir el link sin confirmar no aprueba
+    assert c.post(f"/auth/approve/{token}").json() == {"email": "nueva@test.local", "alias": "Nueva"}
+    assert c.post(f"/auth/approve/{token}").status_code == 404  # un solo uso
+    assert [m[0] for m in outbox] == [config.ADMIN_EMAIL, "nueva@test.local"]
+    assert c.post("/auth/login", json=cred).status_code == 200
+
+
+def test_admin_account_gets_the_requests(make_client, outbox):
+    from scripts.admin import make_admin
+
+    c = make_client()
+    make_admin("Jefa@test.local", "Jefa", "clave-de-la-jefa")
+    try:
+        assert c.post("/auth/login", json={"email": "jefa@test.local", "password": "clave-de-la-jefa"}).json()["is_admin"]
+        # nadie se hace administrador al registrarse
+        c.post("/auth/register", json={"email": "vivo@test.local", "alias": "Vivo", "password": "una-clave-larga", "is_admin": True})
+        with SessionLocal() as db:
+            assert not db.scalar(select(User.is_admin).where(User.email == "vivo@test.local"))
+        assert [m[0] for m in outbox] == ["jefa@test.local"]
+    finally:
+        with SessionLocal() as db:  # la base se comparte entre tests
+            db.scalar(select(User).where(User.email == "jefa@test.local")).is_admin = False
+            db.commit()
+
+
+def test_forgot_and_reset_password(make_client, outbox):
+    c = make_client()
+    addr = register(c)
+    outbox.clear()
+    other = TestClient(c.app)
+    r = [other.post("/auth/forgot", json={"email": e}) for e in (addr, "nadie@test.local")]
+    assert [x.status_code for x in r] == [202, 202] and r[0].json() == r[1].json()  # no revela si la cuenta existe
+    (to, _, body), = outbox
+    token = body.split("/restablecer#")[1].split()[0]
+    assert to == addr
+    assert TestClient(c.app, cookies={"session": token}).get("/me").status_code == 401  # no sirve como sesión
+    assert other.post("/auth/reset", json={"token": c.cookies["session"], "password": "clave-nueva-larga"}).status_code == 404  # ni al revés
+    assert other.post("/auth/reset", json={"token": token, "password": "corta"}).status_code == 422
+
+    for _ in range(5):
+        other.post("/auth/login", json={"email": addr, "password": "mala-clave-xx"})
+    assert other.post("/auth/reset", json={"token": token, "password": "clave-nueva-larga"}).status_code == 204
+    assert other.post("/auth/reset", json={"token": token, "password": "otra-clave-larga"}).status_code == 404  # un solo uso
+    assert c.get("/me").status_code == 401  # cierra las sesiones abiertas
+    assert other.post("/auth/login", json={"email": addr, "password": "una-clave-larga"}).status_code == 401
+    assert other.post("/auth/login", json={"email": addr, "password": "clave-nueva-larga"}).status_code == 200
+
+
+def test_forgot_ignores_pending_accounts(make_client, outbox):
+    c = make_client()
+    c.post("/auth/register", json={"email": "espera@test.local", "alias": "Espera", "password": "una-clave-larga"})
+    outbox.clear()
+    assert c.post("/auth/forgot", json={"email": "espera@test.local"}).status_code == 202
+    assert outbox == []
+
+
+def test_edit_account_and_change_password(make_client):
+    c = make_client()
+    addr = register(c)
+    elsewhere = TestClient(c.app)
+    elsewhere.post("/auth/login", json={"email": addr, "password": "una-clave-larga"})
+    assert c.put("/me/account", json={"alias": "Nuevo Alias"}).json()["alias"] == "Nuevo Alias"
+    assert c.put("/me/account", json={"alias": "x"}).status_code == 422
+    assert c.post("/me/password", json={"current": "mala-clave-xx", "password": "clave-nueva-larga"}).status_code == 400
+    assert c.post("/me/password", json={"current": "una-clave-larga", "password": "clave-nueva-larga"}).status_code == 204
+    assert c.get("/me").json()["alias"] == "Nuevo Alias"  # esta sesión sigue
+    assert elsewhere.get("/me").status_code == 401  # las otras no
+    assert elsewhere.post("/auth/login", json={"email": addr, "password": "clave-nueva-larga"}).status_code == 200
+
+
+def test_register_rate_limit(make_client):
+    c = make_client()
+    codes = [c.post("/auth/register", json={"email": f"spam{i}@test.local", "alias": "Spam", "password": "una-clave-larga"}).status_code for i in range(6)]
+    assert codes == [202] * 5 + [429]
 
 
 def test_login_rate_limit(make_client):
@@ -271,7 +370,7 @@ def test_group_invites_permissions_and_constraints(make_client, engine, monkeypa
     from app import email
 
     sent = []
-    monkeypatch.setattr(email, "send", lambda to, subject, body: sent.append((to, body)))
+    monkeypatch.setattr(email, "send", lambda to, subject, body: "te invitó" in subject and sent.append((to, body)))
     owner = make_client([call("get_rider_profile", id="gp"), AIMessage("ok")])
     register(owner)
     owner.post("/me/bikes", json={"model": "GS 20L", "tank_l": 20, "declared_kml": 18})
@@ -324,7 +423,7 @@ def test_group_invites_permissions_and_constraints(make_client, engine, monkeypa
     owner.post(f"/trips/{tid}/invites", json={"email": "falla@nuevo.local"})
     failed = next(i for i in owner.get(f"/trips/{tid}/invites").json() if i["email"] == "falla@nuevo.local")
     assert failed["email_status"] == "failed"
-    monkeypatch.setattr(email, "send", lambda to, subject, body: sent.append((to, body)))
+    monkeypatch.setattr(email, "send", lambda to, subject, body: "te invitó" in subject and sent.append((to, body)))
     assert owner.post(f"/trips/{tid}/invites/{failed['id']}/resend").status_code == 202
     assert next(i for i in owner.get(f"/trips/{tid}/invites").json() if i["id"] == failed["id"])["email_status"] == "sent"
 

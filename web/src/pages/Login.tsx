@@ -9,16 +9,25 @@ import { api } from '@/lib/api'
 
 export default function Login({ dark, onToggleTheme }: { dark: boolean; onToggleTheme: () => void }) {
   const qc = useQueryClient()
-  const [mode, setMode] = useState<'login' | 'register'>('login')
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login')
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const go = (m: typeof mode) => { setMode(m); setError(''); setNotice('') }
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setError('')
+    setNotice('')
     const f = Object.fromEntries(new FormData(e.currentTarget))
     try {
-      await api.post(mode === 'login' ? '/auth/login' : '/auth/register', f)
-      qc.invalidateQueries({ queryKey: ['me'] })
+      await api.post(`/auth/${mode}`, f)
+      if (mode === 'register') {
+        setMode('login')
+        setNotice('Recibimos tu pedido. Cuando aprobemos tu cuenta te avisamos por email y vas a poder entrar.')
+      } else if (mode === 'forgot') {
+        setMode('login')
+        setNotice('Si hay una cuenta con ese email, te mandamos un link para elegir una contraseña nueva. Vence en una hora.')
+      } else qc.invalidateQueries({ queryKey: ['me'] })
     } catch (err) {
       setError((err as Error).message)
     }
@@ -32,7 +41,7 @@ export default function Login({ dark, onToggleTheme }: { dark: boolean; onToggle
       </Button>
       <Card className="relative w-full max-w-sm border-border/70 shadow-2xl shadow-black/10">
         <CardHeader>
-          <div className="mb-2 grid size-12 place-items-center rounded-2xl bg-primary text-xl text-primary-foreground">🏍️</div>
+          <div className="mb-2 grid size-12 place-items-center rounded-2xl bg-primary"><img src="/favicon.svg?v=3" alt="" className="size-8" /></div>
           <CardTitle className="text-xl tracking-tight">MotoTripAgent</CardTitle>
           <p className="text-sm text-muted-foreground">Planificá tu viaje en moto pensando como motero.</p>
         </CardHeader>
@@ -48,17 +57,18 @@ export default function Login({ dark, onToggleTheme }: { dark: boolean; onToggle
                 <Input id="alias" name="alias" required minLength={2} maxLength={40} />
               </div>
             )}
-            <div className="grid gap-1">
+            {mode !== 'forgot' && <div className="grid gap-1">
               <Label htmlFor="password">Contraseña</Label>
               <Input id="password" name="password" type="password" required minLength={mode === 'register' ? 10 : 1}
                 autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
-            </div>
+            </div>}
+            {notice && <p role="status" className="text-sm">{notice}</p>}
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-            <Button type="submit">{mode === 'login' ? 'Entrar' : 'Crear cuenta'}</Button>
-            <Button type="button" variant="link" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>
-              {mode === 'login' ? '¿No tenés cuenta? Registrate' : 'Ya tengo cuenta'}
+            <Button type="submit">{{ login: 'Entrar', register: 'Pedir cuenta', forgot: 'Mandame el link' }[mode]}</Button>
+            {mode === 'login' && <Button type="button" variant="link" onClick={() => go('forgot')}>Olvidé mi contraseña</Button>}
+            <Button type="button" variant="link" onClick={() => go(mode === 'login' ? 'register' : 'login')}>
+              {{ login: '¿No tenés cuenta? Registrate', register: 'Ya tengo cuenta', forgot: 'Volver' }[mode]}
             </Button>
-            {mode === 'login' && <p className="text-xs text-muted-foreground">Demo: demo@mototripagent.local / demo-moto-2026</p>}
           </form>
         </CardContent>
       </Card>

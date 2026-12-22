@@ -56,6 +56,8 @@ class User(Base):
     alias: Mapped[str] = mapped_column(String(40))
     password_hash: Mapped[str]
     created_at: Mapped[dt.datetime] = _now()
+    approved_at: Mapped[dt.datetime | None]  # vacío: espera la aprobación del administrador (ADR-0023)
+    is_admin: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")  # recibe y aprueba los pedidos de cuenta
     profile: Mapped["RiderProfile | None"] = relationship(back_populates="user", uselist=False)
     bikes: Mapped[list["Bike"]] = relationship(back_populates="user", order_by="Bike.id")
 

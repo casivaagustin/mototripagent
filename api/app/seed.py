@@ -1,4 +1,4 @@
-"""Usuario de demo (F-01). Idempotente: se corre en cada arranque del contenedor."""
+"""Base inicial de la comunidad. Idempotente: se corre en cada arranque del contenedor."""
 
 import datetime as dt
 import json
@@ -8,11 +8,7 @@ from pathlib import Path
 from sqlalchemy import func, select
 
 from app import community as cm
-from app.auth import hasher
-from app.db import Bike, Place, RiderProfile, SessionLocal, User
-
-DEMO_EMAIL, DEMO_PASSWORD = "demo@mototripagent.local", "demo-moto-2026"
-
+from app.db import Place, SessionLocal, User
 
 # Base inicial de la comunidad (F-06): datos reales de la ruta Córdoba → El Chaltén por RN3 y RP288.
 # (categoría, lat, lon, días atrás, extra) — extra: name, state, attrs, note, autores
@@ -49,7 +45,7 @@ def seed_user(db, alias: str) -> User:
     email = f"{alias.lower()}@seed.mototripagent.local"
     u = db.scalar(select(User).where(User.email == email))
     if not u:
-        u = User(email=email, alias=alias, password_hash="!")
+        u = User(email=email, alias=alias, password_hash="!")  # sin aprobar: solo firma aportes, nunca entra
         db.add(u)
         db.flush()
     return u
@@ -130,14 +126,6 @@ def run():
                 print(f"seed: {n} embeddings de tips calculados")
         except Exception as e:  # noqa: BLE001 — sin modelo los tips se guardan igual
             print(f"seed: embeddings pendientes ({e})")
-        if db.scalar(select(User).where(User.email == DEMO_EMAIL)):
-            return
-        user = User(email=DEMO_EMAIL, alias="Demo", password_hash=hasher.hash(DEMO_PASSWORD))
-        user.profile = RiderProfile(max_km_day=550, max_hours_day=8, gravel_tolerance="tramos_cortos", night_riding=False, lodging_pref="hostel")
-        user.bikes.append(Bike(model="Yamaha Tenere 700", tank_l=16, declared_kml=22, gravel_ok=True, is_primary=True))
-        db.add(user)
-        db.commit()
-        print(f"seed: usuario demo {DEMO_EMAIL} / {DEMO_PASSWORD}")
 
 
 if __name__ == "__main__":

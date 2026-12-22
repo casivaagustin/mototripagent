@@ -38,6 +38,17 @@ def fake_embed(text: str) -> list[float]:
 
 
 @pytest.fixture(autouse=True)
+def outbox(monkeypatch):
+    """Correos "enviados" (destino, asunto, cuerpo) y límite de intentos en cero para cada test."""
+    from app import auth, email
+
+    sent = []
+    monkeypatch.setattr(email, "send", lambda *a: sent.append(a))
+    auth._fails.clear()
+    return sent
+
+
+@pytest.fixture(autouse=True)
 def _no_model(monkeypatch):
     from app import embeddings
 
