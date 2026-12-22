@@ -175,7 +175,7 @@ export default function TripPage() {
       </Card>
 
       <div className="flex min-h-0 flex-col gap-3">
-        <RouteMap geometry={shown?.geometry} stages={shown?.plan.stages} fuelStations={shown?.fuel_stations} className="h-64 shrink-0 lg:h-[38%]" />
+        <RouteMap geometry={shown?.geometry} stages={shown?.plan.stages} fuelStations={shown?.fuel_stations} community className="h-64 shrink-0 lg:h-[38%]" />
         <Card className="flex min-h-0 flex-1 flex-col gap-0 py-0">
           <div role="tablist" aria-label="Detalle del viaje" className="flex shrink-0 items-center gap-1 border-b px-2 pt-2">
             {tabs.map((x) => (

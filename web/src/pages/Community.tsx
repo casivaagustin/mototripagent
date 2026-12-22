@@ -1,32 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
-import L from 'leaflet'
 import { useEffect, useState } from 'react'
 import { Maximize2, Minimize2 } from 'lucide-react'
-import { CircleMarker, LayersControl, MapContainer, Marker, Polyline, Popup, TileLayer, useMapEvents } from 'react-leaflet'
-import { Badge } from '@/components/ui/badge'
+import { LayersControl, MapContainer, TileLayer, useMapEvents } from 'react-leaflet'
+import CommunityItem, { type Item } from '@/components/CommunityItem'
 import { api } from '@/lib/api'
-import { CATALOG, ICON, LABEL, STATE_LABEL } from '@/lib/catalog'
+import { CATALOG } from '@/lib/catalog'
 
-type Item = {
-  kind: 'lugar' | 'peligro' | 'tramo' | 'nota'
-  id: number
-  category: string
-  name?: string
-  note?: string
-  lat?: number
-  lon?: number
-  coords?: [number, number][]
-  confidence?: number
-  reports?: number
-  confirmations?: number
-  state?: string | null
-  attrs?: Record<string, unknown>
-  author: string | null
-  last_report: string
-}
-
-const icon = (cat: string) => L.divIcon({ html: `<span style="font-size:22px">${ICON[cat] ?? '📍'}</span>`, className: '', iconSize: [24, 24], iconAnchor: [12, 12] })
-const date = (s: string) => new Date(s).toLocaleDateString('es-AR')
 const FILTERS = [...CATALOG.filter((c) => c.key !== 'radar'), { key: 'sin_senal', label: 'Sin señal', icon: '📵' }, { key: 'radar_fijo', label: 'Radar fijo', icon: '📷' }, { key: 'radar_movil', label: 'Radar móvil', icon: '📷' }]
 
 function Bounds({ onChange }: { onChange: (bbox: string) => void }) {
@@ -85,26 +64,7 @@ export default function Community() {
           </LayersControl.Overlay>
         </LayersControl>
         <Bounds onChange={setBbox} />
-        {shown.map((i) =>
-          i.kind === 'tramo' ? (
-            <Polyline key={`t${i.id}`} positions={i.coords!} pathOptions={{
-              color: i.category === 'ripio' ? '#a16207' : i.category === 'sin_senal' ? '#7c3aed' : '#dc2626',
-              weight: 6,
-              opacity: 0.85,
-              dashArray: i.category === 'sin_senal' ? '8 6' : undefined,
-            }}>
-              <Popup><Info i={i} /></Popup>
-            </Polyline>
-          ) : i.kind === 'nota' ? (
-            <CircleMarker key={`n${i.id}`} center={[i.lat!, i.lon!]} radius={6} pathOptions={{ color: '#2563eb' }}>
-              <Popup><Info i={i} /></Popup>
-            </CircleMarker>
-          ) : (
-            <Marker key={`${i.kind}${i.id}`} position={[i.lat!, i.lon!]} icon={icon(i.category)}>
-              <Popup><Info i={i} /></Popup>
-            </Marker>
-          ),
-        )}
+        {shown.map((i) => <CommunityItem key={`${i.kind}${i.id}`} i={i} />)}
       </MapContainer>
       <button type="button" onClick={() => setIsFullscreen((fullscreen) => !fullscreen)}
         aria-label={isFullscreen ? 'Salir de pantalla completa' : 'Ver mapa en pantalla completa'}
@@ -115,19 +75,5 @@ export default function Community() {
       </div>
       <p className="text-xs text-muted-foreground">{shown.length} datos vigentes en esta zona. Los vencidos no se muestran.</p>
     </main>
-  )
-}
-
-function Info({ i }: { i: Item }) {
-  return (
-    <div className="grid gap-1 text-sm">
-      <strong>{ICON[i.category]} {i.name ?? LABEL[i.category] ?? i.category}</strong>
-      {i.state && <Badge variant="destructive">{STATE_LABEL[i.state] ?? i.state}</Badge>}
-      {i.note && <span>“{i.note}”</span>}
-      {i.attrs && Object.entries(i.attrs).map(([k, v]) => <span key={k}>{k}: {String(v)}</span>)}
-      {i.confidence !== undefined && <span>Confianza: {Math.round(i.confidence * 100)}% · {i.reports} reporte(s)</span>}
-      {i.confirmations !== undefined && <span>Confirmaciones: {i.confirmations}</span>}
-      <span className="text-muted-foreground">{i.author ?? 'anónimo'} · {date(i.last_report)}</span>
-    </div>
   )
 }

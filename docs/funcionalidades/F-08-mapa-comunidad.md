@@ -11,6 +11,7 @@ Que cualquier usuario registrado vea en un mapa lo que la comunidad sabe hoy: es
 - Mapa con los **lugares, estados y tramos vigentes** del catálogo de [F-10](F-10-reportes-en-vivo.md) (cada categoría con su ícono; los tramos como líneas), y las notas/tips con ubicación (F-09).
 - Filtros por categoría y por nivel de confianza.
 - Al hacer clic: detalle con texto, fecha del hecho, cantidad de reportes coincidentes, alias de los autores y confianza.
+- El **mapa del viaje** muestra los datos de la comunidad a menos de 5 km de la ruta, en capas que se prenden y apagan. No aparecen en el link compartido (F-13), que es público.
 - La carga se hace por recuadro visible del mapa (`bbox`), para no traer todo el país.
 
 ## Reglas

@@ -1,12 +1,20 @@
+import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { Maximize2, Minimize2 } from 'lucide-react'
-import { CircleMarker, LayersControl, MapContainer, Polyline, Popup, TileLayer, useMap } from 'react-leaflet'
-import type { FuelStation, Recommendation, RecommendationCategory, Stage } from '@/lib/api'
+import { CircleMarker, LayerGroup, LayersControl, MapContainer, Polyline, Popup, TileLayer, useMap } from 'react-leaflet'
+import CommunityItem, { type Item } from '@/components/CommunityItem'
+import { api, type FuelStation, type Recommendation, type RecommendationCategory, type Stage } from '@/lib/api'
 
 const ARGENTINA: [number, number] = [-38.5, -64]
 const STAGE_COLORS = ['#f59e0b', '#38bdf8', '#a78bfa', '#34d399', '#fb7185', '#f97316']
 const INTEREST_COLORS: Record<RecommendationCategory, string> = { comida: '#ef4444', alojamiento: '#8b5cf6', camping: '#16a34a', turistico: '#0891b2' }
 const INTEREST_LABELS: Record<RecommendationCategory, string> = { comida: 'Comida', alojamiento: 'Alojamiento', camping: 'Camping', turistico: 'Turismo' }
+// ponytail: radio fijo para todo; si los miradores quedan cortos, un radio por categoría
+const NEAR_KM = 5
+const BOX_DEG2 = 50 // /community/map rechaza recuadros de más de 400°²
+const COMMUNITY_LAYERS: [Item['kind'], string][] = [
+  ['lugar', 'Lugares de la comunidad'], ['tramo', 'Ripio, obras y sin señal'], ['peligro', 'Peligros'], ['nota', 'Notas de la comunidad'],
+]
 
 /** El mapa vive en un contenedor de alto flexible: recalcula su tamaño y vuelve a encuadrar la ruta al cambiar. */
 function FitRoute({ geometry }: { geometry?: [number, number][] }) {
@@ -24,13 +32,22 @@ function FitRoute({ geometry }: { geometry?: [number, number][] }) {
   return null
 }
 
-export default function RouteMap({ geometry, stages = [], fuelStations = [], className = 'h-72' }: {
+export default function RouteMap({ geometry, stages = [], fuelStations = [], community = false, className = 'h-72' }: {
   geometry?: [number, number][]
   stages?: Pick<Stage, 'km' | 'fuel_stops_km' | 'fuel_stop_names' | 'recommendations'>[]
   fuelStations?: FuelStation[]
+  /** Muestra los datos de la comunidad cercanos a la ruta (requiere sesión). */
+  community?: boolean
   className?: string
 }) {
   const [isFullscreen, setIsFullscreen] = useState(false)
+  const nearby = useQuery({
+    queryKey: ['community-route', geometry?.length, geometry?.[0], geometry?.at(-1)],
+    queryFn: () => communityNearRoute(geometry!),
+    enabled: community && !!geometry?.length,
+    retry: false,
+    staleTime: 5 * 60_000,
+  })
   const segments = geometry?.length && stages.length ? splitIntoStages(geometry, stages) : []
   const mapStations: (FuelStation & { approximate?: boolean })[] = fuelStations.length ? fuelStations : estimatedStationsOnRoute(geometry, stages)
   const interests = stages.flatMap((stage) => Object.entries(stage.recommendations ?? {}).flatMap(([category, items]) =>
@@ -70,6 +87,9 @@ export default function RouteMap({ geometry, stages = [], fuelStations = [], cla
               maxZoom={19}
             />
           </LayersControl.Overlay>
+          {community && COMMUNITY_LAYERS.map(([kind, name]) => <LayersControl.Overlay key={kind} checked name={name}>
+            <LayerGroup>{nearby.data?.filter((i) => i.kind === kind).map((i) => <CommunityItem key={`${i.kind}${i.id}`} i={i} />)}</LayerGroup>
+          </LayersControl.Overlay>)}
         </LayersControl>
         {segments.length ? segments.map((segment, i) => <RouteLine key={i} positions={segment} color={STAGE_COLORS[i % STAGE_COLORS.length]} />)
           : !!geometry?.length && <RouteLine positions={geometry} color="#f59e0b" />}
@@ -135,6 +155,29 @@ function InterestMarker({ place }: { place: Recommendation & { category: Recomme
   }}>
     <Popup><strong>{place.name}</strong><br />{INTEREST_LABELS[place.category]} · km {Math.round(place.km)}<br />A {place.off_route_km.toFixed(1)} km de la ruta</Popup>
   </CircleMarker>
+}
+
+/** Datos de la comunidad a menos de NEAR_KM de la ruta. Consulta por recuadros que siguen el trazado:
+ * uno solo sería enorme en rutas diagonales (y traería medio país). */
+async function communityNearRoute(geometry: [number, number][]): Promise<Item[]> {
+  const pad = NEAR_KM / 100
+  const boxes: string[] = []
+  let [s, w, n, e] = [geometry[0][0], geometry[0][1], geometry[0][0], geometry[0][1]]
+  const close = () => boxes.push([w - pad, s - pad, e + pad, n + pad].map((x) => x.toFixed(4)).join(','))
+  for (const [lat, lon] of geometry) {
+    const [s2, w2, n2, e2] = [Math.min(s, lat), Math.min(w, lon), Math.max(n, lat), Math.max(e, lon)]
+    if ((n2 - s2) * (e2 - w2) > BOX_DEG2) {
+      close();
+      [s, w, n, e] = [lat, lon, lat, lon]
+    } else [s, w, n, e] = [s2, w2, n2, e2]
+  }
+  close()
+  const results = await Promise.all(boxes.map((bbox) => api.get<Item[]>(`/community/map?bbox=${bbox}`)))
+  // con hasta ~5000 puntos de la ruta alcanza para medir cercanía con un radio de varios km
+  const route = geometry.filter((_, i) => i === 0 || i % Math.max(1, Math.floor(geometry.length / 5000)) === 0)
+  const near = ([lat, lon]: [number, number]) => route.some((p) => Math.abs(p[0] - lat) < pad && distanceKm(p, [lat, lon]) < NEAR_KM)
+  const unique = new Map(results.flat().map((i) => [`${i.kind}${i.id}`, i]))
+  return [...unique.values()].filter((i) => i.coords ? i.coords.some(near) : near([i.lat!, i.lon!]))
 }
 
 function estimatedStationsOnRoute(geometry: [number, number][] | undefined, stages: Pick<Stage, 'km' | 'fuel_stops_km' | 'fuel_stop_names'>[]): (FuelStation & { approximate: true })[] {
